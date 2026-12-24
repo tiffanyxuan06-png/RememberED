@@ -1,0 +1,90 @@
+"""End-to-end check of index.html.
+  python tests/test_flow.py              local file, CDN blocked (uses the imitated merge)
+  python tests/test_flow.py --url URL    public site, real pandas must load
+"""
+import argparse, json, pathlib, sys, time
+import pandas as pd
+from playwright.sync_api import sync_playwright
+
+ap = argparse.ArgumentParser(); ap.add_argument('--url'); args = ap.parse_args()
+URL = args.url or (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+TEXT = 'The default inner merge drops students with no submission, so keep all students with a left join on student_id.'
+failed = []
+
+def check(name, ok):
+    print(('PASS ' if ok else 'FAIL ') + name)
+    if not ok: failed.append(name)
+
+def norm(rows):
+    fix = lambda v: int(v) if isinstance(v, float) else v
+    return sorted(json.dumps({k: fix(v) for k, v in r.items()}, sort_keys=True) for r in rows)
+
+def run_rule(pg, key, how):
+    pg.fill('#t', TEXT); pg.select_option('#key', key); pg.select_option('#how', how)
+    pg.click('#run'); pg.wait_for_selector('#out pre', timeout=60000)
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    def new_page():
+        pg = browser.new_page(viewport={'width': 390, 'height': 844}); errors = []
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        if not args.url: pg.route('https://**', lambda r: r.abort())
+        pg.goto(URL)
+        return pg, errors
+
+    pg, errors = new_page()
+    pg.click('#explore'); pg.click('#start')
+    check('prerequisite blocks until answered', pg.is_disabled('#next'))
+    pg.click('#q0 button >> nth=0'); pg.click('#q1 button >> nth=1'); pg.click('#next')
+    pg.click('#next'); check('empty guess blocked', pg.locator('#g').count() == 1)
+    pg.fill('#g', 'maybe the name is different'); pg.click('#next')
+    check('clue required', pg.is_disabled('#next'))
+    for i in range(3): pg.click(f'#qs button >> nth={i}')
+    check('max 3 clues', pg.is_disabled('#qs button >> nth=3'))
+    pg.click('#next'); pg.click('#o button >> nth=0')
+    check('wrong diagnosis blocked', pg.is_disabled('#next'))
+    pg.click('#o button >> nth=1'); pg.click('#next')
+    check('rating required', pg.is_disabled('#next'))
+    pg.click('#conf button >> nth=3'); pg.click('#next')
+
+    bad = 0
+    for L, R, k in [('students', 'submissions', 'student_id'), ('students', 'submissions', 'name'),
+                    ('loans', 'books', 'book_id'), ('books', 'loans', 'book_id')]:
+        sets = pg.evaluate('sets')
+        for how in ['inner', 'left', 'right', 'outer']:
+            js = pg.evaluate('([a,b,c,d])=>jsMerge(sets[a],sets[b],c,d)', [L, R, k, how])
+            real = json.loads(pd.DataFrame(sets[L]).merge(pd.DataFrame(sets[R]), on=k, how=how).to_json(orient='records'))
+            bad += norm(js) != norm(real)
+    check('imitated merge matches local pandas', bad == 0)
+
+    pg.fill('#t', 'short'); pg.select_option('#key', 'student_id'); pg.select_option('#how', 'left'); pg.click('#run')
+    check('short explanation blocked', 'at least one full sentence' in pg.inner_text('#out'))
+    for key, how in [('student_id', 'inner'), ('name', 'left'), ('student_id', 'outer'), ('student_id', 'right')]:
+        run_rule(pg, key, how); check(f'wrong rule fails: {key} {how}', pg.locator('#next').count() == 0)
+    run_rule(pg, 'student_id', 'left'); check('left + student_id passes', pg.locator('#next').count() == 1)
+    if args.url: check('real pandas loaded', 'real pandas' in pg.inner_text('#out'))
+    pg.click('#next')
+
+    pg.select_option('#key', 'book_id'); pg.select_option('#how', 'left'); pg.click('#run')
+    pg.click('#again'); check('retry swaps tables', 'books.merge(loans' in pg.inner_text('#app'))
+    pg.select_option('#key', 'book_id'); pg.select_option('#how', 'left'); pg.click('#run'); pg.click('#next')
+    pg.click('#later'); check('review due after simulate', pg.locator('#review').count() == 1)
+    pg.reload(); check('progress survives refresh', pg.locator('#review').count() == 1)
+    pg.click('#review'); pg.select_option('#key', 'book_id'); pg.select_option('#how', 'left')
+    pg.fill('#why', 'books is the first table so keep left'); pg.click('#run'); pg.click('#next')
+    check('house repaired', 'repaired' in pg.inner_text('#app'))
+    pg.click('#navMap'); pg.click('#stuckbtn'); check('sample data labelled', 'Sample data' in pg.inner_text('#app'))
+    check('no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= 390)
+    check('no page errors', not errors); pg.close()
+
+    for days, done, expected in [(4, False, 1), (1, False, 0), (4, True, 0)]:
+        pg, errors = new_page()
+        state = {'step': 'map', 'explain': True, 'apply': True, 'remember': done,
+                 'doneAt': int(time.time() * 1000) - days * 864e5}
+        pg.evaluate("s=>localStorage.setItem('remembered-v1',JSON.stringify(s))", state); pg.reload()
+        check(f'review button: {days} days, remembered={done}', pg.locator('#review').count() == expected and not errors)
+        pg.close()
+    browser.close()
+
+print(f'\n{len(failed)} failed' if failed else '\nAll checks passed')
+sys.exit(1 if failed else 0)
