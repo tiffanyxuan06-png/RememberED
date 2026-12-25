@@ -16,7 +16,7 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 ## 2. Architecture
 `index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts and drawn scenes are files in `art/`. There is no build step.
 The page loads Pyodide 0.26.4 with pandas, and PDF.js for uploaded PDFs, from `cdn.jsdelivr.net`.
-`api/notes.js` is one Vercel function. It holds no notes: it sends the text or page pictures to Google Gemini and returns topics, questions, key points and hints. The key is the Vercel setting `GEMINI_API_KEY`.
+`api/notes.js` is one Vercel function. It holds no notes: it sends the text or page pictures to Google Gemini and returns topics, questions, key points and hints. The key is `GEMINI_API_KEY`: in `.env` on localhost, in Vercel's settings on the public site.
 
 Upload flow: the browser turns the file into text or small page pictures -> `/api/notes` -> Gemini -> the function drops anything without a page number or quote -> the browser saves the result -> Recall, Put in order and Teach Bob run without AI.
 
@@ -72,6 +72,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 - Honesty: label simulated dates, sample data and the imitated merge.
 
 ## 7. Still to verify
+- [x] Real pandas loads on localhost (full flow passed on 25 Dec; first load 13 s in one try)
 - [ ] Real Pyodide and pandas load on the public site
 - [ ] Upload with a real PDF on the public site with the new look
 - [ ] A phone and a second browser

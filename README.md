@@ -5,7 +5,15 @@ Can you explain it to Bob? Solve why Mei vanished from a merged report, teach it
 ## Run
 Open `index.html` in a browser. Real pandas needs internet; otherwise a labelled imitation is used.
 
-Uploading notes needs the server part. Import this repo into Vercel and add your own Gemini key there as `GEMINI_API_KEY` (never put a key in a file). Without it, the page offers a labelled sample file.
+Uploading notes needs the server part. To run everything on your own computer (Node 22 or newer):
+```
+node tools/dev.mjs
+```
+Then open http://localhost:3000. For uploads, copy `.env.example` to `.env` and put your own Gemini key in it. `.env` is git-ignored: never commit it. Without a key, the page offers a labelled sample file.
+
+To try it on a phone on the same Wi-Fi, run `node tools/dev.mjs --lan` and open the address it prints. Hold the phone sideways.
+
+Going online comes last: see `prompts/06-deploy.md`.
 
 ## Test
 ```
@@ -14,24 +22,35 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m playwright install chromium
 python tests/test_flow.py
+node --test tests/*.test.mjs
 ```
+To test with real pandas, start `node tools/dev.mjs` and add `--url http://localhost:3000` to the first test.
 
 ## Using the prompts in VS Code
 1. Open this folder in VS Code.
 2. In your coding agent's chat (Claude Code, Copilot agent mode, etc.), paste the contents of `prompts/00-setup.md`.
 3. Test it yourself, reply OK, then paste the next prompt.
 
+Run them in this order:
+
 | Prompt | Does |
 |---|---|
-| 00-setup | Read the project, run tests, check git |
-| 01-deploy | Public demo on GitHub Pages |
-| 02-teach-and-transfer | Check the core feature |
-| 03-other-features | Check everything else |
-| 04-ui-integration | Apply teammate's design (fill `docs/UI_BRIEF.md` first) |
-| 05-prelaunch | Phone, errors, secrets |
-| 06-testing-and-submission | User test materials and write-up |
-| 07-supabase-optional | Only if time permits; run after 06 |
+| 00-setup | Start of every session: fetch, test, rebuild the graph |
+| 01-notes-backend | Notes reader on localhost: key, tests, real files |
+| 01b-progress-backend | Saved progress in Supabase, only if 01 is done |
+| 02-teach-and-transfer | Check how Bob judges explanations |
+| 03-other-features | Check the rest, on computer and phone size |
+| 04-ui-integration | Only when a new design is pushed |
+| 05-prelaunch | Errors, browsers, real phone, secrets |
+| 06-deploy | Vercel, only when everything above passes on localhost |
+| 07-testing-and-submission | User test materials and write-up |
 | 08-final-integration | Run last, before submitting |
+
+## Map of the project
+```
+python tools/graph.py
+```
+Needs [graphify](https://pypi.org/project/graphifyy/). It links pages, functions, pictures, docs, prompts and commits, and writes `graphify-out/graph.html`. Then ask, for example, `graphify explain "V.teach"`. To undo a change, see `docs/RESTORE.md`.
 
 ## Status
 Built: two cases (Data Wrangling and Plants), review dates, and studying your own uploaded notes. Not built: login, class data. No real users have tested it yet.

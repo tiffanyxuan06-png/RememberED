@@ -1,32 +1,44 @@
 # RememberEd: App Flow
 
-home -> map -> pre -> guess -> case -> diag -> read -> teach -> apply -> card -> (3 days) -> remember -> card
-One case takes about 10 minutes.
+Matches the app in `index.html` as designed and pushed by yj on 25 Dec 2026 (commits `1c20e3a` and `b095a21`). A page is a `step` in the saved state, drawn by `V.<step>`.
 
-| Page (`step`) | Student does | Condition to continue | Next |
+## Overview
+```
+home -> map -> Upload my notes -> upload -> notes -> nrecall / norder / nteach -> notes
+            -> Data Wrangling  -> pre -> guess -> case -> diag -> read -> teach -> apply -> card
+            -> Plants          -> ppre -> pguess -> pcase -> pdiag -> pread -> pteach -> papply -> card
+            -> Bob's Home      -> house
+            -> My mix-ups      -> stuck
+card -> dates, stuck, or (when a review is due) remember / premember -> card
+```
+Own notes are the main feature. Data Wrangling and Plants are demos that work without AI.
+
+## Shared pages
+| Page | Student does | Leads to |
+|---|---|---|
+| `home` | Reads what the game is | `map` |
+| `map` | Picks an island. With saved notes, the map slides to one island per set | the next real step of that island |
+| `house` | Sees the roof: damaged, repaired or cracked | the review if due, a half-finished new situation, or `map` |
+| `card` (My Journal) | Sees three stamps, and how sure they felt against what they showed | next step, `dates`, `stuck`, copy log |
+| `dates` | Moves review dates, adds an exam date | back to where it was opened |
+| `stuck` (My mix-ups) | Sees one mark for each of their own wrong answers, practises one | the step that trains it |
+
+## Demo cases (about 10 minutes each)
+| Step on screen | Data Wrangling | Plants | Condition to continue |
 |---|---|---|---|
-| `home` | Clicks Start Exploring | none | `map` |
-| `map` | Sees Bob's house and the case, clicks Start case | none | `pre` |
-| `pre` | Answers 2 questions | both answered | `guess` |
-| `guess` | Writes why Mei vanished | not empty | `case` |
-| `case` | Reads two tables, asks up to 3 of 6 questions | at least 1 | `diag` |
-| `diag` | Picks 1 of 3 causes | correct one | `read` |
-| `read` | Reads about `merge`, rates confidence 1-5 | rating chosen | `teach` |
-| `teach` | Source hidden; explains, picks key and `how`, watches Bob run it | correct rule + 2 key points | `apply` |
-| `apply` | Library data, picks `how` | correct | `card` |
-| `card` | Sees evidence, confidence vs result | none | simulate 3 days -> `map` |
-| `remember` | Redoes it with a different order, gives a reason | correct | `card` |
+| Guess | `pre` | `ppre` | both questions answered |
+| Guess | `guess` | `pguess` | not empty |
+| Investigate | `case` | `pcase` | 1 to 3 of 6 questions asked |
+| Investigate | `diag` | `pdiag` | right cause. "Look at the clues again" goes back |
+| Investigate | `read` | `pread` | confidence 1 to 5 chosen |
+| Teach Bob | `teach` | `pteach` | 20+ characters, right rule, 2 of 3 key points, then Bob's wrong sentence found |
+| New situation | `apply` | `papply` | right answer; each retry changes the task |
+| My journal | `card` | `card` | - |
+| Review | `remember` | `premember` | right answer and a reason of 15+ characters |
 
-## Plants
-ppre -> pguess -> pcase -> pdiag -> pread -> pteach -> papply -> card -> premember -> card. Same conditions as above; in `pteach` the student picks "sugar made" and "sugar used".
-
-In `teach` and `pteach`, after a pass, Bob says three sentences back and the student finds the wrong one.
-
-`dates` (My review dates) opens from the journal and goes back there.
+The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" in Plants.
 
 ## Own notes
-map -> upload -> notes (roadmap) -> nrecall, norder or nteach -> notes
-
 | Page | Student does | Done when |
 |---|---|---|
 | `upload` | Confirms 18+, chooses a file, names the notes, picks an island look | Bob has read the file |
@@ -35,21 +47,25 @@ map -> upload -> notes (roadmap) -> nrecall, norder or nteach -> notes
 | `norder` | Puts the steps of the notes in order | order is right |
 | `nteach` | Explains from memory; the last question is a new situation | key points found; this repairs the roof |
 
+Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` drops anything without a real quote -> saved in `S.notes`. After that no AI is used.
+
 ## Branches and errors
-- The top navigation is always available: home, Island Map, My Journal (card), Bob's Home.
-- Refresh or reopen: resume from the saved page.
-- Reset my progress: clears everything, stays on the map.
-- My mix-ups (`stuck`): the student's own wrong answers; Practise goes to the step that trains it. A Back button returns to the map or the journal.
-- Teach with too little text or no rule: ask to complete, do not run.
-- Wrong rule: show the result table, Bob names the problem, link to the pandas docs.
+- The top bar is always there: home, Island Map, My Journal, Bob's Home, Tutorial.
+- Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. The top bar has Back, the step, Tutorial and a menu for the other pages. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
+- Refresh or reopen: resume from the saved page. A damaged part of the save goes back to its starting value.
+- Reset my progress: asks first, clears answers and repairs, keeps uploaded notes.
+- Hints: three levels. Show answer asks first and is noted on the card.
+- Wrong rule: show the result, Bob names the problem, link to the pandas docs.
 - pandas fails or takes over 25 s: imitated merge, labelled.
-- Clipboard unavailable: show the log in a text box.
-- After 3 real days: house cracks; "Review now" button on the map and the card.
+- Upload problems (`OOPS`): wrong type, broken, over 20 MB, mixed files, locked, no internet, offline, no topic, busy, slow, region, other. Each has its own message.
+- Clipboard blocked: show the log in a text box.
+- Reviews: 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard. None after the exam date.
 
 ## Must survive any redesign
 - The explanation text from `read` is not visible on `teach`.
 - The result table is shown.
 - The card shows evidence only: no scores, stars or leaderboard.
+- On a phone, the main button is always on screen and the page itself never scrolls.
 - The house has three states: damaged, repaired, cracked.
 - "Simulated" and sample-file labels stay.
-- Element IDs stay (`explore, start, next, run, again, later, review, navMap, navCard, ...`).
+- Element IDs stay (`explore, start, next, run, again, later, review, navMap, navCard, ...`). An ID may exist only once on a page: `back` belongs to the top bar.

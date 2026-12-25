@@ -1,20 +1,46 @@
-# RememberEd: Backend Schema (not connected yet)
+# RememberEd: Backend
 
-The demo stores progress in localStorage. `supabase/schema.sql` is for later and has **not** been run on a real Supabase project (tested only on local Postgres with a stubbed `auth` schema).
+| Part | State on 25 Dec 2026 | Prompt |
+|---|---|---|
+| Notes reader, `api/notes.js` | Written by yj. Error paths checked locally with a fake Gemini. Not run here with a real key, and not deployed yet. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
+| Saved progress, Supabase | Not connected. `supabase/schema.sql` is out of date (see below) and has never run on a real project | 01b |
 
-Plan: Supabase anonymous sign-ins, so there is no login screen. An anonymous account can later be converted to a permanent one with the same user ID.
+The browser's localStorage (`remembered-v1`) stays the source of truth. The game must work fully with both parts switched off.
 
-| Table | Holds | localStorage fields | Student may |
+## Notes reader
+`POST /api/notes` with `{pages:[{n, text?, image?}]}`. `image` is base64 JPEG without the prefix. Limit about 4.3 MB.
+
+| Status | `error` | Meaning | Message in the app (`OOPS`) |
 |---|---|---|---|
-| `cases` | Case list (content stays in front-end code) | none | read |
-| `participants` | One per visitor, consent time | none | read, write own |
-| `case_progress` | Page, confidence, three evidence flags, dates | `step, conf, explain, apply, remember, doneAt` | read, insert, update own |
-| `attempts` | Teach / apply / review attempts | `text, key, how, tries` | read, insert own |
-| `events` | Action log | `log, pre, guess, clues, diag` | read, insert own |
-| `test_answers` | Pre-test and post-test | none | read, insert; cannot set `is_correct` |
-| `stuck_reports` | Most confusing point | none | read, insert, delete own |
+| 200 | - | `{unreadable_pages, topics}` | - |
+| 400 | `bad_request` | wrong shape | ai |
+| 403 | `region` / `origin` | EEA, UK, CH / another website | region / ai |
+| 413 | `too_big` | request too large | size |
+| 429, 503 | `busy` | Gemini limit or outage; the app waits and retries 3 times | busy |
+| 502 | `ai` | Gemini refused or sent bad data | ai |
+| 503 | `setup` | `GEMINI_API_KEY` missing | ai |
+| 504 | `slow` | over 150 s | slow |
 
-- Class totals only through `stuck_summary(case_id)`, shown when at least 5 people reported a topic.
+On localhost the key comes from `.env`; on the public site, from Vercel's settings.
+
+Known gaps: no limit per visitor yet, and the `sec-fetch-site` check does not stop a script that leaves the header out. So a stranger could use up the free quota. Each request can cost up to 3 Gemini calls.
+
+## Saved progress (planned)
+Supabase anonymous sign-ins, so there is no login screen. Only the publishable (anon) key may appear in front-end code, never the service-role key.
+
+What `schema.sql` still has from the old one-case version:
+
+| In the schema | In the app now | Needed |
+|---|---|---|
+| `cases` has only `mei-merge` | Plants, and own notes | add `plants`; own notes have no fixed case |
+| `attempts.how` must be a merge setting | Plants uses "made" and "used" | make it optional, store the answer as JSON |
+| `attempts.stage` allows teach, apply, remember | also `notes-teach`, `notes-recall`, `notes-order` | widen, or rely on `events` |
+| `events.case_id` is required | `notes-*` events have no case | make it optional |
+| one `review_due_at` | `dates`, `revs`, `exam` | store with the progress |
+| `stuck_reports`, `stuck_summary()` | removed; My mix-ups is private and local | leave out |
+
+Uploaded notes, page pictures and quotes must not go to Supabase: the app tells students that RememberEd keeps no copy.
+
 - Correctness is judged in the browser and can be faked. Do not use it for grades.
-- Before a public release, enable CAPTCHA for anonymous sign-ins. Default limit: 30 anonymous sign-ins per hour per IP.
-- Only the publishable (anon) key may appear in front-end code. Never the service-role key.
+- Default limit: 30 anonymous sign-ins per hour per IP address. A class on one Wi-Fi can reach it.
+- A free project can be paused after about a week with little use, possibly while judges are looking. The game must not notice.
