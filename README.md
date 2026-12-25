@@ -5,6 +5,8 @@ Can you explain it to Bob? Solve why Mei vanished from a merged report, teach it
 ## Run
 Open `index.html` in a browser. Real pandas needs internet; otherwise a labelled imitation is used.
 
+Uploading notes needs the server part. Import this repo into Vercel and add your own Gemini key there as `GEMINI_API_KEY` (never put a key in a file). Without it, the page offers a labelled sample file.
+
 ## Test
 ```
 python -m venv .venv
@@ -32,6 +34,6 @@ python tests/test_flow.py
 | 08-final-integration | Run last, before submitting |
 
 ## Status
-Built: one complete case. Not built: AI model, note upload, login, real class data. No real users have tested it yet.
+Built: one complete case (Data Wrangling), and studying your own uploaded notes. Not built: the Plants case, review dates, login, class data. No real users have tested it yet.
 
-Font: Alegreya, SIL Open Font License 1.1.
+Fonts: IM Fell DW Pica, Averia Serif Libre, Averia Sans Libre and Courier Prime, SIL Open Font License 1.1.

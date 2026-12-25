@@ -17,11 +17,22 @@ One case takes about 10 minutes.
 | `card` | Sees evidence, confidence vs result | none | simulate 3 days -> `map` |
 | `remember` | Redoes it with a different order, gives a reason | correct | `card` |
 
+## Own notes
+map -> upload -> notes (roadmap) -> nrecall, norder or nteach -> notes
+
+| Page | Student does | Done when |
+|---|---|---|
+| `upload` | Confirms 18+, chooses a file, names the notes, picks an island look | Bob has read the file |
+| `notes` | Picks a topic, then a way to study | - |
+| `nrecall` | Flashcards or typing, then rates how much was remembered | "Not yet" cards came back once |
+| `norder` | Puts the steps of the notes in order | order is right |
+| `nteach` | Explains from memory; the last question is a new situation | key points found; this repairs the roof |
+
 ## Branches and errors
 - The top navigation is always available: home, Island Map, My Journal (card), Bob's Home.
 - Refresh or reopen: resume from the saved page.
 - Reset my progress: clears everything, stays on the map.
-- Where classmates get stuck: sample-data page; Practise goes to `pre`.
+- My mix-ups (`stuck`): the student's own wrong answers; Practise goes to the step that trains it. A Back button returns to the map or the journal.
 - Teach with too little text or no rule: ask to complete, do not run.
 - Wrong rule: show the result table, Bob names the problem, link to the pandas docs.
 - pandas fails or takes over 25 s: imitated merge, labelled.
@@ -33,5 +44,5 @@ One case takes about 10 minutes.
 - The result table is shown.
 - The card shows evidence only: no scores, stars or leaderboard.
 - The house has three states: damaged, repaired, cracked.
-- "Simulated" and "sample data" labels stay.
+- "Simulated" and sample-file labels stay.
 - Element IDs stay (`explore, start, next, run, again, later, review, navMap, navCard, ...`).

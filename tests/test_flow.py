@@ -73,7 +73,7 @@ with sync_playwright() as p:
     pg.click('#review'); pg.select_option('#key', 'book_id'); pg.select_option('#how', 'left')
     pg.fill('#why', 'books is the first table so keep left'); pg.click('#run'); pg.click('#next')
     check('house repaired', 'repaired' in pg.inner_text('#app'))
-    pg.click('#navMap'); pg.click('#stuckbtn'); check('sample data labelled', 'Sample data' in pg.inner_text('#app'))
+    pg.click('#menu'); pg.click('#navMap'); pg.click('#stuckbtn'); check('mix-ups come from own tries', 'From your own tries' in pg.inner_text('#app'))
     check('no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= 390)
     check('no page errors', not errors); pg.close()
 

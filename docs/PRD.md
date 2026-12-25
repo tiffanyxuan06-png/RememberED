@@ -2,7 +2,7 @@
 
 ## Product and problem
 
-RememberEd is a learning game designed first for university students and usable by other learners too: they work backwards to find the cause of a case, then teach it to Bob, a turtle classmate. The competition version covers only the Data Wrangling case about Mei; multiple subject islands and turning course slides into cases are long-term goals. Target competition: ConstructEd 2026.
+RememberEd is a learning game for university and college students aged 18 and over: they work backwards to find the cause of a case, then teach it to Bob, a turtle classmate. **Main feature: students upload their own notes and teach them to Bob**, so the game works for the course they are really taking. Two demo subjects, Data Wrangling and Plants, let anyone try it without a file. In the prototype, the Data Wrangling case about Mei and uploading your own notes are built. Plants is designed but not built yet. Target competition: ConstructEd 2026.
 
 **Problem statement:** Students often cannot tell the difference between recognizing course material and being able to recall, explain, and apply it on their own. They find out only when they have to apply it, and when stuck they do not know where they went wrong.
 
@@ -12,9 +12,11 @@ RememberEd is a learning game designed first for university students and usable 
 - They copy pandas code but cannot say why the data should be cleaned that way.
 - AI assistants hand over the answer, so students skip the thinking.
 
-**Primary users:** university students who can follow a lecture but cannot explain or use what they heard. The first testers are students taking data courses.
+**Primary users:** university and college students aged 18 and over who can follow a lecture but cannot explain or use what they heard. The first testers are students taking data courses.
 
-**Also suitable for:** secondary school students and self-learners. The same flow (guess, read the explanation, teach Bob, change the situation) works for any topic with clear concepts to check. Neither group has been tested, and the competition version adds no features just for them.
+**Also suitable for:** adult self-learners (18 and over). The same flow (guess, read the explanation, teach Bob, change the situation) works for any topic with clear concepts to check. This group has not been tested, and the competition version adds no features just for them.
+
+**Why 18 and over:** the upload feature uses Google Gemini’s free API, and [Google’s terms](https://ai.google.dev/gemini-api/terms) do not allow it in apps aimed at, or likely to be used by, people under 18.
 
 **Research background (US):** grades have not moved with ability.
 
@@ -43,13 +45,31 @@ RememberEd is a learning game designed first for university students and usable 
 | 3 Teach Bob | Self-rate, explain with notes closed | AI doing the work, feeling they understand | Can explain |
 | 4 New situation | Do it alone on new data | Fails on a different dataset | Can apply |
 | 5 Record and review | See the record card, teach again when due | Lenient grades, forgetting | Still remembers |
-| 6 After class | Mark the most confusing point | Lecturers and classmates cannot see where people are stuck | Anonymous summary |
+| 6 After class | See your own mix-ups and practise one | Students do not know where they went wrong | Own wrong answers, kept in the browser |
 
-The mystery creates suspense, teaching Bob forces a clear explanation, and running the rule exposes what was explained wrongly. A guide turtle walks new users through first.
+The mystery creates suspense, teaching Bob forces a clear explanation, and running the rule exposes what was explained wrongly. A Tutorial button on every page explains that page, and opens the full tutorial.
 
-**Designed but not yet in the prototype** (everything below on these is a proposal): guide turtle, Bob’s follow-up questions and deliberate mistakes, three-level hints, voice input, review after 1/3/7/14 days, fixed places on the island.
+**Designed but not yet in the prototype** (everything below on these is a proposal): the Plants case, Bob’s follow-up questions and deliberate mistakes, review after 1/3/7/14 days with dates the student can move. Built since 25 December: uploading your own notes, the Tutorial button, three-level hints, and the My mix-ups page (it replaced the sample stuck-points page).
 
 The sections below follow the order of the flow. The current prototype implements only part of it (see MVP scope).
+
+### Main feature: upload your own notes
+
+**Why it matters:** students can use the game for their own course, not only for the cases we wrote.
+
+1. **See the limits first:** up to 20 MB, PDF, JPG or PNG, no password. One chapter or one week works best.
+2. **Name the notes:** the file name is filled in, and the student can change it. The name shows on the island map and in the review dates. The student can also choose the island’s look: Desk (the default), Forest, Beach, Snow, Night sky or Science lab. It can be changed at any time and has no effect on learning or progress.
+3. **Check the pages:** if Bob cannot read a page, she asks for a clearer one, reads it, and puts it in place of the old one. The student can also go on without it. She never guesses or invents a page number.
+4. **Follow the roadmap:** Bob lists the topics she found in a suggested order, with one short reason for each, up to 8 topics. The student can start with any topic.
+5. **Choose how to study, with the notes closed:**
+   - **Recall:** use flashcards (the default) or type the answer. With flashcards, the student thinks of the answer, then turns the card over: a short answer, the page number and the words from the page. With typing, they write what they remember, then open the page. Both ways, they say how much they remembered. “Not yet” brings the question back once at the end. A topic has about 8 to 10 cards, fewer for short notes.
+   - **Put in order:** put the steps from the notes in the right order. If the topic has no steps, this mode is switched off and Bob does not make any up.
+   - **Teach Bob:** Bob asks questions, each with the page it came from. Then the page opens, and the student can correct what Bob heard.
+6. **Use it somewhere new:** the last question in Teach Bob is always a **new situation** that is not in the notes. For example, if the notes say why plants need light: “A plant is moved into a dark cupboard for two weeks. What happens to it, and why?”
+
+Recall and Put in order are practice. In Teach Bob, the normal questions show “can explain” and the new situation shows “can apply”. With both, Bob’s roof is repaired, as in the demo subjects.
+
+**Status:** built and tried on one typed set of notes and one handwritten page. Google Gemini’s free API reads the file through `/api/notes`; answers are then checked in the browser by keyword, without AI. It needs a Vercel project with a Gemini key, so it does not work on GitHub Pages. No students have tested it yet, and nobody has checked the questions it writes for other subjects.
 
 ### 1 Before class
 
@@ -63,7 +83,7 @@ The sections below follow the order of the flow. The current prototype implement
 
 ### 3 Teach Bob
 
-**Two turtles:** the guide turtle only teaches how to play. Bob is the study partner: he asks why, points out missing steps, gives hints and sometimes says something wrong on purpose for the student to correct. There is no separate AI tutor chat box.
+**One character:** Bob is the only one. Bob is female (she, her). She is the study partner: she asks why, points out missing steps, gives hints and sometimes says something wrong on purpose for the student to correct. There is no separate AI tutor chat box.
 
 **How students answer:** the guess is typed; clues and diagnosis are multiple choice. Teaching Bob has two parts: type an explanation in your own words, then pick the merge rule from drop-downs (which column to match, which rows to keep), and Bob carries it out.
 
@@ -81,15 +101,15 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 
 **Understanding record card:** no score per concept, only whether three pieces of evidence are there: **can explain** (taught Bob with notes closed), **can apply** (new-situation task), **still remembers** (teach again 3 days later). The competition version shows the third with a labelled simulated date. This is a design proposal; its effect has not been tested.
 
-**Bob’s home:** a damaged house is a reminder. It is broken until there is evidence for “can explain” and “can apply”, then repaired; cracks return when the 3-day review is due. Wrong guesses, retries and days away cost nothing extra, and it can be repaired at any time.
+**Bob’s home:** a damaged house is a reminder. It is broken until there is evidence for “can explain” and “can apply”, then repaired. Any island can repair it, including the student’s own notes; cracks return when the 3-day review is due. Wrong guesses, retries and days away cost nothing extra, and it can be repaired at any time.
 
 **Review schedule:** a hard topic is reviewed the next day, then after 3, 7 and 14 days once familiar. Students can change dates and enter an exam date; no pre-exam review is scheduled after the exam.
 
 **Memory by place:** each topic sits at the same spot on the island. This is an interface choice, not evidence of learning.
 
-### 6 After class: where classmates get stuck
+### 6 After class: my mix-ups
 
-**Stuck-points page:** students mark what confuses them most; the system summarises it anonymously for the class, for example “many mix up the left and right tables”, with a direct link to practise that case and teach Bob. The competition version has no real classmate data, and the page says it is a sample.
+**My mix-ups page:** each wrong answer leaves a mark next to the idea it belongs to, for example “left or right”. The student picks one, thinks about a short question, and goes straight to the step that practises it. A “Back to my journal” button returns to the card the student came from; opened from the map, it says “Back to the island map”. The marks stay in the student’s own browser. Nothing is shared with a class, because the app has no accounts.
 
 ### Throughout
 
@@ -97,7 +117,7 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 
 ## MVP scope and levels
 
-**Competition scope (narrowed 2026-12-24):** only one complete case, about Mei. The plant case and PDF upload are future plans. The prototype (`index.html`) (first version) already has: the full flow, Bob merging data by the chosen rule, the understanding record card and a sample stuck-points page. There is no AI model; explanations are checked by keyword.
+**Competition scope (updated 2026-12-25):** uploading your own notes is a main feature, together with one complete case about Mei. Both are built. The plant case is the second demo subject, not built yet. The prototype (`index.html`) has: the full Mei flow, Bob merging data by the chosen rule, the understanding record card, the My mix-ups page, and note upload with three ways to study. An AI model only reads uploaded notes; explanations are checked by keyword.
 
 |  | Mei case |
 |---|---|
@@ -112,13 +132,14 @@ Trap: two students are both called Ali, so merging on name mixes their scores. C
 
 | Feature | Priority |
 |---|---|
-| Map, one complete Mei case, teaching Bob, key-point feedback, guess before class, prerequisite check, confidence check, stuck-points page (sample data), understanding record card | Must |
+| Upload several sets of notes (PDF, JPG or PNG), each with its own name, island and island look; the island map slides sideways when there are more; follow a suggested roadmap, choose Recall, Put in order or Teach Bob, get questions with page numbers; ask for another page if unreadable, never invent page numbers (built) | Must |
+| Map, one complete Mei case, teaching Bob, key-point feedback, guess before class, prerequisite check, confidence check, my mix-ups page (own wrong answers), understanding record card | Must |
 | Case 1 verified by running pandas in the browser | Must |
 | Bob’s home: one item damaged and repaired | Must |
 | Pre-test, post-test and learning records | Must |
-| Upload a PDF, pick a topic, produce questions with page numbers; ask for another page if unreadable, never invent page numbers (future plan, not this time) | Should |
-| Guide turtle tutorial, voice explanations, review dates | Should |
-| Login, library, dashboard, exam mode, smart notebook, outside research, progress report, lecturer view of stuck points | Later |
+| Tutorial button on every page, with a full tutorial; review dates | Should |
+| More ways to study your own notes: Investigation and Problem Solving modes; choosing how to guess (multiple choice, typing or arranging blocks); Exam Mode with practice questions and mistake analysis | Later |
+| Login, library, dashboard, smart notebook, outside research, progress report, class and lecturer view of stuck points (needs accounts) | Later |
 | Multiplayer, leaderboard, shop, phone app | Will not do |
 
 The clues and answers for the Mei case are written in advance, so the demo does not depend on AI making questions live. Someone who knows the subject still has to check them before submission (not done yet).
@@ -127,7 +148,7 @@ The clues and answers for the Mei case are written in advance, so the demo does 
 
 ## Technical approach and DeepTutor
 
-**Current prototype (built):** a single HTML page with JavaScript. pandas runs in the browser through Pyodide (online loading not yet tested); if it fails to load, a clearly labelled JavaScript imitation of the merge is used. Progress is stored only in the local browser. No backend, no AI model.
+**Current prototype (built):** a single HTML page with JavaScript, plus one small server function, `/api/notes`, that sends uploaded notes to Google Gemini. pandas runs in the browser through Pyodide (online loading not yet tested); if it fails to load, a clearly labelled JavaScript imitation of the merge is used. Progress is stored only in the local browser.
 
 **Everything below about DeepTutor, a backend and models is a future plan and has not been built.** DeepTutor is licensed under Apache-2.0 and is a candidate backend for the material library.
 
@@ -148,7 +169,7 @@ Open-source code does not mean a free model. Content sent to the Gemini free tie
 
 **Data flow (future):** material → split and retrieve → knowledge points → student explains → model turns the explanation into a rule → student confirms → run and judge.
 
-**Bob does not use knowledge of his own:** in the current prototype he only carries out the rule chosen in the drop-downs.
+**Bob does not use knowledge of her own:** in the current prototype she only carries out the rule chosen in the drop-downs.
 
 **Non-code subjects (future):** check against a fixed list of key points plus a new situation; less reliable than running code.
 
@@ -169,7 +190,7 @@ Three things to watch: correct answers in a new situation, ability to give the r
 |---|---|
 | The turtle or host says something wrong | Preset levels use fixed answers checked by code |
 | The student understands nothing and cannot teach | Guided reading and three levels of hints |
-| Typing explanations is tiring | Voice input, one question per turn |
+| Typing explanations is tiring | One short question per turn |
 | Game art eats development time | Build the loop first; islands are static SVG |
 
 **Fit with judging criteria:** problem clarity (30%) from the research background and 5-person test quotes; creativity (25%) from the record card and Bob following your rule; prototype (25%) from the playable Mei case; evaluation and planning (20%) from the pre/post test and the next controlled study.
@@ -195,7 +216,7 @@ The limits come from a [review of non-interactive teaching](https://link.springe
 |---|---|
 | With little prior knowledge, no better than rereading | Learn before teaching: solve the case and read the explanation first |
 | Mostly no effect on procedural content | Students explain only the “why”; procedures are practised by running code |
-| Written explaining is weaker than spoken | Voice explanations, with text as the alternative |
+| Written explaining is weaker than spoken | Known limit: explanations are typed, so they are kept short, one question at a time |
 | No difference on low-complexity content | Levels use only easily misunderstood concepts |
 
 How we describe it: **learning by teaching, plus hands-on checking and immediate feedback**.

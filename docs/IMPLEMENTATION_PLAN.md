@@ -29,9 +29,9 @@ No login. Progress stays in localStorage.
 - [ ] Cannot skip the prerequisite questions or the guess
 - [ ] At most 3 clue questions
 - [ ] Simulate 3 days: house cracks, review available
-- [ ] Stuck page says it is sample data
+- [ ] My mix-ups shows only the own wrong answers
 
-Not doing: F13, note upload, AI model.
+Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 
 ## Phase 4: UI (26 Dec, teammate) - prompt 04
 - [ ] UI brief applied, styles and art only
