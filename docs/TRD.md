@@ -1,21 +1,24 @@
 # RememberEd: Technical Requirements (TRD)
 
 ## 1. Scope
-One case (Mei disappears from a merged report) must run from start to finish in the browser. No backend, account or AI model.
+Two cases (Mei disappears from a merged report; the crops got lighter) must run from start to finish in the browser, without an account or AI. Students can also upload their own notes; for that part only, one server function asks Google Gemini to read them.
 Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 
 | Feature | This prototype | Future (not built) |
 |---|---|---|
-| Learning flow | Built, 1 case | More cases and subjects |
-| Judging the explanation | Keyword check | AI model with follow-up questions |
-| Review | After 3 real days, or a simulate button | 1/3/7/14 day schedule |
+| Learning flow | Built, 2 cases | More cases and subjects |
+| Judging the explanation | Keyword check, also for uploaded notes | AI model with follow-up questions |
+| Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved; a simulate button for demos | Reminders outside the app |
 | Progress | Browser localStorage | Accounts and database |
-| Upload own notes | Not built | Planned |
-| Class stuck points | Made-up sample data, labelled | Anonymous real totals |
+| Upload own notes | Built, needs Vercel and a Gemini key | Accounts, sharing |
+| My mix-ups | The student's own wrong answers, kept in the browser | Anonymous class totals |
 
 ## 2. Architecture
-A single static file, `index.html`: HTML, CSS, vanilla JavaScript, inline SVG. Fonts (Alegreya, SIL OFL 1.1) are embedded.
-The only external runtime dependency is `cdn.jsdelivr.net` (Pyodide 0.26.4 + pandas).
+`index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts and drawn scenes are files in `art/`. There is no build step.
+The page loads Pyodide 0.26.4 with pandas, and PDF.js for uploaded PDFs, from `cdn.jsdelivr.net`.
+`api/notes.js` is one Vercel function. It holds no notes: it sends the text or page pictures to Google Gemini and returns topics, questions, key points and hints. The key is the Vercel setting `GEMINI_API_KEY`.
+
+Upload flow: the browser turns the file into text or small page pictures -> `/api/notes` -> Gemini -> the function drops anything without a page number or quote -> the browser saves the result -> Recall, Put in order and Teach Bob run without AI.
 
 Flow: student writes an explanation and picks a rule -> pandas runs the merge -> code checks the result and keywords -> Bob replies -> understanding card and house update -> state saved to localStorage (`remembered-v1`).
 
@@ -33,13 +36,19 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F8 | Understanding card | Three pieces of evidence and attempt counts, no score | Built |
 | F9 | Bob's house | Damaged -> repaired -> cracked when review is due | Built |
 | F10 | Review | Works after simulate button or 3 real days | Built |
-| F11 | Stuck points | Clearly labelled as sample data | Built |
+| F11 | My mix-ups | One mark for each of the student's own wrong answers; no class data | Built |
 | F12 | Copy session log | Copies JSON; shows a text box if the clipboard is unavailable | Built |
-| F13 | Three-level hints and Bob follow-ups | Hints escalate; Bob questions the explanation | Not built |
+| F13 | Three-level hints and Show answer | Hints escalate; Show answer asks first and is noted on the card | Built |
+| F14 | Upload own notes | PDF, JPG or PNG up to 20 MB; clear message for a wrong, big or locked file, a page that can't be read, and a busy or offline AI | Built |
+| F15 | Study own notes | Roadmap; Recall with flashcards or typing; Put in order; Teach Bob with a new situation last | Built |
+| F16 | Several sets of notes | One island for each set, own name and look; the map slides | Built |
+| F17 | Plants case | The same steps as the Mei case; each retry of the new situation changes the place. Weights are made up and labelled | Built |
+| F18 | My review dates | Dates move one day at a time and are saved at once; nothing is due after the exam date | Built |
+| F19 | Bob's mistake on purpose | After a correct rule and reason, the student must find the one wrong sentence before going on | Built |
 
 ## 4. State
-`step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
-Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teach, apply, remember, simulate-3-days`. The log contains the student's own text.
+`pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
+Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teach, apply, remember, simulate-3-days, catch`, `plants-*` for the Plants case and `notes-*` for own notes. The log contains the student's own text.
 
 ## 5. Core logic
 **Merge:** load Pyodide on first use and run `left.merge(right, on=key, how=how)`. After 25 s or on error use `jsMerge()` and say so on the page.
@@ -48,12 +57,14 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 - Rule: key is `student_id`, every listed student is present, no extra rows. Only `left` passes.
 - Explanation hits at least 2 of 3 points: default inner merge drops unmatched rows; keep every student; match on a unique ID.
 
+**Plants passes only if both hold:** sugar made is "same" and sugar used is "more", and the explanation hits at least 2 of 3 points: dim light keeps making low; warmth speeds up using; more used than made means losing weight.
+
 **New situation and review:** only `how` is checked. First try `loans.merge(books)` expects `right`; the retry swaps the order and expects `left`. The review also asks for a reason (15+ characters) that is not judged.
 
 **Known limits:** keywords match English only; keyword matching is not a reliable measure of understanding; with one scenario and two orders, repeated guessing can pass.
 
 ## 6. Non-functional requirements
-- Privacy: data stays on the device; ask consent before collecting logs.
+- Privacy: progress stays on the device; ask consent before collecting logs. Uploaded notes go to Google's free plan, where people may read them and Google may use them. The page says so before the upload and asks the student to confirm they are 18 or over. Not offered in the EEA, the UK or Switzerland.
 - Performance: show a waiting message; fall back after 25 s. Real loading time not measured.
 - Compatibility: no horizontal overflow at 390 px and 1280 px. Tested only in headless Chromium.
 - Accessibility: labels and `aria-live`; no formal audit.
@@ -62,6 +73,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 
 ## 7. Still to verify
 - [ ] Real Pyodide and pandas load on the public site
+- [ ] Upload with a real PDF on the public site with the new look
 - [ ] A phone and a second browser
 - [ ] Someone who knows pandas checks the case
 - [ ] About 5 university students: pre-test, play, post-test

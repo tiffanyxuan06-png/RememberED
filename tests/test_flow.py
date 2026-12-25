@@ -62,6 +62,7 @@ with sync_playwright() as p:
     for key, how in [('student_id', 'inner'), ('name', 'left'), ('student_id', 'outer'), ('student_id', 'right')]:
         run_rule(pg, key, how); check(f'wrong rule fails: {key} {how}', pg.locator('#next').count() == 0)
     run_rule(pg, 'student_id', 'left'); check('left + student_id passes', pg.locator('#next').count() == 1)
+    check('Bob\'s mistake must be found', pg.is_disabled('#next')); pg.click('#cat button >> nth=2')
     if args.url: check('real pandas loaded', 'real pandas' in pg.inner_text('#out'))
     pg.click('#next')
 
@@ -73,7 +74,7 @@ with sync_playwright() as p:
     pg.click('#review'); pg.select_option('#key', 'book_id'); pg.select_option('#how', 'left')
     pg.fill('#why', 'books is the first table so keep left'); pg.click('#run'); pg.click('#next')
     check('house repaired', 'repaired' in pg.inner_text('#app'))
-    pg.click('#navMap'); pg.click('#stuckbtn'); check('sample data labelled', 'Sample data' in pg.inner_text('#app'))
+    pg.click('#menu'); pg.click('#navMap'); pg.click('#stuckbtn'); check('mix-ups come from own tries', 'From your own tries' in pg.inner_text('#app'))
     check('no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= 390)
     check('no page errors', not errors); pg.close()
 
