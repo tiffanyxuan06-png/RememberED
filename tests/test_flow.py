@@ -119,6 +119,21 @@ with sync_playwright() as p:
     check('used hints are saved in the log', pg.evaluate('S.log.at(-1).val.hints') == 1)
     check('no page errors on plants and notes', not errors); pg.close()
 
+    # how Bob listens: 2 of 3 ideas are needed
+    pg, errors = new_page()
+    for case, text, want in [
+        ('points', 'how was not set so it used inner.\nThat dropped Mei.\nI would set how to left and match on student_id', True),
+        ('ppoints', 'The light is weak.\nIt was warm in there.\nSo they used up their sugar quickly.', True),
+        ('ppoints', 'They got lighter because the heater dried them out.', False),  # "use" in because
+        ('ppoints', 'Photosynthesis and respiration both changed, so they are lighter.', False),  # "hot" in photosynthesis
+        ('ppoints', 'They are slower and lighter now.', False),  # "low" in slower, "light" in lighter
+        ('ppoints', 'The lights are dimmer. The overheated plants burned sugar.', True),
+        ('ppoints', 'Lower lighting, and hotter plants are using more sugar.', True),
+        ('ppoints', 'The lamps are weaker and the warmth speeds up respiration.', True)]:
+        got = pg.evaluate(f't=>{case}(t).filter(x=>x.ok).length>=2', text)
+        check(f'Bob {"accepts" if want else "asks for more"}: {text[:45]!r}', got == want)
+    pg.close()
+
     # the message a student sees for each reply of /api/notes. The replies are faked: Google is never called
     pg, errors = new_page(); said = []; pg.on('console', lambda m: said.append(m.text))
     pg.evaluate("()=>{const T=setTimeout;window.setTimeout=(f,ms)=>T(f,ms>=15000?0:ms);window.answer=(st,body)=>{window.asked=0;window.fetch=async()=>{asked++;return new Response(body,{status:st})}}}")

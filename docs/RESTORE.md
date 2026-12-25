@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 25 Dec | "Check how Bob judges answers" | Bob reads across new lines, and matches whole words in Plants (`points`, `PPTS`). A test that both copies of `says()` agree, and sheets for the experts: `docs/CHECK_MEI.md`, `docs/CHECK_PLANTS.md` |
 | 25 Dec | "Make the notes reader safe" | Clear messages for a missing key and a rate limit, broken Gemini replies handled, `tests/notes.test.mjs` |
 | 25 Dec | the commit that adds this file | Docs, prompts, `tools/graph.py` and the localhost server `tools/dev.mjs` |
 | 25 Dec | the commit just before it | Fixes after checking yj's design (`index.html`, tests) |

@@ -1,7 +1,8 @@
 // node --test tests/notes.test.mjs     checks api/notes.js. Gemini is faked: no key is used and Google is never called.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { afterEach, beforeEach, test } from "node:test";
-import { POST, check } from "../api/notes.js";
+import { POST, check, says as server } from "../api/notes.js";
 
 const PAGES = [
   { n: 1, text: "Osmosis moves water through a membrane from dilute to concentrated solutions." },
@@ -102,4 +103,14 @@ test("check: in a new situation, the decision does not take the key words of the
   const q = fresh({ answer: "It swells because osmosis moves water inside.", key_points: [{ point: "it swells", words: ["swells"] }, { point: "osmosis is the cause", words: ["osmosis"] }] });
   const [decision, reason] = check(notes(topic({ questions: [normal(), q] })), PAGES).topics[0].questions.at(-1).key_points;
   assert.ok(reason.words.includes("osmosis")); assert.ok(!decision.words.includes("osmosis"));
+});
+
+test("says(): the page and the server judge 20 words the same way", async () => {
+  const src = (await readFile(new URL("../index.html", import.meta.url), "utf8")).replaceAll("\r\n", "\n");
+  const code = /^const says=([\s\S]+?\}\));?\};?$/m.exec(src)?.[0] ?? /^const says=.*\n.*$/m.exec(src)[0];
+  const page = new Function(code + "\nreturn says")();
+  const text = "The left join keeps students. Occlusion hides objects, ρ stays at 20%, and set() is empty; don’t use O(n²). Energy-rich cells respired MORE.";
+  const words = { occlude: true, occlusion: true, join: true, joined: false, left: true, student: true, Keeping: false, hide: true, object: true, "ρ": true, "20%": true, "set()": true, "o(n²)": true, "don’t": true, respiration: true, "energy-rich": true, more: true, right: false, sugar: false, cell: true };
+  assert.equal(Object.keys(words).length, 20);
+  for (const [w, want] of Object.entries(words)) { assert.equal(server(text, w), page(text, w), `different: ${w}`); assert.equal(server(text, w), want, w); }
 });

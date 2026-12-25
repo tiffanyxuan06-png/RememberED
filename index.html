@@ -464,9 +464,9 @@ V.read=()=>{const c=S.conf;
    c?"close the book and teach me":"read both pages, then rate yourself",c?"Ready when you are. I’ll do exactly what you say.":"Take your time. I can’t read it for you.",[c?"Close the book and teach Bob":"Rate yourself first","next",!!c],{sc:"book",paper:"bk1",t:60,h:350,mood:c?"smile":"look"});
   pick("n",n=>{S.conf=n;log("confidence",n);re(`#conf [data-n="${n}"]`)});on("next",()=>{loadPy().catch(()=>{});go("teach")})};
 
-const points=t=>[["Why Mei vanished: the default merge drops rows with no match",/(inner|default).*(drop|remov|only|lose|lost)|no (matching )?(submission|match|score)|did ?n[o'’]t submit|both tables/i],
-["Which rows to keep: every student",/left (join|merge)|how ?= ?.?left|keep(s|ing)? (all|every)|(all|every) (the )?students?/i],
-["What to match on: a unique ID, not the name",/\b(student_?id|ids?|unique|key)\b/i]].map(([p,re])=>({p,ok:re.test(t)}));
+const points=t=>[["Why Mei vanished: the default merge drops rows with no match",/(inner|default).*(drop|remov|only|lose|lost)|no (matching )?(submission|match|score)|did ?n[o'’]t submit|both tables/is],
+["Which rows to keep: every student",/left (join|merge)|how ?= ?.?left|keep(s|ing)? (all|every)|(all|every) (the )?students?/is],
+["What to match on: a unique ID, not the name",/\b(student_?id|ids?|unique|key)\b/is]].map(([p,re])=>({p,ok:re.test(t)}));
 /* what went wrong in a merge of the class list: used for the red and green rows */
 const badRow=r=>r.student_id==="S99"||r.student_id_x!==undefined&&r.student_id_x!==r.student_id_y&&r.student_id_y!==null;
 const isMei=r=>r.name==="Mei"||r.name_x==="Mei";
@@ -669,7 +669,8 @@ V.pread=()=>{const p=P(),c=p.conf,src=[["RSC","https://edu.rsc.org/download?ac=1
    c?"close the book and teach me":"read both pages, then rate yourself",c?"Ready when you are. I’ll do exactly what you say.":"Take your time. I can’t read it for you.",[c?"Close the book and teach Bob":"Rate yourself first","next",!!c],{sc:"book",paper:"bk1",t:60,h:350,mood:c?"smile":"look"});
   pick("n",n=>{p.conf=n;log("plants-confidence",n);save();re(`#conf [data-n="${n}"]`)});on("next",()=>go("pteach"))};
 
-const PPTS=[["Dim light keeps sugar-making low",/(dim|low|little|weak|not enough|less|dark).*(light|lamp)|(light|lamp).*(dim|low|weak|limit|same|not enough)/i],["Warmth makes them use sugar faster",/(heat|warm|hot).*(us(e|es|ed|ing)|burn|spend|respir|faster)|(us(e|es|ed|ing)|burn|spend|respir).*(heat|warm|hot|faster)/i],["Used faster than made, so they lose weight",/(more|faster) than|(lose|lost|losing|less|drop).*(weight|mass|sugar)|lighter/i]];
+/* whole words only: "because" is not "use", "photosynthesis" is not "hot" */
+const PPTS=[["Dim light keeps sugar-making low",/\b(dim\w*|low|lower|weak\w*|little|not enough|less|dark\w*)\b.*\b(lights?|lighting|sunlight|lamps?|lamplight)\b|\b(lights?|lighting|sunlight|lamps?|lamplight)\b.*\b(dim\w*|low|lower|weak\w*|limit\w*|same|not enough)\b/is],["Warmth makes them use sugar faster",/\b((over)?heat\w*|warm\w*|hot(ter|test)?)\b.*\b(us(e|es|ed|ing)|burn\w*|spend\w*|respir\w*|faster)\b|\b(us(e|es|ed|ing)|burn\w*|spend\w*|respir\w*)\b.*(\b((over)?heat\w*|warm\w*|hot(ter|test)?)\b|\bfaster\b)/is],["Used faster than made, so they lose weight",/(more|faster) than|(lose|lost|losing|less|drop).*(weight|mass|sugar)|lighter/is]];
 const ppoints=t=>PPTS.map(([p,re])=>({p,ok:re.test(t)}));
 const WRONG={"same,same":"By your rule both sheds weigh the same. But the warm crops lost weight, so something must change.","more,more":"By your rule both grow, so the weight hardly moves. Yours got lighter. Can a dim lamp give more sugar?","more,same":"By your rule the warm crops get heavier. But we weighed them, and they got lighter.","more,less":"By your rule the warm crops get much heavier. But we weighed them, and they got lighter.","same,less":"By your rule the warm crops keep more sugar and get heavier. We measured the opposite.","less,less":"By your rule the weight hardly moves. And why would they give out more carbon dioxide at night?","less,same":"Lighter, yes. But then why did they give out more carbon dioxide at night?","less,more":"Lighter, yes. But the lamp is the same in both sheds. Why would they make less?"};
 V.pteach=()=>{const p=P();
