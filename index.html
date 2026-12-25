@@ -681,12 +681,16 @@ V.pread=()=>{const p=P(),c=p.conf,src=[["RSC","https://edu.rsc.org/download?ac=1
   pick("n",n=>{p.conf=n;log("plants-confidence",n);save();re(`#conf [data-n="${n}"]`)});on("next",()=>go("pteach"))};
 
 /* whole words only: "because" is not "use", "photosynthesis" is not "hot" */
-const PPTS=[["Dim light keeps sugar-making low",/\b(dim\w*|low|lower|weak\w*|little|not enough|less|dark\w*)\b.*\b(lights?|lighting|sunlight|lamps?|lamplight)\b|\b(lights?|lighting|sunlight|lamps?|lamplight)\b.*\b(dim\w*|low|lower|weak\w*|limit\w*|same|not enough)\b/is],["Warmth makes them use sugar faster",/\b((over)?heat\w*|warm\w*|hot(ter|test)?)\b.*\b(us(e|es|ed|ing)|burn\w*|spend\w*|respir\w*|faster)\b|\b(us(e|es|ed|ing)|burn\w*|spend\w*|respir\w*)\b.*(\b((over)?heat\w*|warm\w*|hot(ter|test)?)\b|\bfaster\b)/is],["Used faster than made, so they lose weight",/(more|faster) than|(lose|lost|losing|less|drop).*(weight|mass|sugar)|lighter/is]];
+/* a heat word alone is not enough: it needs respiration going up, or sugar used */
+const PPTS=[["Dim light keeps sugar-making low",/\b(dim\w*|low|lower|weak\w*|little|not enough|less|dark\w*)\b.*\b(lights?|ligth|lighting|sunlight|lamps?|lamplight)\b|\b(lights?|ligth|lighting|sunlight|lamps?|lamplight)\b.*\b(dim\w*|low|lower|weak\w*|limit\w*|same|not enough)\b|\bnot much (sun)?light\b/is],
+["Warmth makes them use sugar faster",/^(?=[\s\S]*\b((over)?heat\w*|warm\w*|hot(ter|test)?|temperature)\b)(?=[\s\S]*(\b(us(e|es|ed|ing)|burn\w*|spend\w*|consum\w*|eat(s|ing)?|ate|need(s|ed)?)\b(\W+(?!(less|fewer|light|water)\b)\w+){0,3}?\W+(sug[ae]rs?|food)\b|\b(us(e|es|ed|ing)|burn\w*|spend\w*|consum\w*|eat(s|ing)?|ate|need(s|ed)?)\b(\W+(it|them|up|their|this))*\W+(faster|quicker|more)\b(?!\W+(light|water))|\bresp[ei]r\w*((?!\b(less|slow\w*)\b)[^.]){0,40}\b(faster|quick\w*|more|up|increas\w*|speed\w*|higher|rais\w*|rises?)\b|\b(faster|quick\w*|more|up|increas\w*|speed\w*|higher|rais\w*|rises?)\b((?!\b(less|slow\w*)\b)[^.]){0,40}\bresp[ei]r\w*))/i],
+["Used faster than made, so they lose weight",/(more|faster) than|(lose|lost|losing|less|drop).*(weight|mass|sugar)|lighter/is]];
 const ppoints=t=>PPTS.map(([p,re])=>({p,ok:re.test(t)}));
+const ppass=pts=>pts[1].ok&&pts.filter(x=>x.ok).length>=2; // the heat idea is required
 const WRONG={"same,same":"By your rule both sheds weigh the same. But the warm crops lost weight, so something must change.","more,more":"By your rule both grow, so the weight hardly moves. Yours got lighter. Can a dim lamp give more sugar?","more,same":"By your rule the warm crops get heavier. But we weighed them, and they got lighter.","more,less":"By your rule the warm crops get much heavier. But we weighed them, and they got lighter.","same,less":"By your rule the warm crops keep more sugar and get heavier. We measured the opposite.","less,less":"By your rule the weight hardly moves. And why would they give out more carbon dioxide at night?","less,same":"Lighter, yes. But then why did they give out more carbon dioxide at night?","less,more":"Lighter, yes. But the lamp is the same in both sheds. Why would they make less?"};
 V.pteach=()=>{const p=P();
   if(!N.on)Object.assign(N,{on:1,st:0,a:p.a,b:p.b});
-  const r=N.ran,st=r?2:N.st,long=p.text.trim().length>=20,right=N.a==="same"&&N.b==="more",ok=r&&right,pts=ppoints(p.text),pass=ok&&pts.filter(x=>x.ok).length>=2;
+  const r=N.ran,st=r?2:N.st,long=p.text.trim().length>=20,right=N.a==="same"&&N.b==="more",ok=r&&right,pts=ppoints(p.text),pass=ok&&ppass(pts);
   const w=phone()?{more:88,same:58,less:30,u:54}:{more:128,same:86,less:46,u:82},made=w[N.a]||0,used=(w[N.b]||0)-(N.b==="same"?w.same-w.u:0),d=made-used,off=phone()?6:10,fits=d<-off;
   const shed=(t,a,b,x,cls="")=>`<div class="${cls}"><p class=l>${t}</p>${barRow("made",a,"mk")}${barRow("used",b,"us")}<p>${x}</p></div>`;
   const board=r?slip("What Bob thinks happens",`<div class=duo>${shed("Cool shed",w.same,w.u,"about the same weight")}${shed("Heated shed",made,used,(d>off?"heavier":fits?"lighter":"about the same weight")+(d>off||fits?" than before":""),right?"g":"r")}</div><p class="s tip ln">You measured: cool 10.0 to 10.1 g, heated 10.0 to 9.2 g.</p>`)
@@ -709,7 +713,7 @@ V.pteach=()=>{const p=P();
     if(p.text.trim().length<20){N.msg="Write at least one full sentence. Then I can listen.";N.hint=0;render();return $("t").focus()}
     if(!st){Object.assign(N,{st:1,msg:"",hint:0});return again()}
     Object.assign(p,{a:N.a,b:N.b});p.tries.teach++;Object.assign(N,{ran:true,hint:0,msg:""});
-    const good=N.a==="same"&&N.b==="more",n=ppoints(p.text).filter(x=>x.ok).length;if(good&&n>=2){if(N.seen&&!p.explain)p.help={...p.help,teach:true};p.explain=true}
+    const good=N.a==="same"&&N.b==="more",k=ppoints(p.text),n=k.filter(x=>x.ok).length;if(good&&ppass(k)){if(N.seen&&!p.explain)p.help={...p.help,teach:true};p.explain=true}
     log("plants-teach",{made:N.a,used:N.b,text:p.text.trim(),ruleCorrect:good,keyPoints:n});save();again();see("#cat",".pb .sheet",".note.no")})};
 
 /* new situation and review: the place changes on each retry, so a remembered answer does not work */

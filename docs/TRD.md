@@ -57,7 +57,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 - Rule: key is `student_id`, every listed student is present, no extra rows. Only `left` passes.
 - Explanation hits at least 2 of 3 points: default inner merge drops unmatched rows; keep every student; match on a unique ID.
 
-**Plants passes only if both hold:** sugar made is "same" and sugar used is "more", and the explanation hits at least 2 of 3 points: dim light keeps making low; warmth speeds up using; more used than made means losing weight.
+**Plants passes only if both hold:** sugar made is "same" and sugar used is "more", and the explanation says that warmth speeds up using, plus at least 1 of 2 more points: dim light keeps making low; more used than made means losing weight.
 
 **New situation and review:** only `how` is checked. First try `loans.merge(books)` expects `right`; the retry swaps the order and expects `left`. The review also asks for a reason (15+ characters) that is not judged.
 

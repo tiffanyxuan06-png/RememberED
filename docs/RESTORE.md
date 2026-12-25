@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Fix 2: Plants needs the heat idea" | `ppass()`: the student must say that heat makes respiration or sugar use go up, plus one more idea. Bob also hears "not much light" and "ligth". Tests in `tests/test_flow.py`, one line each in `docs/TRD.md` and `docs/CHECK_PLANTS.md` |
 | 26 Dec | "Fix 1: Bob understands more ways to explain Mei" | `points()` also hears "didnt hand in", "inner … delete", "only … both table" and "keep the whole class". Three tests in `tests/test_flow.py` |
 | 25 Dec | "Phase 7: user test kit" | `testing/TEST_KIT.md` (consent, questions, results table) and `testing/ANSWERS.md` (marking). The game is not changed |
 | 25 Dec | "Upload only the game files to Vercel" | `.vercelignore` keeps `.env` and other private files off Vercel, `.gitignore` ignores Vercel's local files |

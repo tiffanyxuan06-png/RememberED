@@ -136,6 +136,24 @@ with sync_playwright() as p:
         ('ppoints', 'The lamps are weaker and the warmth speeds up respiration.', True)]:
         got = pg.evaluate(f't=>{case}(t).filter(x=>x.ok).length>=2', text)
         check(f'Bob {"accepts" if want else "asks for more"}: {text[:45]!r}', got == want)
+
+    # Plants, with Bob's real button: the heat idea is needed, plus one more
+    def teach_plants(text):
+        pg.evaluate("t=>{S.pl={...S.pl,pre:{0:0,1:2},guess:'g',clues:[0],diag:1,conf:3,locked:true,a:'same',b:'more',explain:false,text:t};nav('pteach')}", text)
+        pg.click('#run'); pg.click('#run'); return pg.evaluate('P().explain')
+    for text, want in [
+        ('There is not much light so little food is made. In the warm shed respiration is faster so the sugar finish quickly', True),
+        ('Becuase of the heat thier resperation increase and they burn up the suger they stored. The ligth is too low to make more.', True),
+        ('The heat make the plants use less sugar, so they are lighter.', False),
+        ('It was too dark in the heated shed so the plants made less sugar and lost weight.', False),
+        ('Warm weather is good for plants so they use more light and grow faster. They get lighter because they are tall.', False),
+        ('The lamp was too hot and burned the leaves, so the plants lost weight', False),
+        ('The heat burned the leaves and there was not much light.', False)]:
+        check(f'Plants: Bob {"accepts" if want else "asks for more"}: {text[:45]!r}', teach_plants(text) == want)
+    passed = teach_plants('The lamp is dim so they make little sugar, and they lose weight.')
+    missing = pg.evaluate("[...document.querySelectorAll('#app .pt:not(.ok)')].map(e=>e.innerText.trim())")
+    check('Plants: two ideas without heat: Bob asks for more and shows the heat idea is missing', not passed and missing == ['Warmth makes them use sugar faster'] and 'tell me more' in pg.inner_text('#app'))
+    check('no page errors while teaching', not errors)
     pg.close()
 
     # the message a student sees for each reply of /api/notes. The replies are faked: Google is never called

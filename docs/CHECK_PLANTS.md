@@ -23,7 +23,7 @@ RememberEd is a learning game for university students. In this case they find ou
 | 8 | Dim, cool cellar, warm pipe on: makes the same, uses more, **loses** weight. | | |
 | 9 | Dark night, heater left on: makes the same (none), uses more, **loses** weight. | | |
 
-**How Bob judges the student's own words.** She looks for key words. The rule must be right, and 2 of these 3 ideas must be found:
+**How Bob judges the student's own words.** She looks for key words. The rule must be right, idea 2 must be found, and so must idea 1 or idea 3:
 1. Dim light keeps sugar-making low.
 2. Warmth makes them use sugar faster.
 3. They use sugar faster than they make it, so they lose weight.
