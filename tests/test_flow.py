@@ -26,7 +26,7 @@ def run_rule(pg, key, how):
 with sync_playwright() as p:
     browser = p.chromium.launch()
     def new_page():
-        pg = browser.new_page(viewport={'width': 390, 'height': 844}); errors = []
+        pg = browser.new_page(viewport={'width': 844, 'height': 390}); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         if not args.url: pg.route('https://**', lambda r: r.abort())
         pg.goto(URL)
@@ -75,7 +75,9 @@ with sync_playwright() as p:
     pg.fill('#why', 'books is the first table so keep left'); pg.click('#run'); pg.click('#next')
     check('house repaired', 'repaired' in pg.inner_text('#app'))
     pg.click('#menu'); pg.click('#navMap'); pg.click('#stuckbtn'); check('mix-ups come from own tries', 'From your own tries' in pg.inner_text('#app'))
-    check('no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= 390)
+    check('no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= 844)
+    pg.set_viewport_size({'width': 390, 'height': 844}); check('upright phone asks to turn', pg.is_visible('#turn') and not pg.is_visible('#fit'))
+    pg.set_viewport_size({'width': 568, 'height': 320}); pg.wait_for_timeout(300); check('small phone sideways fits', pg.is_visible('.box') and pg.evaluate('document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight'))
     check('no page errors', not errors); pg.close()
 
     for days, done, expected in [(4, False, 1), (1, False, 0), (4, True, 0)]:
