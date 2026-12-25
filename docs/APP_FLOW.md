@@ -57,7 +57,7 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 - Hints: three levels. Show answer asks first and is noted on the card.
 - Wrong rule: show the result, Bob names the problem, link to the pandas docs.
 - pandas fails or takes over 25 s: imitated merge, labelled.
-- Upload problems (`OOPS`): wrong type, broken, over 20 MB, mixed files, locked, no internet, offline, no topic, busy, slow, region, other. Each has its own message.
+- Upload problems (`OOPS`): wrong type, broken, over 20 MB, mixed files, locked, no internet, offline, no topic, busy, slow, region, not switched on (no key), other. Each has its own message.
 - Clipboard blocked: show the log in a text box.
 - Reviews: 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard. None after the exam date.
 

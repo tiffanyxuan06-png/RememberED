@@ -2,7 +2,7 @@
 
 | Part | State on 25 Dec 2026 | Prompt |
 |---|---|---|
-| Notes reader, `api/notes.js` | Written by yj. Error paths checked locally with a fake Gemini. Not run here with a real key, and not deployed yet. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
+| Notes reader, `api/notes.js` | Written by yj. Every status below is tested with a fake Gemini in `tests/notes.test.mjs`. Real Gemini test not done yet, and not deployed yet. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
 | Saved progress, Supabase | Not connected. `supabase/schema.sql` is out of date (see below) and has never run on a real project | 01b |
 
 The browser's localStorage (`remembered-v1`) stays the source of truth. The game must work fully with both parts switched off.
@@ -17,9 +17,11 @@ The browser's localStorage (`remembered-v1`) stays the source of truth. The game
 | 403 | `region` / `origin` | EEA, UK, CH / another website | region / ai |
 | 413 | `too_big` | request too large | size |
 | 429, 503 | `busy` | Gemini limit or outage; the app waits and retries 3 times | busy |
-| 502 | `ai` | Gemini refused or sent bad data | ai |
-| 503 | `setup` | `GEMINI_API_KEY` missing | ai |
-| 504 | `slow` | over 150 s | slow |
+| 502 | `ai` | Gemini refused, or its reply is not usable JSON | ai |
+| 503 | `setup` | `GEMINI_API_KEY` missing; no retry | setup: "not switched on", with the sample file |
+| 504 | `slow` | over 150 s, also when the reply stops halfway | slow |
+
+A reply without JSON comes from the server itself, for example a rate limit rule. Then the status decides: 413 size, 429 and 503 busy, 504 slow.
 
 On localhost the key comes from `.env`; on the public site, from Vercel's settings.
 

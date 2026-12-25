@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 25 Dec | "Make the notes reader safe" | Clear messages for a missing key and a rate limit, broken Gemini replies handled, `tests/notes.test.mjs` |
 | 25 Dec | the commit that adds this file | Docs, prompts, `tools/graph.py` and the localhost server `tools/dev.mjs` |
 | 25 Dec | the commit just before it | Fixes after checking yj's design (`index.html`, tests) |
 | 25 Dec | `9c6cfbe` | yj: sideways phone layout (`b095a21`) |

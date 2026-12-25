@@ -18,8 +18,8 @@ Ticks on 25 Dec come from `tests/test_flow.py` and a browser check at 1280 x 800
 ## Phase 1: notes reader on localhost (25-26 Dec) - prompt 01
 - [x] `node tools/dev.mjs` runs the app and `/api/notes`; full flow passes there with real pandas
 - [ ] `GEMINI_API_KEY` put in `.env` by Tiffany
-- [ ] `tests/notes.test.mjs` covers each status in BACKEND_SCHEMA.md
-- [ ] A real typed PDF and a real handwritten photo give usable topics
+- [x] `tests/notes.test.mjs` covers each status in BACKEND_SCHEMA.md
+- [ ] A real typed PDF and a real handwritten photo give usable topics (real Gemini test not done yet)
 - If it does not work by the night of 26 Dec: keep the sample file and say so in the write-up
 
 ## Phase 1b: saved progress (26-27 Dec, only if 1 is done) - prompt 01b

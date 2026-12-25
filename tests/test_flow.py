@@ -118,6 +118,23 @@ with sync_playwright() as p:
     pg.click('#chk')
     check('used hints are saved in the log', pg.evaluate('S.log.at(-1).val.hints') == 1)
     check('no page errors on plants and notes', not errors); pg.close()
+
+    # the message a student sees for each reply of /api/notes. The replies are faked: Google is never called
+    pg, errors = new_page(); said = []; pg.on('console', lambda m: said.append(m.text))
+    pg.evaluate("()=>{const T=setTimeout;window.setTimeout=(f,ms)=>T(f,ms>=15000?0:ms);window.answer=(st,body)=>{window.asked=0;window.fetch=async()=>{asked++;return new Response(body,{status:st})}}}")
+    for st, body, want in [(400, '{"error":"bad_request"}', 'ai'), (403, '{"error":"region"}', 'region'), (403, '{"error":"origin"}', 'ai'),
+                           (413, '{"error":"too_big"}', 'size'), (413, 'Request Entity Too Large', 'size'), (429, '{"error":"busy"}', 'busy'),
+                           (429, '<html>Too Many Requests', 'busy'), (503, '{"error":"busy"}', 'busy'), (503, 'Service Unavailable', 'busy'),
+                           (502, '{"error":"ai"}', 'ai'), (503, '{"error":"setup"}', 'setup'), (504, '{"error":"slow"}', 'slow'), (504, 'Gateway Timeout', 'slow')]:
+        got = pg.evaluate("async([s,b])=>{answer(s,b);const j={ctl:new AbortController()};try{await askAI([],j,'');return 'passed'}catch(e){return e.k}}", [st, body])
+        check(f'reply {st} {body[:22]} shows the {want} message', got == want)
+    pg.evaluate("()=>{answer(503,'{\"error\":\"setup\"}');S.ok18=true;nav('upload');return readNotes([new File(['x'],'secret-name.png',{type:'image/png'})],[{n:1,text:'secret words',draw:async()=>'data:image/jpeg;base64,'}])}")
+    check('no key: says uploading is off, asks once', 'not switched on' in pg.inner_text('#app') and pg.evaluate('asked') == 1)
+    check('no key: sample file offered, no pointless retry', pg.locator('#sample').count() == 1 and pg.locator('#retry').count() == 0)
+    pg.click('#sample'); check('sample file opens', pg.evaluate('S.step') == 'notes')
+    pg.evaluate("()=>{nav('upload');return readNotes([new File(['x'],'secret-name.png',{type:'image/png'})],[{n:1,text:'secret words',draw:async()=>{throw new TypeError('secret words')}}])}")
+    check('console shows no notes or file names', not any('secret' in t for t in said))
+    check('no page errors on upload messages', not errors); pg.close()
     browser.close()
 
 print(f'\n{len(failed)} failed' if failed else '\nAll checks passed')

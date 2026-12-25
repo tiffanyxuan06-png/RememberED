@@ -1,5 +1,5 @@
 // Reads a student's notes with Google Gemini and returns topics and questions for the game.
-// The key lives only in Vercel's settings (GEMINI_API_KEY). Notes are never saved or logged.
+// The key (GEMINI_API_KEY) lives in .env on your own computer and in Vercel's settings. Notes are never saved or logged.
 const MODEL = "gemini-3.5-flash-lite";
 const MAX_BYTES = 4_300_000, MAX_PAGES = 1000;
 // Google's free plan can't be offered in the EEA, the UK or Switzerland.
@@ -157,7 +157,9 @@ export function check(data, pages) {
         const add = (ws) => { for (const w of ws) if (fresh([w]).length) { seen.push(w); words.push(w); } };
         add((k.words || []).map((w) => clean(w, 40).toLowerCase()));
         // The first point of a new situation is the decision itself, so its name must count.
-        if (q.new_situation && i === 0) add([...content(point), ...content(ans).filter((w) => content(s.quote).includes(w))]);
+        // Words that Gemini gave for the reason stay with the reason.
+        const reason = q.new_situation && i === 0 ? (q.key_points[1]?.words || []).map((w) => clean(w, 40).toLowerCase()) : [];
+        if (q.new_situation && i === 0) add([...content(point), ...content(ans).filter((w) => content(s.quote).includes(w) && !reason.some((x) => says(x, w) || says(w, x)))]);
         else if (!words.some((w) => says(ans, w))) add(content(point));
         return { point, words };
       });
@@ -235,10 +237,15 @@ export async function POST(request) {
       console.error("gemini", r.status, why.error?.status); // never log the notes
       return reply(502, { error: "ai", ...(process.env.VERCEL_ENV === "preview" && { detail: why.error?.message }) });
     }
-    const out = await r.json(), c = out.candidates?.[0];
+    let out;
+    try { out = await r.json(); } catch (e) { // the reply was cut off, or is not JSON
+      if (best) return done();
+      return e.name === "TimeoutError" ? reply(504, { error: "slow" }) : reply(502, { error: "ai" });
+    }
+    const c = out?.candidates?.[0];
     const text = (c?.content?.parts || []).filter((x) => !x.thought).map((x) => x.text || "").join("");
     let data;
-    try { data = JSON.parse(text); } catch { if (go < 2 && Date.now() - started < 30_000) continue; if (best) return done(); return reply(502, { error: "ai", reason: c?.finishReason }); }
+    try { data = JSON.parse(text); if (!Array.isArray(data.topics)) throw 0; } catch { if (go < 2 && Date.now() - started < 30_000) continue; if (best) return done(); return reply(502, { error: "ai", reason: c?.finishReason }); }
     const { dropped, ...result } = check(data, pages);
     if (!best || result.topics.length > best.topics.length) best = { ...result, ...(process.env.VERCEL_ENV === "preview" && { debug: { dropped, usage: out.usageMetadata, ms: Date.now() - started, go } }) };
     // Too much was thrown away: read once more and keep the better result.

@@ -800,6 +800,7 @@ const OOPS={
  busy:["Bob’s reader is busy","Too many people are using it now, or today’s free reading is used up. Wait a minute and try again, or try a sample file.","There’s a long queue at the reading desk."],
  slow:["Reading took too long","Try again, or choose fewer pages. One chapter or one week works best.","I got lost in the middle. Can we try a shorter part?"],
  region:["Uploading doesn’t work in your country yet","The free reading service can’t be offered in Europe. You can still try a sample file.","I can’t swim that far yet. Try the sample with me?"],
+ setup:["Uploading is not switched on","This copy of RememberEd can’t read files yet. Trying again won’t help. You can try the sample file, or play the two cases.","My reading glasses aren’t here yet. Try the sample with me?"],
  ai:["Bob could not finish reading","Something went wrong on our side. Nothing was saved. Try again in a minute.","My glasses fogged up. Once more?"]};
 const fail=k=>Object.assign(new Error(k),{k:OOPS[k]?k:"ai"});
 const nice=n=>n<1e6?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+" MB";
@@ -860,7 +861,8 @@ async function askAI(pages,j,label){
     let d={};try{d=await r.json()}catch(e){}
     if(r.ok&&Array.isArray(d.topics))return d;
     if((r.status===429||r.status===503&&d.error!=="setup")&&go<3){stage(j,"The reader is busy. Bob waits a moment and tries again.",j.pc);await nap(15000*(go+1),j.ctl.signal);stage(j,label,j.pc);continue}
-    throw fail({busy:"busy",slow:"slow",region:"region",too_big:"size"}[d.error]||(r.status===404||r.status===405?"net":r.status===504?"slow":"ai"))}}
+    // a reply from the server itself (rate limit, too large) has no JSON, so the status decides
+    throw fail({setup:"setup",region:"region"}[d.error]||{404:"net",405:"net",413:"size",429:"busy",503:"busy",504:"slow"}[r.status]||"ai")}}
 
 async function readNotes(files,opened){
   const j=job={theme:(job&&job.theme)||"",files,file:files.length>1?files.length+" photos":files[0].name,name:(job&&job.files===files&&job.name)||(files.length>1?"My photos":files[0].name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ")).slice(0,40),stage:"Opening your file",pc:3,thumbs:[],ctl:new AbortController()};
@@ -881,7 +883,8 @@ async function readNotes(files,opened){
     log("notes-read",{pages:j.pages.length,topics:j.topics.length,unreadable:bad.length});
     if(bad.length){j.bad=bad;j.pc=100;if(S.step==="upload")again();return}
     keepNotes(j)
-  }catch(e){if(j!==job)return;j.err=e.k||"ai";if(!e.k)console.error(e);log("notes-problem",j.err);if(S.step==="upload")again()}}
+  }catch(e){if(j!==job)return;j.err=e.k||"ai";if(j.err==="setup")j.files=null;if(!e.k)console.error(e.name); // never the notes
+    log("notes-problem",j.err);if(S.step==="upload")again()}}
 
 function askPage(){const j=job,b=j.bad,one=b.length===1;
   desk(topRow(`<span class=tagl>${esc(j.file)}</span>`)+pageCards(j.thumbs,[],b),`<h1>${onPages(b)} ${one?"is":"are"} hard to read</h1><p>Bob read ${j.pages.length-b.length} of the ${j.pages.length} pages. She will not make up what ${onPages(b).toLowerCase()} ${one?"says":"say"}.</p>
