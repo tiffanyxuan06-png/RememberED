@@ -1,0 +1,127 @@
+"""The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, copy log.
+  python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
+  python tests/test_pages.py --size 568x320   one size only
+Runs the local file with the internet blocked.
+"""
+import argparse, pathlib, re, sys
+from playwright.sync_api import sync_playwright
+
+ap = argparse.ArgumentParser(); ap.add_argument('--size'); args = ap.parse_args()
+URL = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+TEXT = 'The default inner merge drops students with no submission, so keep all students with a left join on student_id.'
+CASE = dict(pre={'0': 0, '1': 1}, guess='g', clues=[0, 1], diag=1, conf=3, text=TEXT, log=[{'what': 'guess', 'val': 'g'}])
+PLANTS = dict(pre={'0': 0, '1': 2}, guess='g', locked=True, clues=[2], diag=None, conf=3, a='', b='', explain=False, apply=False, remember=False, tries=dict(teach=0, apply=0, remember=0),
+              text='The dim lamp keeps sugar low. The heat makes them use sugar faster than they make it.')
+# is the middle of this element really on screen, not scrolled away inside the board or the paper?
+ON_SCREEN = """s=>{const e=[...document.querySelectorAll(s)].at(-1);if(!e)return false;const r=e.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!x&&(e.contains(x)||x.contains(e)&&x.closest('.board,.in')===e.closest('.board,.in'))}"""
+failed = []
+
+def run(browser, size):
+    def check(name, ok):
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] ' + name)
+        if not ok: failed.append(name)
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.route(re.compile('^https://'), lambda r: r.abort()); pg.goto(URL)
+    ev = pg.evaluate
+    def start(**s): ev("s=>{S=repair(Object.assign(fresh(),s));N={};mapAt=0;save();render()}", s)
+    def sample(step, nt=0): start(step='map'); ev('openSample()'); ev('([s,nt])=>nav(s,{nt})', [step, nt])
+    def seen(name, sel): check('on screen: ' + name, ev(ON_SCREEN, sel))
+    def rule(key, how):
+        pg.click(f'[data-f=key][data-v={key}]'); pg.click(f'[data-f=how][data-v={how}]'); pg.click('#run'); pg.wait_for_selector('#out pre')
+
+    # every page: each button does something, an ID exists once, the tutorial opens and closes
+    start(step='map', **CASE); ev('openSample()'); bad = []
+    for step in ev('Object.keys(V)'):
+        ev("s=>{S.last=/^p[^r]|^pre./.test(s)?'plants':'case';nav(s,{nt:s==='norder'?S.notes[0].topics.findIndex(t=>t.steps):0})}", step)
+        bad += [f'{step}: {x}' for x in ev("""()=>{const a=[...document.querySelectorAll('[id]')].filter(e=>!e.closest('svg')).map(e=>e.id),
+            p=document.documentElement,go=document.querySelector('.box .go')?.getBoundingClientRect();
+            return[...new Set(a.filter((x,i)=>a.indexOf(x)<i))].map(x=>'two elements share the ID '+x)
+             .concat([...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!b.onclick).map(b=>'no action: '+b.textContent))
+             .concat(p.scrollWidth>innerWidth||p.scrollHeight>innerHeight?['the page scrolls']:[],go&&go.bottom>innerHeight?['main button off screen']:[])}""")]
+        pg.click('#tut'); title = pg.inner_text('#poph'); pg.click('#popno')
+        if step != 'home' and title == 'Home' or pg.locator('#pop').count(): bad.append(step + ': tutorial')
+    check('every page: buttons, IDs, tutorial, fit ' + '; '.join(bad), not bad)
+    if ev('phone()'):
+        ev("go('home')"); pg.click('#tut'); check('phone tutorial speaks of the menu, not tabs', 'tabs' not in pg.inner_text('.tl')); pg.click('#popno')
+
+    # the result of a click must be on screen, also on a phone
+    start(step='pre'); pg.click('#q1 button >> nth=0'); seen('basics check, note for question 2', '#f1')
+    start(**{**CASE, 'clues': []}, step='case')
+    pg.click('#qs button >> nth=5'); seen('clue S99 marked in the table', '#app tr.y'); pg.click('#qs button >> nth=3'); seen('clue with the line of code', '#app .board .code')
+    start(**{**CASE, 'diag': None}, step='diag'); pg.click('#o button >> nth=2'); seen('why the cause is wrong', '#f')
+    start(**CASE, step='teach'); pg.click('#run'); rule('student_id', 'outer'); seen('red row in Bob\'s table', '#out tr.r')
+    pg.click('#run'); rule('student_id', 'left'); seen('Bob\'s wrong sentence', '#cat [data-c="2"]')
+    pg.click('#cat button >> nth=0'); seen('answer to the sentence picked', '#cat+p')
+    start(step='pdiag', last='plants', pl=PLANTS); pg.click('#o button >> nth=0'); seen('plants: why the cause is wrong', '#f')
+    start(step='pcase', last='plants', pl={**PLANTS, 'clues': [2, 4]}); pg.click('#qs button >> nth=5'); seen('plants: third clue in the notes', '#app .board tbody tr:nth-child(4)')
+    start(step='pteach', last='plants', pl=PLANTS); pg.click('#run'); pg.click('[data-f=a][data-v=more]'); pg.click('[data-f=b][data-v=more]'); pg.click('#run'); seen('plants: what was measured, to compare', '.duo+.tip')
+    pg.click('#run'); pg.click('[data-f=a][data-v=same]'); pg.click('#run')
+    seen('plants: Bob\'s wrong sentence', '#cat [data-c="2"]'); pg.click('#cat button >> nth=0'); seen('plants: answer to the sentence picked', '#cat+p')
+    start(step='card', explain=True, apply=True, last='case')
+    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
+    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg textarea'); seen('copying blocked: the log as text', '#msg textarea')
+
+    # Recall, both ways: "Not yet" comes back once, and Bob only promises that when it is true
+    for way, name in enumerate(['flashcards', 'typing']):
+        sample('nrecall'); pg.click(f'#app [data-w="{way}"]'); says = []; asked = 0
+        while pg.locator('#open').count():
+            if way: pg.fill('#t', 'I remember something')
+            pg.click('#open')
+            if not asked: seen(f'{name}: how much did you remember', '#app [data-r="2"]')
+            pg.click(f'#app [data-r="{2 if asked in (0, 3) else 0}"]'); says.append((pg.inner_text('#next'), 'again at the end' in pg.inner_text('.say'))); pg.click('#next'); asked += 1
+        check(f'{name}: Not yet comes back once', asked == 4 and 'All 3 done, 2 remembered, 1 to try again' in pg.inner_text('#count'))
+        check(f'{name}: no empty promise on the last card', says[0][1] and says[3] == ('Finish', False))
+
+    # Teach Bob from notes, in words she does not know
+    sample('nteach'); odd = 'zzz qqq www xxx yyy zzz qqq'
+    pg.fill('#t', odd); pg.click('#tell'); seen('what Bob heard', '#app [data-own]'); pg.click('#app [data-own] >> nth=0'); check('own words are accepted', pg.locator('#next').count() == 1)
+    while 'roadmap' not in pg.inner_text('#next'):
+        pg.click('#next'); pg.fill('#t', odd); pg.click('#tell')
+        while not pg.locator('#next').count(): pg.click('#app [data-own] >> nth=0')
+    check('own words: topic taught, and no mix-up mark', ev('S.notes[0].prog[0].done>0&&!mixups().some(x=>x.set)'))
+    ev("nav('nteach')"); pg.fill('#t', odd); pg.click('#tell'); check('an answer that stays wrong is a mix-up', ev('mixups().filter(x=>x.set)[0]?.n') == 1)
+
+    # rename, island, remove
+    sample('notes', -1); pg.click('#ren'); pg.fill('#nm', '<b>Stats</b>'); pg.click('#nmok'); check('rename, shown as plain text', '<b>Stats</b>' in pg.inner_text('.board'))
+    pg.click('#isle'); pg.click('#pop [data-l="3"]'); pg.click('#popno'); check('island changed', ev('S.notes[0].theme') == 'snow' and 'snow' in pg.get_attribute('#isle img', 'src'))
+    pg.click('#del'); pg.click('#popno'); kept = ev('S.notes.length'); pg.click('#del'); pg.click('#popyes'); check('remove asks first', kept == 1 and ev('S.notes.length===0&&S.step==="map"'))
+
+    # 7 sets of notes, the last one is due
+    ev("()=>{S.notes=[...Array(7)].map((_,i)=>({id:'k'+i,name:'Set '+(i+1),theme:'',prog:{},topics:SAMPLE,pages:[{n:1,t:'x'}]}));S.notes[6].prog[0]={got:{},order:false,at:0,done:Date.now()-4*DAY};mapAt=0;go('map')}")
+    pg.click('#mynotes'); due = ev("!document.querySelector('[data-set=\"6\"]').closest('.pan').inert"); check('My notes opens where the due notes are', due)
+    if not due: pg.click('#sr')
+    pg.click('#app [data-set="6"]'); check('island 7 opens set 7', ev('noteSet().name') == 'Set 7')
+
+    # review dates and exam
+    start(step='card', explain=True, apply=True, last='case', doneAt=ev('Date.now()')); pg.click('#dates')
+    rows = lambda: pg.eval_on_selector_all('.rv span', 'x=>x.map(y=>y.textContent)')
+    pg.click('#p0'); later = rows()[0]; pg.click('#m0'); pg.click('#m0'); check('move a review date', [later, rows()[0]] == ['In 4 days', 'In 2 days'])
+    pg.click('#addx'); pg.click('#xp'); pg.reload(); check('exam saved, later reviews stop', rows()[2:] == ['None, your exam is over by then', 'In 11 days'])
+    pg.click('#delx'); check('exam removed', rows()[2:] == ['In 14 days', 'No date yet'])
+    pg.click('#back'); check('Back to my journal', ev('S.step') == 'card')
+    ev("go('map')"); pg.click('#stuckbtn'); pg.click('#back'); check('Back to the island map', ev('S.step') == 'map')
+    if ev('phone()'):
+        for path, first in [(['papply', 'pteach', 'pread', 'pdiag', 'pcase', 'pguess', 'ppre', 'map'], 'plants'), (['remember', 'card', 'apply', 'teach', 'read', 'diag', 'case', 'guess', 'pre', 'map'], 'case')]:
+            start(**CASE, explain=True, apply=True, step=path[0], last=first, pl={**PLANTS, 'diag': 1, 'explain': True}); got = path[:1]
+            while pg.locator('#back').is_visible() and len(got) < 12: pg.click('#back'); got.append(ev('S.step'))
+            check(f'phone Back goes one step at a time: {first}', got == path)
+
+    # reset: asks first, clears the answers, keeps the notes
+    sample('map'); ev("()=>{S.explain=true;S.exam=1;S.dates={case:[1,2,3]};S.notes[0].prog[0]={got:{},done:1};go('map')}")
+    pg.click('#reset'); pg.click('#popno'); kept = ev('S.explain'); pg.click('#reset'); pg.click('#popyes'); pg.reload()
+    check('reset asks first, keeps the notes', kept and ev('!S.explain&&!S.exam&&!S.dates&&S.notes.length===1&&!Object.keys(S.notes[0].prog).length'))
+
+    # naming the notes while Bob opens the file must not be interrupted. The upload itself never leaves the page
+    ev("""()=>{window.fetch=()=>new Promise(()=>{});S.ok18=true;nav('upload');readNotes([new File(['x'],'week 3.png',{type:'image/png'})],[{n:1,text:'x',draw:()=>new Promise(r=>window.giveThumb=()=>r('data:image/jpeg;base64,'))}])}""")
+    pg.fill('#nm', 'Week'); ev('giveThumb()'); pg.wait_for_selector('.pages .pg'); pg.keyboard.type(' three')
+    check('typing a name goes on while the pages appear', pg.input_value('#nm') == 'Week three')
+    check('no page errors', not errors); pg.close()
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]: run(browser, size)
+    browser.close()
+
+print(f'\n{len(failed)} failed' if failed else '\nAll checks passed')
+sys.exit(1 if failed else 0)

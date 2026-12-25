@@ -101,6 +101,7 @@ hr{border:0;border-top:2px solid #8A6A4C;margin:14px 0 9px}
 .flash.back{background:#FFFAEA}.flash .fq{font:700 30px/39px var(--sans)}.flash .fq.long{font-size:22px;line-height:30px}.flash small{font:400 16px/21px var(--sans)}.flash p{width:100%;border-top:3px dashed #A08762;padding-top:12px;font:400 16px/22px var(--serif)}.flash p b{font-family:var(--sans)}
 .ways{display:flex;margin-top:14px}.ways button{flex:1;min-height:46px;border:3px solid var(--ink);background:#F6EDCF;font:700 17px/22px var(--sans)}.ways button+button{border-left:0}.ways [aria-pressed=true]{background:#2F5A5F;color:#FFF6DC}
 .prog{height:16px;border:3px solid var(--ink);background:#F6EDCF;margin-top:12px}.prog i{display:block;height:100%;background:#D9A74C}
+.in *,.board *{scroll-margin:12px}
 .in .q+p,.in .agree+p,.in div+p{margin-top:12px}.board p+.shut,.board p+.sheet.leaf{margin-top:18px}
 /* pop-ups */
 #pop{position:absolute;inset:0;z-index:20;background:rgba(23,19,15,.6)}#pop>div{position:absolute;color:var(--ink);background:#EFE3BF;border:4px solid var(--ink);box-shadow:inset 0 0 0 5px #EFE3BF,inset 0 0 0 7px #A08762;padding:26px 36px 28px;max-height:716px;overflow:auto}
@@ -155,7 +156,7 @@ textarea,input[type=text]{font-size:16px;line-height:22px;padding:7px 10px;margi
 /* tables, tags, notes */
 .pins{gap:27px 7px;flex-wrap:wrap}.tag,.sc-class .tag,.many .tag{width:calc(20% - 6px);height:66px;padding:11px 0 0;font-size:12px;line-height:15px}.tag b{font-size:14px;line-height:18px}.tag i{font-size:14px}.sc-class .pins{gap:9px 7px}
 .tabs{gap:8px;margin-top:14px}.tabs>svg{display:none}.tabs .sheet{width:auto!important;flex:1 1 auto}table{font-size:13px}th,td{height:28px;padding:0 4px}th{font-size:12px}.r5 th,.r5 td{height:26px}.sheet>.l,.sheet pre{padding:4px 6px 3px;min-height:0}.sheet pre{font-size:14px;line-height:18px}.code{font-size:14px;line-height:20px;padding:6px 9px}.shelf{gap:8px;padding:0 6px;height:84px}.shelf .bk{flex:0 1 30%;min-width:0}.bk{width:30%;height:76px;padding-top:10px;font-size:13px}.bk b{font-size:15px;line-height:20px}.plank{height:11px}.ks{gap:6px}.k{min-width:56px;min-height:44px;padding:0 6px;font-size:15px}
-.pages{gap:20px 8px;padding-top:12px}.pg{width:calc(33.3% - 6px);height:140px;font-size:13px}.pg img{height:92px}.pg.t img{height:76px}.nums{gap:4px}.nums span{height:32px;font-size:16px;line-height:28px}.nums .now{border-width:3px;line-height:26px}.flash{width:calc(100% - 10px);margin:10px 0 0;min-height:150px;padding:10px 12px;gap:8px}.flash .fq{font-size:19px;line-height:25px}.flash .fq.long{font-size:16px;line-height:22px}.flash small,.flash p{font-size:14px;line-height:19px}.qs{gap:6px;margin-bottom:10px}.qs div{width:auto;flex:1 1 80px;padding:5px 4px;font-size:14px;line-height:18px}.qs small{font-size:13px}.shut,.qs+.shut{padding:14px 12px}.shut.big{padding:26px 14px}.slot{min-height:44px;padding:4px 10px;margin-bottom:7px;font-size:15px;line-height:20px}.top{margin-bottom:8px;gap:6px}.leaf p{padding:8px 12px 10px}
+.pages{gap:20px 8px;padding-top:12px}.pg{width:calc(33.3% - 6px);height:140px;font-size:13px}.pg img{height:92px}.pg.t img{height:76px}.nums{gap:4px}.nums span{height:32px;font-size:16px;line-height:28px}.nums .now{border-width:3px;line-height:26px}.flash{width:calc(100% - 10px);margin:10px 0 0;min-height:150px;padding:10px 12px;gap:8px}.flash .fq{font-size:19px;line-height:25px}.flash .fq.long{font-size:16px;line-height:22px}.flash small,.flash p{font-size:14px;line-height:19px}.qs{gap:6px;margin-bottom:10px}.qs div{width:auto;flex:1 1 80px;padding:5px 4px;font-size:14px;line-height:18px}.qs small{font-size:13px}.shut,.qs+.shut{padding:14px 12px}.shut.big{padding:26px 14px}.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}.rate .l{grid-column:1/-1}.rate .q{text-align:center}.slot{min-height:44px;padding:4px 10px;margin-bottom:7px;font-size:15px;line-height:20px}.top{margin-bottom:8px;gap:6px}.leaf p{padding:8px 12px 10px}
 .desks{height:118px;overflow:hidden;position:relative;border-bottom:3px solid var(--ink);margin:12px -14px 0!important}.desks img{position:absolute;left:-10px;top:-214px;width:672px;height:386px;max-width:none}
 .pp{padding:8px 12px 10px;font-size:16px;line-height:22px}.wrap table{font-size:13px}.trio+p[aria-live]:empty{display:none}.wrap th:first-child{width:40%}
 #scene .shed{display:none}.sc-icy .board,.sc-night .board{--bt:calc(-105px*var(--bs))}.band{position:relative;height:var(--bh);overflow:hidden;border-bottom:3px solid var(--ink)}.band>div{position:absolute;left:0;top:var(--bt);width:1280px;height:736px;transform:scale(var(--bs));transform-origin:0 0}.band>div>img{position:absolute;left:0;top:0;width:1280px;height:736px;max-width:none}.band .shed{top:302px;width:240px;margin-left:-55px;font-size:30px;line-height:40px;border-width:5px}
@@ -276,6 +277,8 @@ const again=()=>{render();head()};
 const nav=(step,o={})=>{Object.assign(S,o);go(step)};
 /* draw the page again after a choice, and keep the keyboard on that choice */
 const re=sel=>{render();document.querySelector(sel)?.focus({preventScroll:true})};
+/* the result of a click can be lower in the board or the paper, above all on a phone: bring it into view */
+const see=(...sel)=>sel.forEach(s=>(s.nodeType?s:document.querySelector(s))?.scrollIntoView({block:"nearest"}));
 const onOff=(on)=>`${on?" on":""}" aria-pressed="${!!on}`;
 const TICK=`<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5L5.5 11.5L12.5 2.5" fill="none" stroke="currentColor" stroke-width="2.8"/></svg>`;
 const hd=(title,open)=>`<div class=hdr><h1>${title}</h1><span class=s>${open?SC.open+"Page open":SC.shut+"Notes closed"}</span></div>`;
@@ -344,7 +347,7 @@ const TFULL=[["Start on the island map","Everything starts here. Click on the bo
 ["Repair Bob’s house","Use the idea in a new situation, and her roof is repaired. After a few days a roof plate slips. Teach her once more, and it goes back.","tu7"]];
 const popHead=(k,t)=>`<div class=hdr style="align-items:flex-start"><div><p class=l style="color:#7F2F20;margin:0">${k}</p><h2 id=poph>${t}</h2></div><button class=btn id=popx>Close</button></div>`;
 function tutorial(i){const from=popFrom;
-  if(i===undefined){const[t,l]=TUT[S.step]||TUT.home;pop("tutp",popHead("Tutorial for this page",t)+`<ol class=tl>${l.map((x,k)=>`<li><span aria-hidden=true>${k+1}</span><div>${phone()?x.replaceAll("click on","tap"):x}</div></li>`).join("")}</ol><div class=two><button class=go data-first id=popno>Got it</button><button class=hint id=full>See the full tutorial</button></div>`);on("popno",closePop);on("full",()=>tutorial(0))}
+  if(i===undefined){const[t,l]=TUT[S.step]||TUT.home;pop("tutp",popHead("Tutorial for this page",t)+`<ol class=tl>${l.map((x,k)=>`<li><span aria-hidden=true>${k+1}</span><div>${phone()?x.replaceAll("click on","tap").replace("The tabs at the top take","The menu (☰) at the top takes"):x}</div></li>`).join("")}</ol><div class=two><button class=go data-first id=popno>Got it</button><button class=hint id=full>See the full tutorial</button></div>`);on("popno",closePop);on("full",()=>tutorial(0))}
   else{const[t,x,p]=TFULL[i],end=i===TFULL.length-1;pop("tutp",popHead(`Full tutorial, ${i+1} of ${TFULL.length}`,t)+`<div class="pic${p==="isl-data"?" sea":""}"><img src="art/${p}.webp" alt="">${p==="isl-data"?`<img src="art/isl-plant-1.webp" alt="">`:""}</div><p style="min-height:81px;margin-top:12px">${phone()?x.replaceAll("Click on","Tap"):x}</p><div class=foot><div class=dots aria-hidden=true>${TFULL.map((_,k)=>`<i${k<=i?" class=f":""}></i>`).join("")}</div><button class=btn id=tb>Back</button><button class=go data-first id=tn>${end?"Got it":"Next"}</button></div>`);
     on("tb",()=>tutorial(i?i-1:undefined));on("tn",()=>end?closePop():tutorial(i+1))}
   if(from&&from.isConnected)popFrom=from;on("popx",closePop)}
@@ -420,7 +423,7 @@ V.map=()=>{scene("lake");mapAt=Math.min(mapAt,mapPages());const ns=allNotes(),h=
     on("sl",()=>{slide(v-1);head()});on("sr",()=>{slide(v+1);head()});
     on("reset",()=>sure("Are you sure?","This clears your answers, your cards and the repairs on my house. It can’t be undone. Your uploaded notes stay.","Keep my progress","Reset everything",()=>{const{notes,ok18}=S;(notes||[]).forEach(s=>s.prog={});S=Object.assign(fresh(),{notes,ok18});S.step="map";mapAt=0;save();again()}))};
   slide(mapAt);
-  on("start",()=>go(half?"apply":"pre"));on("plants",()=>go(phalf?"papply":"ppre"));on("preview",()=>go("premember"));on("review",()=>go("remember"));on("house",()=>go("house"));on("stuckbtn",()=>nav("stuck",{back:"map"}));on("mynotes",()=>{if(!ns.length)return go("upload");slide(1);head()});
+  on("start",()=>go(half?"apply":"pre"));on("plants",()=>go(phalf?"papply":"ppre"));on("preview",()=>go("premember"));on("review",()=>go("remember"));on("house",()=>go("house"));on("stuckbtn",()=>nav("stuck",{back:"map"}));on("mynotes",()=>{if(!ns.length)return go("upload");slide(nd?Math.floor(ns.indexOf(setDue())/perPanel())+1:1);head()});
   pick("set",i=>i<0?go("upload"):openSet(ns[i]))};
 const openSet=s=>nav("notes",{nid:s.id,nt:-1});
 
@@ -432,7 +435,7 @@ V.pre=()=>{const a=S.pre,done=PRE.every((_,i)=>a[i]!==undefined);
   desk(`<div style="max-width:300px;margin:12px auto 0" class=r5>${sheet("Class list",students,"300;max-width:100%",r=>a[0]===0&&r.student_id==="S01"?"g":"")}</div>`,
    `<h1>Quick basics check</h1>${PRE.map((p,i)=>`<p class=l id=pq${i} style="margin-top:14px">${p.q}</p><div class=trio id=q${i} role=group aria-labelledby=pq${i}>${p.o.map((o,k)=>`<button class="q${onOff(a[i]===k)}" data-i=${i} data-k=${k}>${o}</button>`).join("")}</div><p id=f${i} aria-live=polite style="margin-top:8px;font-size:16px;line-height:22px;min-height:66px">${a[i]===undefined?"":a[i]===p.a?p.yes:"Catch-up: "+p.fix}</p>`).join("")}`,
    done?"go on to the case":"answer two quick questions",done?"Good, now we both know how to read the tables.":"The class list is on the board. You can look at it.",[done?"Continue":"Answer both first","next",done],{sc:"class",art:DESKS,t:20,h:560,mood:done?"smile":"look"});
-  document.querySelectorAll("#app [data-k]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=+b.dataset.k;if(a[i]===undefined)log("precheck"+i,PRE[i].o[k]);a[i]=k;save();re(`#q${i} [data-k="${k}"]`)});on("next",()=>go("guess"))};
+  document.querySelectorAll("#app [data-k]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=+b.dataset.k;if(a[i]===undefined)log("precheck"+i,PRE[i].o[k]);a[i]=k;save();re(`#q${i} [data-k="${k}"]`);see("#f"+i)});on("next",()=>go("guess"))};
 
 V.guess=()=>{const ok=()=>!!$("g").value.trim();keep=()=>{S.guess=$("g").value;save()};
   desk(`${pins("Assignment report",REPORT())}<p style="margin-top:24px;font-size:21px;line-height:30px">5 students in the class.<br>4 in the report.</p><div class="desks ph" style="margin:20px -18px 0;border-top:4px solid var(--ink)"><img src="art/classroom.webp" alt="Five desks: Aina, Ben, Mei, Ali and Ali. Mei’s desk has no paper on it."></div>`,
@@ -450,13 +453,14 @@ const CAUSE=["The merge only kept students that appear in both tables.","Mei is 
 V.case=()=>{const c=S.clues,full=c.length>=3;
   desk(caseBoard(),`<h1>Investigate</h1><div class=hdr style="margin:8px 0 4px"><p>You get three questions. Which ones help?</p><p class=l style="white-space:nowrap;margin:0">${3-c.length} left</p></div><div id=qs>${Q.map((q,i)=>`<button class="q${onOff(c.includes(i))}" data-i=${i} style="margin-top:7px"${full&&!c.includes(i)?" disabled":""}>${q[0]}${c.includes(i)?`<span>${q[1]}</span>`:""}</button>`).join("")}</div>`,
    c.length?full?"decide what happened":"ask another, or say what happened":"ask your first question",c.length?"I marked what we learned on the wall.":"One peg is empty. Mei is in our class, so where did she go?",[c.length?"I know what happened":"Ask a question first","next",!!c.length],{hints:CLUEHINTS(),answer:c.length?CAUSE:null});
-  pick("i",i=>{if(!c.includes(i)){c.push(i);log("question",Q[i][0]);N={};save();re(`#qs [data-i="${i}"]`)}});on("next",()=>go("diag"))};
+  pick("i",i=>{if(!c.includes(i)){c.push(i);log("question",Q[i][0]);N={};save();re(`#qs [data-i="${i}"]`);
+    const ids=Q[i][2].flat(),row=[...document.querySelectorAll("#app .board td:first-child")].filter(x=>ids.includes(x.textContent)).at(-1);see(i===3?"#app .board .code":row||"#app .board")}});on("next",()=>go("diag"))};
 
 const DIAG=[["Mei’s name was spelled differently in the two tables.","Hint: the merge used student_id, not name. Look at which IDs appear in each table."],["The merge only kept students that appear in both tables.","Yes. Mei has no submission, so this merge dropped her."+" Look at the tables: her row, S03, has no partner."],["pandas removes rows that have a score of zero.","Hint: Mei has no score row at all. There is no zero."]];
 V.diag=()=>{const v=S.diag,won=v===1;
   desk(caseBoard(won),`<h1>What happened to Mei?</h1><p>Pick the cause that fits your clues.</p><div id=o style="margin-top:14px">${DIAG.map((d,i)=>`<button class="q${onOff(v===i)}" data-i=${i} style="margin-top:10px">${d[0]}</button>`).join("")}</div><p id=f aria-live=polite style="margin-top:16px">${v===null?"":DIAG[v][1]}</p><p style="margin-top:16px"><button class=btn id=clues>Look at the clues again</button></p>`,
    won?"read about it, then close the book":"pick what really happened",won?"So nobody deleted Mei. The merge just had no match for her.":"I can’t tell yet. What do the two tables show?",[won?"Continue":"Pick the cause first","next",won],{mood:won?"happy":"think",hints:won?null:["Find S03 in both tables. In which one is it?","A party lets you in only if your name is on both lists: the invited and the arrived.","Mei is in the first table only. The report holds only people who are in…"],answer:CAUSE});
-  pick("i",i=>{S.diag=i;log("diagnosis",DIAG[i][0]);re(`#o [data-i="${i}"]`)});on("clues",()=>go("case"));on("next",()=>go("read"))};
+  pick("i",i=>{S.diag=i;log("diagnosis",DIAG[i][0]);re(`#o [data-i="${i}"]`);see("#f")});on("clues",()=>go("case"));on("next",()=>go("read"))};
 
 V.read=()=>{const c=S.conf;
   desk(`<article><h2>How merge works</h2><p><span class=mono>merge</span> combines two tables by matching a <b>key column</b>.</p><p>The <span class=mono>how</span> setting decides which rows survive when there is no match.</p><p>Missing values are filled with <span class=mono>NaN</span>.</p><p>The key should identify one record: names can repeat.</p></article><article><h2>Which rows are kept</h2><p class=s style="margin-top:4px;font-size:15px">First table on the left, second on the right. Green rows are kept.</p>${[["inner","The default. Only keys found in both tables."],["left","Every row of the first table."],["right","Every row of the second table."],["outer","Every row of both tables."]].map(([k,t],i)=>`<div class=how>${SC.how[i]}<div><b class=mono>${k}</b><br>${t}</div></div>`).join("")}<p class=s style="margin-top:8px">Source:</p>${DOCS("pandas documentation for DataFrame.merge")}</article>`,
@@ -503,7 +507,7 @@ V.teach=()=>{
     else{res.ok=true;res.say="I get it! All five students are here. Mei has no score, shown as NaN, and nobody was mixed up."}
     const n=points(t).filter(p=>p.ok).length;res.pass=res.ok&&n>=2;if(res.ok&&!res.pass)res.say="The rule works, but I don’t know why yet. Can you tell me more?";
     if(res.pass){if(N.seen&&!S.explain)S.help={...S.help,teach:true};S.explain=true}
-    log("teach",{how,key,text:t,ruleCorrect:res.ok,keyPoints:n});Object.assign(N,{busy:false,res});save();again()})};
+    log("teach",{how,key,text:t,ruleCorrect:res.ok,keyPoints:n});Object.assign(N,{busy:false,res});save();again();see("#cat","#out tr.r")})};
 
 /* transfer: the wanted table order flips on each retry so a remembered answer does not work */
 const BOOKC={B1:"#D9A74C",B2:"#B2C673",B3:"#86B3AD"};
@@ -548,14 +552,14 @@ V.card=()=>{const ns=allNotes(),mine=ns.length&&(S.last?S.last==="notes":!(S.tri
      half?["Try the new situation","go"]:[["Go to the case","go"],["Simulate 3 days later","later"],["Review now and repair","review"],["Back to the map","go"]][g],{sc:pl?"icy":"house",lit:pl&&C.explain&&C.apply,t:10,h:582,mood:["think","smile","worry","happy"][g]});
     on("go",()=>go(half?pl?"papply":"apply":g?"map":pl?"ppre":"pre"));on("later",()=>{C.due=true;log(pl?"plants-simulate-3-days":"simulate-3-days",true);again()});on("review",()=>go(pl?"premember":"remember"))}
   pick("w",i=>{S.last=["case","plants","notes"][i];save();re(`[data-w="${i}"]`)});on("mix",()=>nav("stuck",{back:"card"}));on("dates",()=>nav("dates",{back:"card"}));
-  on("copy",async()=>{const t=JSON.stringify(S.log,null,1);try{await navigator.clipboard.writeText(t);$("msg").innerHTML="<p class=s style='margin-top:8px'>Copied. Share it only if you want to.</p>"}catch(e){$("msg").innerHTML=`<p class=s style="margin-top:8px">Copying is blocked here. Select the text and copy it.</p><textarea readonly aria-label="Session log">${esc(t)}</textarea>`}})};
+  on("copy",async()=>{const t=JSON.stringify(S.log,null,1);try{await navigator.clipboard.writeText(t);$("msg").innerHTML="<p class=s style='margin-top:8px'>Copied. Share it only if you want to.</p>"}catch(e){$("msg").innerHTML=`<p class=s style="margin-top:8px">Copying is blocked here. Select the text and copy it.</p><textarea readonly aria-label="Session log">${esc(t)}</textarea>`}see("#msg")})};
 
 /* one chalk mark for each answer that went wrong, counted from the student's own log */
 const MIX=[["d","What the default merge keeps","A row is in the first table but not in the second. If you don’t say how to merge, what happens to it?"],["l","Left or right","Which table comes first in the line? Which table has to stay complete?"],["n","Name or ID","Two people share a name. What is still different for each of them?"],["w","Warmth and light","The lamp stays the same. What does warmth change, then?"]];
 function mixups(){const c={},own={};
   for(const{what,val:v}of S.log){let k;
     if(what==="teach"&&!v.ruleCorrect)k=v.key==="name"?"n":v.how==="inner"?"d":"l";else if((what==="apply"||what==="remember")&&!v.correct)k=v.how==="inner"?"d":"l";else if(what==="plants-teach"&&!v.ruleCorrect||(what==="plants-apply"||what==="plants-remember")&&!v.correct)k="w";if(k)c[k]=(c[k]||0)+1;
-    const wrong=what==="notes-recall"&&v.rating===2?["nrecall",t=>t.recall[v.question]?.question]:what==="notes-order"&&!v.correct?["norder",t=>t.steps?.question]:what==="notes-teach"&&!v.passed?["nteach",t=>t.questions[v.question]?.question]:0,s=wrong&&allNotes().find(x=>x.id===v.set),t=s&&s.topics[v.topic];
+    const wrong=what==="notes-recall"&&v.rating===2?["nrecall",t=>t.recall[v.question]?.question]:what==="notes-order"&&!v.correct?["norder",t=>t.steps?.question]:what==="notes-teach"&&!v.passed&&!v.own?["nteach",t=>t.questions[v.question]?.question]:0,s=wrong&&allNotes().find(x=>x.id===v.set),t=s&&s.topics[v.topic];
     if(t){const o=own[v.set+v.topic]||(own[v.set+v.topic]={n:0,t:t.name,from:s.name,set:s,topic:v.topic});o.n++;o.way=wrong[0];o.q=wrong[1](t)||t.name}}
   return[...Object.values(own).sort((a,b)=>b.n-a.n),...MIX.map(([k,t,q])=>({k,t,q,n:c[k]||0,from:k==="w"?"Plants":"Data Wrangling"}))]}
 const chalk=n=>{let p="",x=4;for(let i=0;i<Math.min(n,10);i++){if(i%5===4){p+=`M${x-34} 26L${x-2} 8`;x+=6}else{p+=`M${x} 5L${x-3} 29`;x+=9}}return `<svg width="96" height="34" viewBox="0 0 96 34" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>`};
@@ -614,7 +618,7 @@ const CATCH={case:{bad:2,q:["The default merge drops rows that have no match.","
 plants:{bad:2,q:["Both sheds have the same light, so they make about the same sugar.","Warm crops use their sugar faster.","At night plants stop using sugar."],no:["That part is right. The same dim lamp hangs in both sheds.","That part is right. That is why they gave out more carbon dioxide.","Yes, that was the mistake. Plants use sugar day and night. At night they only stop making it."]}};
 const found=k=>N.cat===CATCH[k].bad;
 const catchBox=(k,pts,note)=>{const c=CATCH[k];return `<h1>Bob says it back</h1><p>One of these is wrong. Bob does that on purpose sometimes. Which one would you correct?</p><div id=cat style="margin-top:14px">${c.q.map((t,i)=>`<button class="q${onOff(N.cat===i)}" data-c=${i} style="margin-top:10px">${t}</button>`).join("")}</div><p aria-live=polite style="margin-top:12px;min-height:75px;font-size:17px;line-height:25px">${N.cat===undefined?"":c.no[N.cat]}</p><hr>${heard(pts)}${note||""}`};
-const wireCatch=k=>pick("c",i=>{if(found(k))return;if(N.cat===undefined)log("catch",{subject:k,first:i,found:i===CATCH[k].bad});N.cat=i;re(`#cat [data-c="${i}"]`)});
+const wireCatch=k=>pick("c",i=>{if(found(k))return;if(N.cat===undefined)log("catch",{subject:k,first:i,found:i===CATCH[k].bad});N.cat=i;re(`#cat [data-c="${i}"]`);see("#cat+p")});
 const catchSay=k=>found(k)?["use it somewhere new","Oh, right! Now I have the whole thing. Thank you."]:["find the part I got wrong","Let me say it back to you. I may have mixed something up."];
 
 /* ---------- the case: the crops got lighter ---------- */
@@ -636,7 +640,7 @@ V.ppre=()=>{const a=P().pre,done=PPRE.every((_,i)=>a[i]!==undefined);
   pdesk("sheds",slip("The grower’s note",`<p class=pp>Two sheds. The same crops, the same water, the same dim lamp. I put a heater in one of them, to help the crops grow. A week later, the warm crops are <b>lighter</b>.</p>`),
    `<h1>Quick basics check</h1>${PPRE.map((p,i)=>`<p class=l id=pq${i} style="margin-top:14px">${p.q}</p><div class=trio id=q${i} role=group aria-labelledby=pq${i}>${p.o.map((o,k)=>`<button class="q${onOff(a[i]===k)}" data-i=${i} data-k=${k}>${o}</button>`).join("")}</div><p id=f${i} aria-live=polite style="margin-top:8px;font-size:16px;line-height:22px;min-height:66px">${a[i]===undefined?"":a[i]===p.a?p.yes:"Catch-up: "+p.fix}</p>`).join("")}`,
    done?"go on to the case":"answer two quick questions",done?"Good, now we both know what sugar is for.":"The grower left us a note under the lamps.",[done?"Continue":"Answer both first","next",done],{t:20,h:560,mood:done?"smile":"look"});
-  document.querySelectorAll("#app [data-k]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=+b.dataset.k;if(a[i]===undefined)log("plants-precheck"+i,PPRE[i].o[k]);a[i]=k;save();re(`#q${i} [data-k="${k}"]`)});on("next",()=>go("pguess"))};
+  document.querySelectorAll("#app [data-k]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=+b.dataset.k;if(a[i]===undefined)log("plants-precheck"+i,PPRE[i].o[k]);a[i]=k;save();re(`#q${i} [data-k="${k}"]`);see("#f"+i)});on("next",()=>go("pguess"))};
 
 V.pguess=()=>{const p=P(),ok=()=>!!$("g").value.trim();keep=()=>{p.guess=$("g").value;save()};
   pdesk("sheds",slip("Dry weight of ten plants",WEIGHTS()+`<p class="s tip">Made-up numbers for this case. Dry weight means weighed with all water taken out.</p>`),
@@ -656,11 +660,11 @@ V.pcase=()=>{const c=P().clues,full=c.length>=3;
   pdesk("sheds",checked(),`<h1>Investigate</h1><div class=hdr style="margin:8px 0 4px"><p>You get three questions. Which ones help?</p><p class=l style="white-space:nowrap;margin:0">${3-c.length} left</p></div><div id=qs>${PQ.map((q,i)=>`<button class="q${onOff(c.includes(i))}" data-i=${i} style="margin-top:7px"${full&&!c.includes(i)?" disabled":""}>${q[0]}${c.includes(i)?`<span>${q[1]}</span>`:""}</button>`).join("")}</div>`,
    c.length?full?"decide what happened":"ask another, or say what happened":"ask your first question",c.length?"I wrote it in our notes.":"Only one thing changed. How can warmth make a plant lighter?",[c.length?"I know what happened":"Ask a question first","next",!!c.length],
    {hints:full?["Read my notes. In which row are the two sheds different?","A phone gets no heavier when you charge it, but a plant is built from what it makes and keeps.","If they give out more carbon dioxide, they are using more…"]:["Ask about things that could really be different when it is warm.","When money goes missing, you check what came in and what went out.","Ask about sugar in the leaves, then about the carbon dioxide they give out."],answer:c.length?PCAUSE:null});
-  pick("i",i=>{if(!c.includes(i)){c.push(i);log("plants-question",PQ[i][0]);N={};save();re(`#qs [data-i="${i}"]`)}});on("next",()=>go("pdiag"))};
+  pick("i",i=>{if(!c.includes(i)){c.push(i);log("plants-question",PQ[i][0]);N={};save();re(`#qs [data-i="${i}"]`);see(`#app .board tbody tr:nth-child(${c.length+1})`)}});on("next",()=>go("pdiag"))};
 V.pdiag=()=>{const p=P(),v=p.diag,won=v===1;
   pdesk("sheds",checked(),`<h1>What happened to the crops?</h1><p>Pick the cause that fits your clues.</p><div id=o style="margin-top:14px">${PDIAG.map((d,i)=>`<button class="q${onOff(v===i)}" data-i=${i} style="margin-top:10px">${d[0]}</button>`).join("")}</div><p id=f aria-live=polite style="margin-top:16px">${v===null?"":PDIAG[v][1]}</p><p style="margin-top:16px"><button class=btn id=clues>Look at the clues again</button></p>`,
    won?"read about it, then close the book":"pick what really happened",won?"So the heater didn’t hurt them. It made them spend sugar too fast.":"I can’t tell yet. Which clue is different in the two sheds?",[won?"Continue":"Pick the cause first","next",won],{mood:won?"happy":"think",hints:won?null:["Look at the weights again. The water was already taken out.","Your savings shrink when you spend more than you earn, even if you earn the same as before.","The lamp did not change, so they made about as much sugar as before. But the warmth…"],answer:PCAUSE});
-  pick("i",i=>{p.diag=i;log("plants-diagnosis",PDIAG[i][0]);save();re(`#o [data-i="${i}"]`)});on("clues",()=>go("pcase"));on("next",()=>go("pread"))};
+  pick("i",i=>{p.diag=i;log("plants-diagnosis",PDIAG[i][0]);save();re(`#o [data-i="${i}"]`);see("#f")});on("clues",()=>go("pcase"));on("next",()=>go("pread"))};
 
 V.pread=()=>{const p=P(),c=p.conf,src=[["RSC","https://edu.rsc.org/download?ac=12620"],["Oregon State","https://extension.oregonstate.edu/gardening/techniques/environmental-factors-affecting-plant-growth"],["OpenStax","https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"]];
   const ex=(t,a,b)=>`<div class=gl><p>${t}</p>${barRow("made",a,"mk")}${barRow("used",b,"us")}</div>`;
@@ -699,7 +703,7 @@ V.pteach=()=>{const p=P();
     if(!st){Object.assign(N,{st:1,msg:"",hint:0});return again()}
     Object.assign(p,{a:N.a,b:N.b});p.tries.teach++;Object.assign(N,{ran:true,hint:0,msg:""});
     const good=N.a==="same"&&N.b==="more",n=ppoints(p.text).filter(x=>x.ok).length;if(good&&n>=2){if(N.seen&&!p.explain)p.help={...p.help,teach:true};p.explain=true}
-    log("plants-teach",{made:N.a,used:N.b,text:p.text.trim(),ruleCorrect:good,keyPoints:n});save();again()})};
+    log("plants-teach",{made:N.a,used:N.b,text:p.text.trim(),ruleCorrect:good,keyPoints:n});save();again();see("#cat",".pb .sheet")})};
 
 /* new situation and review: the place changes on each retry, so a remembered answer does not work */
 const PLACES={apply:[{sc:"icy",t:"New situation: the icy greenhouse",x:"Bright winter sun shines in all day. But it is freezing inside, and the crops hardly grow. The grower has just turned on a heater.",r:["more","more","gain"],m:190,u:95,rt:"The greenhouse with the heater on",rw:"There was plenty of light, and the cold was holding them back. Warm, they make much more sugar than they use.",no:"here the light is bright. What was holding the crops back?",good:"It was the cold that held them back, not the light. You used the idea somewhere new, so my roof is fixed!",ask:"It’s a different place. Is the heater a bad idea here too?",h:["Look out of the window. Is light short here?","A shop with many customers and one slow cashier: what happens when the cashier speeds up?","Light is plenty, so warmth can speed up making sugar too. Making goes…"]},
@@ -720,7 +724,7 @@ function place(mode){const p=P(),rem=mode==="remember";
   on("run",()=>{if(!all()){N.msg=N.v.every(Boolean)?"Tell me why in one sentence first.":"Pick an answer in every row first.";N.hint=0;return render()}
     const good=N.v.every((x,i)=>x===Q.r[i]),was=plDue();p.tries[mode]++;
     if(good){if(N.seen&&!p[mode])p.help={...p.help,[mode]:true};if(rem)reviewed("plants",p,was);else{p.apply=true;if(p.explain)finish("plants",p)}}
-    log("plants-"+mode,{place:Q.sc,made:N.v[0],used:N.v[1],crops:N.v[2],correct:good,why:N.why.trim()});Object.assign(N,{ran:true,hint:0,msg:""});save();again()});
+    log("plants-"+mode,{place:Q.sc,made:N.v[0],used:N.v[1],crops:N.v[2],correct:good,why:N.why.trim()});Object.assign(N,{ran:true,hint:0,msg:""});save();again();see(".pb .sheet")});
 }
 V.papply=()=>place("apply");
 V.premember=()=>place("remember");
@@ -872,7 +876,8 @@ async function readNotes(files,opened){
     j.pages=opened||await openFiles(files,j);if(j!==job)return;
     for(const p of j.pages.slice(0,60)){j.thumbs.push({n:p.n,img:await p.draw(170,.6)});if(j!==job)return}
     for(const p of j.pages.slice(60))j.thumbs.push({n:p.n});
-    if(S.step==="upload")render();stage(j,"Getting the pages ready",25);
+    // only the board: drawing the whole page again would stop the student who is typing a name
+    const board=document.querySelector("#app .board");if(S.step==="upload"&&board)board.innerHTML=topRow(`<span class=tagl>${esc(j.file)}</span>`)+pageCards(j.thumbs);stage(j,"Getting the pages ready",25);
     const parts=await pack(j.pages,j);if(j!==job)return;
     const got=[];
     for(const[i,p]of parts.entries()){const label=parts.length>1?`Bob reads part ${i+1} of ${parts.length}. Each part takes about a minute.`:"Bob reads every page and looks for topics. This can take a minute or two.";
@@ -923,16 +928,17 @@ V.nrecall=need((s,t,p)=>{if(!N.todo)Object.assign(N,{todo:t.recall.map((_,i)=>i)
   const card=N.open?`<div class="flash back" id=card tabindex=-1><small>${esc(q.question)}</small><b class="fq${long(q.answer||q.quote)}">${esc(q.answer||q.quote)}</b>${q.answer?`<p><b>${page} of your notes</b><br>“${esc(q.quote)}”</p>`:`<p><b>${page} of your notes</b></p>`}</div>`
     :`<button class=flash id=card><small>Question</small><b class="fq${long(q.question)}">${esc(q.question)}</b><small>Think of the answer, then turn the card over</small></button>`;
   const ways=N.open?"":`<div class=ways role=group aria-label="How to recall">${["Flashcards","Type it"].map((x,i)=>`<button data-w="${i}" aria-pressed="${!!i===!cards}">${x}</button>`).join("")}</div>`;
-  const rate=`<p class=l style="margin-top:14px">${cards?"":"Compare it with your page. "}How much did you remember?</p>${["All of it","Some of it","Not yet"].map((x,i)=>`<button class="q${onOff(N.r===i)}" data-r="${i}"><b>${x}</b></button>`).join("")}`;
-  const next=N.r===undefined?["Pick one first","next",false]:[N.i===N.todo.length-1&&N.r!==2?"Finish":cards?"Next card":"Next question","next"],ready=N.txt.trim().length>=10;
+  const rate=`<div class=rate><p class=l style="margin-top:14px">${cards?"":"Compare it with your page. "}How much did you remember?</p>${["All of it","Some of it","Not yet"].map((x,i)=>`<button class="q${onOff(N.r===i)}" data-r="${i}"><b>${x}</b></button>`).join("")}</div>`;
+  const back=N.r===2&&!again2;   // a card comes back once
+  const next=N.r===undefined?["Pick one first","next",false]:[N.i===N.todo.length-1&&!back?"Finish":cards?"Next card":"Next question","next"],ready=N.txt.trim().length>=10;
   desk(topRow(fileTag(s,t))+row+(cards?card:N.open?leafOf(page+" of your notes",q.quote):closed("The page opens when you have written your answer.")),
    `${hd("Recall",N.open)}${ways}${cards?(N.open?rate:`<p style="margin-top:14px">Say the answer in your head or out loud. Then turn the card over and check.</p>`):`<label class=l for=t>${esc(q.question)}</label><textarea id=t placeholder="Write what you remember" ${N.open?"readonly":""}>${esc(N.txt)}</textarea>${N.open?rate:""}`}${other}`,
    N.open?(cards?"say how much you remembered":"compare your words with the page"):cards?"think of the answer, then turn the card over":"write it from memory",
-   N.open?(N.r===2?"No problem. I’ll ask you this one again at the end.":cards?"Be honest, it helps you. Was it in your head before you turned the card?":"The words can be different. Is the idea the same?"):again2?"This one again. Does it come back now?":cards?"Don’t peek! Half an answer is fine too.":"Don’t look it up. Half an answer is fine too.",
+   N.open?(back?"No problem. I’ll ask you this one again at the end.":N.r===2?"That’s fine. Read the answer once more, and try this one again another day.":cards?"Be honest, it helps you. Was it in your head before you turned the card?":"The words can be different. Is the idea the same?"):again2?"This one again. Does it come back now?":cards?"Don’t peek! Half an answer is fine too.":"Don’t look it up. Half an answer is fine too.",
    N.open?next:cards?["Turn the card over","open"]:[ready?"Open my page":"Write one sentence first","open",ready?1:0],
    {mood:N.open?"smile":"look",hints:N.open?null:q.hints,answer:cards||N.open?null:[esc(q.answer||q.quote),`This comes from ${page.toLowerCase()} of your notes.`]});
   if(!cards)keepText(10,{id:"open",on:"Open my page",off:"Write one sentence first"});
-  const open=()=>{if(!cards&&N.txt.trim().length<10)return $("t").focus();N.open=true;N.hint&&(N.hints=N.hint);N.hint=0;if(cards){render();$("card").classList.add("turn");$("card").focus({preventScroll:true});if(phone())$("card").scrollIntoView({block:"center"})}else again()};
+  const open=()=>{if(!cards&&N.txt.trim().length<10)return $("t").focus();N.open=true;N.hint&&(N.hints=N.hint);N.hint=0;if(cards){render();$("card").classList.add("turn");$("card").focus({preventScroll:true});if(phone())$("card").scrollIntoView({block:"center"})}else{again();see(".rate")}};
   on("open",open);if(cards&&!N.open)$("card").onclick=open;
   pick("w",i=>{S.typing=!!i;Object.assign(N,{hint:0,seen:false});save();re(`[data-w="${i}"]`)});
   pick("r",i=>{N.r=i;re(`[data-r="${i}"]`)});on("other",study);
@@ -958,15 +964,15 @@ V.nteach=need((s,t,p)=>{
   const check=q.checked||isNew?N.okp?"<div class=chk><p class=s>Thank you. Bob will remember it this way.</p></div>":"":N.ed?`<div class=chk><label class=l for=fx>What does the page say?</label><textarea id=fx>${esc(q.quote)}</textarea>${tick("fxok","Save my correction")}</div>`:`<div class=chk><p class=s>Bob can misread a page. Is this what your notes say?</p>${tick("yes","Yes, that’s right")}${tick("no","No, I’ll fix it")}</div>`;
   desk(topRow(fileTag(s,t))+row+(ok?leafOf(isNew?from+" of your notes, the idea you used":from+", as Bob read it",q.quote,check):closed("The page opens after you have told Bob.")),
    `${hd("Teach Bob",ok)}${isNew?"<span class='tagl y' style='margin:8px 0 0'>New situation, not in your notes</span>":""}<label class=l for=t style="margin-top:12px">${esc(q.question)}</label><textarea id=t style="height:${N.told?120:150}px" placeholder="Tell Bob in your own words">${esc(N.txt)}</textarea>
-${N.told?`<hr><p class=l>What Bob heard in your words</p>${pts.map((x,k)=>`<div class="pt${x.ok?" ok":""}"><i role=img aria-label="${x.ok?"Heard":"Not heard yet"}">${TICK}</i><div>${esc(x.t)}${x.ok?"":`<br><button class=btn data-own="${k}">I said this in other words</button>`}</div></div>`).join("")}<p class=s style="font-size:15px;margin-top:8px">Bob looks for key words, so she can miss good wording.</p>`:""}<p style="margin-top:14px">${tick("other","Choose another way to study")}</p>`,
+${N.told?`<hr><div class=hb><p class=l>What Bob heard in your words</p>${pts.map((x,k)=>`<div class="pt${x.ok?" ok":""}"><i role=img aria-label="${x.ok?"Heard":"Not heard yet"}">${TICK}</i><div>${esc(x.t)}${x.ok?"":`<br><button class=btn data-own="${k}">I said this in other words</button>`}</div></div>`).join("")}<p class=s style="font-size:15px;margin-top:8px">Bob looks for key words, so she can miss good wording.</p></div>`:""}<p style="margin-top:14px">${tick("other","Choose another way to study")}</p>`,
    ok?(last?"go back to your roadmap":"check the page, then go on"):N.told?"say more in your own words":isNew?"use the idea somewhere new":"explain it from memory",
    ok?(last?"You used the idea somewhere new, so my roof is fixed! I’ll ask you again in a few days.":hit===pts.length?"I get it! Your page is open again, so we can compare.":"I follow half of it. Look at the empty box: you can add that part, or go on."):N.told?(isNew&&hit?"Half of it is there. Look at the empty box, then tell me again.":"I don’t see the reason yet. What happens, and why?"):isNew?"This one isn’t in your notes. Can what you taught me help here?":"One question at a time, please.",
    ok?[last?"Back to my roadmap":"Next question","next"]:[N.txt.trim().length>=20?(N.told?"Tell Bob again":"Tell Bob"):"Write one sentence first","tell",N.txt.trim().length>=20?1:0],
    {mood:ok?"happy":N.told?"worry":"look",hints:ok?null:q.hints,answer:ok?null:[esc(q.answer),isNew?`The situation is new. The idea comes from ${from.toLowerCase()} of your notes.`:`This comes from ${from.toLowerCase()} of your notes.`]});
   keepText(20,{id:"tell",on:N.told?"Tell Bob again":"Tell Bob",off:"Write one sentence first"});
   const passed=()=>{if(last){if(topicDue(p))p.revs=(p.revs||0)+1;p.first=p.first||p.done||Date.now();p.done=Date.now();p.at=0}else p.at=Math.max(p.at,i+1);save()};
-  on("tell",()=>{if(N.txt.trim().length<20)return $("t").focus();N.told=true;N.sent=N.txt;N.own=[];N.tries=(N.tries||0)+1;const h=q.key_points.filter(k=>k.words.some(w=>says(N.txt,w))).length,pass=isNew?h===q.key_points.length:h>0;log("notes-teach",{set:s.id,topic:S.nt,question:i,newSituation:isNew,points:h,passed:pass,tries:N.tries,hints:N.hint||0,answer:!!N.seen});N.hint=0;if(pass)passed();again()});
-  pick("own",k=>{N.own=[...(N.own||[]),k];log("notes-own-words",{topic:S.nt,question:i,point:k});const h=pts.filter((x,z)=>x.ok||z===k).length;if(isNew?h===pts.length:h>0)passed();again()});
+  on("tell",()=>{if(N.txt.trim().length<20)return $("t").focus();N.told=true;N.sent=N.txt;N.own=[];N.tries=(N.tries||0)+1;const h=q.key_points.filter(k=>k.words.some(w=>says(N.txt,w))).length,pass=isNew?h===q.key_points.length:h>0;log("notes-teach",{set:s.id,topic:S.nt,question:i,newSituation:isNew,points:h,passed:pass,tries:N.tries,hints:N.hint||0,answer:!!N.seen});N.hint=0;if(pass)passed();again();see(".hb")});
+  pick("own",k=>{N.own=[...(N.own||[]),k];log("notes-own-words",{topic:S.nt,question:i,point:k});const h=pts.filter((x,z)=>x.ok||z===k).length;if(isNew?h===pts.length:h>0){const e=S.log.filter(x=>x.what==="notes-teach").at(-1);if(e)e.val.own=true;passed()}again();see(".hb")});
   on("yes",()=>{q.checked=true;N.okp=true;save();render()});on("no",()=>{N.ed=true;render();$("fx").focus()});on("fxok",()=>{q.quote=$("fx").value.trim()||q.quote;q.checked=true;N.ed=false;N.okp=true;save();render()});
   on("other",study);on("next",()=>last?nav("notes",{nt:-1}):(N={at:i+1,txt:""},again()))});
 

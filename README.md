@@ -22,6 +22,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m playwright install chromium
 python tests/test_flow.py
+python tests/test_pages.py
 node --test tests/*.test.mjs
 ```
 To test with real pandas, start `node tools/dev.mjs` and add `--url http://localhost:3000` to the first test.

@@ -15,7 +15,7 @@ The PRD describes the full vision, including things that are NOT built. For what
 6. No login and no new features unless the prompt asks. AI is allowed for one job only: Google Gemini reads notes that a student uploads, through `/api/notes`. The Mei case must keep working without AI.
 7. Never commit secrets. The Gemini key lives only in `.env` on Tiffany's computer (git-ignored; do not open or print it) and in Vercel's settings. Only a Supabase publishable (anon) key may ever be in front-end code.
 8. Never invent test results, user quotes or statistics. Label simulated and sample data.
-9. Before saying a change is done, run `python tests/test_flow.py` and `node --test tests/*.test.mjs`, and report the real output.
+9. Before saying a change is done, run `python tests/test_flow.py`, `python tests/test_pages.py` and `node --test tests/*.test.mjs`, and report the real output.
 10. Use skills. Each prompt names the ones to use: load them with the Skill tool before step 1 and list them in your report. If one is missing, say so. If a skill disagrees with this file, this file wins.
 11. Use the graph. Before editing, run `graphify query "<what you will change>"` or `graphify explain "<name>"` to see what is linked to it. After editing, run `python tools/graph.py` to rebuild it. Do not use `graphify update`: it cannot read the code inside `index.html`.
 12. Keep changes easy to undo: one topic per commit, and add a line to `docs/RESTORE.md` for each one.
