@@ -2,7 +2,7 @@
   python tests/test_flow.py              local file, CDN blocked (uses the imitated merge)
   python tests/test_flow.py --url URL    public site, real pandas must load
 """
-import argparse, json, pathlib, sys, time
+import argparse, json, pathlib, re, sys, time
 import pandas as pd
 from playwright.sync_api import sync_playwright
 
@@ -27,8 +27,9 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     def new_page():
         pg = browser.new_page(viewport={'width': 844, 'height': 390}); errors = []
+        pg.set_default_timeout(10000)
         pg.on('pageerror', lambda e: errors.append(str(e)))
-        if not args.url: pg.route('https://**', lambda r: r.abort())
+        if not args.url: pg.route(re.compile('^https://'), lambda r: r.abort())
         pg.goto(URL)
         return pg, errors
 
@@ -43,6 +44,7 @@ with sync_playwright() as p:
     check('max 3 clues', pg.is_disabled('#qs button >> nth=3'))
     pg.click('#next'); pg.click('#o button >> nth=0')
     check('wrong diagnosis blocked', pg.is_disabled('#next'))
+    pg.click('#clues'); check('look at the clues again goes back', pg.locator('#qs').count() == 1); pg.click('#next')
     pg.click('#o button >> nth=1'); pg.click('#next')
     check('rating required', pg.is_disabled('#next'))
     pg.click('#conf button >> nth=3'); pg.click('#next')
@@ -63,7 +65,7 @@ with sync_playwright() as p:
         run_rule(pg, key, how); check(f'wrong rule fails: {key} {how}', pg.locator('#next').count() == 0)
     run_rule(pg, 'student_id', 'left'); check('left + student_id passes', pg.locator('#next').count() == 1)
     check('Bob\'s mistake must be found', pg.is_disabled('#next')); pg.click('#cat button >> nth=2')
-    if args.url: check('real pandas loaded', 'real pandas' in pg.inner_text('#out'))
+    check('real pandas loaded' if args.url else 'imitation is labelled', ('real pandas' if args.url else 'imitation') in pg.inner_text('#out'))
     pg.click('#next')
 
     pg.select_option('#key', 'book_id'); pg.select_option('#how', 'left'); pg.click('#run')
@@ -87,6 +89,35 @@ with sync_playwright() as p:
         pg.evaluate("s=>localStorage.setItem('remembered-v1',JSON.stringify(s))", state); pg.reload()
         check(f'review button: {days} days, remembered={done}', pg.locator('#review').count() == expected and not errors)
         pg.close()
+    # damaged saved data must not leave the page stuck on "Loading..."
+    for bad_state in [{'step': 'pre', 'pre': None}, {'step': 'card', 'tries': None}, {'step': 'map', 'notes': [{}]}, {'step': 'pcase', 'pl': {}}]:
+        pg, errors = new_page()
+        pg.evaluate("s=>localStorage.setItem('remembered-v1',JSON.stringify(s))", bad_state); pg.reload()
+        check(f'damaged save still opens: {json.dumps(bad_state)}', 'Loading' not in pg.inner_text('#app') and not errors); pg.close()
+
+    # Plants on a computer screen, from start to review
+    pg, errors = new_page(); pg.set_viewport_size({'width': 1280, 'height': 800})
+    def answer(*values):
+        for i, v in enumerate(values): pg.click(f'[data-f="{i}"][data-v={v}]')
+    pg.click('#explore'); pg.click('#plants'); pg.click('#q0 button >> nth=0'); pg.click('#q1 button >> nth=2'); pg.click('#next')
+    pg.fill('#g', 'the heater dried them'); pg.click('#next'); pg.click('#qs button >> nth=2'); pg.click('#next')
+    pg.click('#o button >> nth=1'); pg.click('#next'); pg.click('#conf button >> nth=3'); pg.click('#next')
+    pg.fill('#t', 'The dim lamp keeps sugar low. The heat makes them use sugar faster than they make it, so they lose weight.'); pg.click('#run')
+    pg.click('[data-f=a][data-v=same]'); pg.click('[data-f=b][data-v=more]')
+    look = pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('[data-f=b][data-v=more]'));return [c.color,c.backgroundColor]})()")
+    check('chosen button is readable under the mouse', look == ['rgb(255, 246, 220)', 'rgb(47, 90, 95)'])
+    pg.click('#run'); pg.click('#cat button >> nth=2'); pg.click('#next')
+    answer('more', 'more', 'gain'); pg.click('#run'); pg.click('#next')
+    pg.click('#later'); pg.click('#review'); answer('same', 'more', 'lose'); pg.fill('#why', 'no light at night, only using'); pg.click('#run'); pg.click('#next')
+    check('plants: explained, applied and remembered', pg.evaluate('P().explain&&P().apply&&P().remember'))
+
+    # own notes, with the sample file (no AI needed)
+    pg.evaluate('openSample()'); pg.evaluate("nav('norder',{nt:S.notes[0].topics.findIndex(t=>t.steps)})")
+    pg.click('#hint')
+    while pg.locator('#app [data-s]').count(): pg.click('#app [data-s] >> nth=0')
+    pg.click('#chk')
+    check('used hints are saved in the log', pg.evaluate('S.log.at(-1).val.hints') == 1)
+    check('no page errors on plants and notes', not errors); pg.close()
     browser.close()
 
 print(f'\n{len(failed)} failed' if failed else '\nAll checks passed')

@@ -27,7 +27,7 @@ h1,.h{font:400 34px/40px "IM Fell DW Pica",Georgia,serif}h2{font:400 28px/34px "
 #fit{position:relative;margin:0 auto;background:#8DB0A6}
 #bg{position:fixed;inset:-20px;background:#3D2C20 center/cover;filter:blur(7px) brightness(.62);z-index:-1}
 header{position:relative;z-index:6;height:64px;background:#3D2C20;border-bottom:4px solid var(--ink);display:flex;align-items:center;gap:10px;padding:0 24px 0 18px}
-.logo{display:flex;align-items:center;gap:8px;border:0;background:none;color:#F6EDCF;font:400 27px/34px "IM Fell DW Pica",Georgia,serif;padding:0;margin-right:auto}
+.logo{min-height:44px;display:flex;align-items:center;gap:8px;border:0;background:none;color:#F6EDCF;font:400 27px/34px "IM Fell DW Pica",Georgia,serif;padding:0;margin-right:auto}
 #steps{display:flex;gap:4px}#steps button{height:44px;display:flex;align-items:center;gap:5px;padding:0 7px;white-space:nowrap;border:2px solid #8A6A4C;background:none;color:#F6EDCF;font:700 15px/20px var(--sans)}
 #steps button:disabled{border-style:dashed;color:#D9C8A0;font-weight:400}#steps [aria-current]{background:#9A5238;border-color:var(--ink)}#steps button:not(:disabled):hover{background:#7F4029}
 .nvs{align-self:flex-end;display:flex;align-items:flex-end;gap:4px}#links{display:flex;align-items:flex-end;gap:4px}
@@ -57,7 +57,7 @@ main{position:relative;height:736px;overflow:hidden}#scene{position:absolute;ins
 .q b,.q small,.q span{display:block}.q small{font-size:16px;line-height:21px}.q span{margin-top:3px;font:400 16px/21px var(--serif)}
 .q.on,.q.on:hover,.k.on,.k.on:hover{background:#2F5A5F;color:#FFF6DC}.q:disabled{background:#E9DDB6;color:#5C4836;border-color:#A08762}
 .trio{display:flex;gap:8px;margin-top:8px}.trio .q{flex:1 1 0;width:auto;margin:0;padding:8px 6px;min-height:56px;text-align:center;font-size:16px;overflow-wrap:normal}.trio.num .q{font:700 21px/26px var(--sans)}
-.ks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.k{min-height:46px;min-width:68px;padding:0 9px;border:3px solid var(--ink);background:#F6EDCF;font:700 17px/22px var(--mono);color:var(--ink)}.k:not(:disabled):hover{background:#FFFAEA}.k:disabled:not(.on){background:#E9DDB6;color:#5C4836;border-color:#A08762}
+.ks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.k{min-height:46px;min-width:68px;padding:0 9px;border:3px solid var(--ink);background:#F6EDCF;font:700 17px/22px var(--mono);color:var(--ink)}.k:not(:disabled):not(.on):hover{background:#FFFAEA}.k:disabled:not(.on){background:#E9DDB6;color:#5C4836;border-color:#A08762}
 textarea,input[type=text]{display:block;width:100%;margin-top:8px;padding:10px 12px;border:3px solid var(--ink);border-radius:0;background:#FFFAEA;color:var(--ink);resize:none;font:400 18px/26px var(--serif)}textarea{height:150px}
 .code{border:3px solid var(--ink);background:#F6EDCF;padding:9px 12px;margin-top:6px;font:700 16px/23px var(--mono)}
 .tagl{display:inline-block;background:#F6EDCF;border:2px solid var(--ink);color:var(--ink);padding:1px 10px;font:700 15px/22px var(--sans);overflow-wrap:anywhere}.tagl.y{background:#F2CE73;font-weight:400;margin-bottom:6px}.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.top .btn{font-size:15px;padding:3px 12px}
@@ -207,8 +207,15 @@ textarea,input[type=text]{font-size:16px;line-height:22px;padding:7px 10px;margi
 "use strict";
 const KEY="remembered-v1";
 const fresh=()=>({step:"home",pre:{},guess:"",clues:[],diag:null,conf:0,text:"",how:"",base:"",key:"",explain:false,apply:false,remember:false,tries:{teach:0,apply:0,remember:0},log:[]});
+/* a damaged part of the saved data goes back to its starting value, so the page still opens */
+function repair(s){const f=fresh(),kind=x=>Array.isArray(x)?"list":x===null?"null":typeof x;
+  for(const k in f)if(f[k]!==null&&kind(s[k])!==kind(f[k]))s[k]=f[k];
+  s.tries={...f.tries,...s.tries};
+  if(s.pl&&!(s.pl.pre&&s.pl.tries&&Array.isArray(s.pl.clues)))delete s.pl;
+  s.notes=Array.isArray(s.notes)?s.notes.filter(n=>n&&n.id&&n.prog&&Array.isArray(n.topics)&&Array.isArray(n.pages)):[];
+  return s}
 let S=fresh();
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.step)S=Object.assign(fresh(),s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.step)S=repair(Object.assign(fresh(),s))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const log=(what,val)=>{S.log.push({t:new Date().toISOString(),what,val});save()};
 const $=id=>document.getElementById(id);
@@ -390,7 +397,7 @@ V.map=()=>{scene("lake");mapAt=Math.min(mapAt,mapPages());const ns=allNotes(),h=
    +isl("house","ho","","Bob’s Home",{b:"The roof has holes",f:"The roof is whole",d:"A roof plate slipped"}[h])
    +isl("mynotes","no",!ns.length?"y":nd||open&&!due&&!half?"r":open?"":"t",ns.length?"My notes":"Upload my notes",nd?"Time to teach Bob again":ns.length?ns.length+" saved":"PDF or photos")
    +isl("stuckbtn","mi","","My mix-ups","Practise them again");
-  const all=[...ns.map((s,i)=>{const n=taught(s),d=Object.values(s.prog).some(topicDue);return[i,s.name,d?"Time to teach Bob again":n===s.topics.length?`All ${n} topics taught`:`${n} of ${s.topics.length} topics taught`,lookOf(s.theme),d?"r":n===s.topics.length?"t":""]}),[-1,"Add new notes","PDF or photos","isl-notes-0","y"]];
+  const all=[...ns.map((s,i)=>{const n=taught(s),d=Object.values(s.prog).some(topicDue);return[i,s.name,d?"Time to teach Bob again":n===s.topics.length?n===1?"Topic taught":`All ${n} topics taught`:`${n} of ${s.topics.length} topics taught`,lookOf(s.theme),d?"r":n===s.topics.length?"t":""]}),[-1,"Add new notes","PDF or photos","isl-notes-0","y"]];
   const more=[...Array(mapPages())].map((_,p)=>{const L=all.slice(p*perPanel(),(p+1)*perPanel());return `<div class=pan>${row(L.map((x,i)=>{const c=i-(L.length-1)/2,a=528+252*c,b=250+32*Math.abs(c);return `<button class="isl set" data-set="${x[0]}" style="left:${a}px;top:${b}px"><img src="art/${x[3]}.webp" alt="">${label("two2 "+x[4],x[1],x[2])}</button>`}).join(""))}</div>`}).join("");
   app().innerHTML=`<div class=mapui><div class=track><div class=pan>${row(first)}</div>${more}</div><div id=bits></div></div><div id=mapbox></div>`;
   const now=due?["click on the Data Wrangling island to review it",passedDays("case",S)+", and I’m starting to forget. Teach me again and my roof is repaired.","worry"]
@@ -447,9 +454,9 @@ V.case=()=>{const c=S.clues,full=c.length>=3;
 
 const DIAG=[["Mei’s name was spelled differently in the two tables.","Hint: the merge used student_id, not name. Look at which IDs appear in each table."],["The merge only kept students that appear in both tables.","Yes. Mei has no submission, so this merge dropped her."+" Look at the tables: her row, S03, has no partner."],["pandas removes rows that have a score of zero.","Hint: Mei has no score row at all. There is no zero."]];
 V.diag=()=>{const v=S.diag,won=v===1;
-  desk(caseBoard(won),`<h1>What happened to Mei?</h1><p>Pick the cause that fits your clues.</p><div id=o style="margin-top:14px">${DIAG.map((d,i)=>`<button class="q${onOff(v===i)}" data-i=${i} style="margin-top:10px">${d[0]}</button>`).join("")}</div><p id=f aria-live=polite style="margin-top:16px">${v===null?"":DIAG[v][1]}</p><p style="margin-top:16px"><button class=btn id=back>Look at the clues again</button></p>`,
+  desk(caseBoard(won),`<h1>What happened to Mei?</h1><p>Pick the cause that fits your clues.</p><div id=o style="margin-top:14px">${DIAG.map((d,i)=>`<button class="q${onOff(v===i)}" data-i=${i} style="margin-top:10px">${d[0]}</button>`).join("")}</div><p id=f aria-live=polite style="margin-top:16px">${v===null?"":DIAG[v][1]}</p><p style="margin-top:16px"><button class=btn id=clues>Look at the clues again</button></p>`,
    won?"read about it, then close the book":"pick what really happened",won?"So nobody deleted Mei. The merge just had no match for her.":"I can’t tell yet. What do the two tables show?",[won?"Continue":"Pick the cause first","next",won],{mood:won?"happy":"think",hints:won?null:["Find S03 in both tables. In which one is it?","A party lets you in only if your name is on both lists: the invited and the arrived.","Mei is in the first table only. The report holds only people who are in…"],answer:CAUSE});
-  pick("i",i=>{S.diag=i;log("diagnosis",DIAG[i][0]);re(`#o [data-i="${i}"]`)});on("back",()=>go("case"));on("next",()=>go("read"))};
+  pick("i",i=>{S.diag=i;log("diagnosis",DIAG[i][0]);re(`#o [data-i="${i}"]`)});on("clues",()=>go("case"));on("next",()=>go("read"))};
 
 V.read=()=>{const c=S.conf;
   desk(`<article><h2>How merge works</h2><p><span class=mono>merge</span> combines two tables by matching a <b>key column</b>.</p><p>The <span class=mono>how</span> setting decides which rows survive when there is no match.</p><p>Missing values are filled with <span class=mono>NaN</span>.</p><p>The key should identify one record: names can repeat.</p></article><article><h2>Which rows are kept</h2><p class=s style="margin-top:4px;font-size:15px">First table on the left, second on the right. Green rows are kept.</p>${[["inner","The default. Only keys found in both tables."],["left","Every row of the first table."],["right","Every row of the second table."],["outer","Every row of both tables."]].map(([k,t],i)=>`<div class=how>${SC.how[i]}<div><b class=mono>${k}</b><br>${t}</div></div>`).join("")}<p class=s style="margin-top:8px">Source:</p>${DOCS("pandas documentation for DataFrame.merge")}</article>`,
@@ -657,7 +664,7 @@ V.pdiag=()=>{const p=P(),v=p.diag,won=v===1;
 
 V.pread=()=>{const p=P(),c=p.conf,src=[["RSC","https://edu.rsc.org/download?ac=12620"],["Oregon State","https://extension.oregonstate.edu/gardening/techniques/environmental-factors-affecting-plant-growth"],["OpenStax","https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"]];
   const ex=(t,a,b)=>`<div class=gl><p>${t}</p>${barRow("made",a,"mk")}${barRow("used",b,"us")}</div>`;
-  desk(`<article><h2>Two jobs</h2><p>Leaves <b>make</b> sugar when light shines on them. In dim light they make only a little.</p><p>Every living part <b>uses</b> sugar to stay alive, day and night. This is called respiration, and it gives out carbon dioxide.</p><p>Warmth speeds up using. It speeds up making only when there is plenty of light.</p></article><article><h2>Gain or lose</h2><p style="margin-top:6px">A plant is built from the sugar it keeps: what it made, minus what it used.</p>${ex("Makes more than it uses: <b>it gains weight.</b>",170,90)}${ex("Uses more than it makes: <b>it loses weight.</b>",80,150)}<p class=s style="margin-top:8px">Sources: ${src.map(([t,u])=>`<a class=btn href="${u}" target=_blank rel=noopener style="min-height:38px;padding:3px 10px;font-size:15px;margin:4px 4px 0 0">${t}</a>`).join("")}</p></article>`,
+  desk(`<article><h2>Two jobs</h2><p>Leaves <b>make</b> sugar when light shines on them. In dim light they make only a little.</p><p>Every living part <b>uses</b> sugar to stay alive, day and night. This is called respiration, and it gives out carbon dioxide.</p><p>Warmth speeds up using. It speeds up making only when there is plenty of light.</p></article><article><h2>Gain or lose</h2><p style="margin-top:6px">A plant is built from the sugar it keeps: what it made, minus what it used.</p>${ex("Makes more than it uses: <b>it gains weight.</b>",170,90)}${ex("Uses more than it makes: <b>it loses weight.</b>",80,150)}<p class=s style="margin-top:8px">Sources: ${src.map(([t,u])=>`<a class=btn href="${u}" target=_blank rel=noopener style="padding:3px 10px;font-size:15px;margin:4px 4px 0 0">${t}</a>`).join("")}</p></article>`,
    `<h1>How well can you explain this?</h1><p style="margin-top:12px">Once you close the book, you teach Bob from memory. Be honest, there is no score.</p><div class="trio num" id=conf role=group aria-label="From 1, not at all, to 5, very well" style="margin-top:20px">${[1,2,3,4,5].map(n=>`<button class="q${onOff(c===n)}" data-n=${n}>${n}</button>`).join("")}</div><div class=hdr style="margin-top:8px"><span class=s>Not at all</span><span class=s>Very well</span></div>`,
    c?"close the book and teach me":"read both pages, then rate yourself",c?"Ready when you are. I’ll do exactly what you say.":"Take your time. I can’t read it for you.",[c?"Close the book and teach Bob":"Rate yourself first","next",!!c],{sc:"book",paper:"bk1",t:60,h:350,mood:c?"smile":"look"});
   pick("n",n=>{p.conf=n;log("plants-confidence",n);save();re(`#conf [data-n="${n}"]`)});on("next",()=>go("pteach"))};
@@ -936,7 +943,7 @@ ${good?`<p>That is the order in your notes. Can you also say why each step has t
 ${N.a.length&&!N.told?`<p>${tick("undo","Take the last one back")}</p>`:""}`,
    good?"teach me why it works":bad?"fix the order":full?"check the order":"find step "+(N.a.length+1),good?"Now I can follow every step. Teach me the rest, and my roof can be repaired.":bad?"I tried it in this order and got stuck.":full?"Shall I try it in this order?":N.a.length?"And then?":"The steps fell out of my shell. Which one comes first?",
    good?["Now teach Bob","teach"]:bad?["Fix it from step "+(w+1),"fix"]:[full?"Check the order":"Place all the steps first","chk",full],{mood:good?"happy":bad?"worry":"look",hints:good?null:st.hints,answer:good?null:[st.items.map((x,i)=>`${i+1}. ${esc(x)}`).join("<br>"),`This comes from ${onPages(st.pages).toLowerCase()} of your notes.`]});
-  pick("s",x=>{N.a.push(x);N.hint=0;render();(document.querySelector("#app [data-s]")||$("chk")).focus({preventScroll:true})});on("undo",()=>{N.a.pop();re("#undo,[data-s]")});on("chk",()=>{N.told=true;N.hint=0;const right=N.a.every((x,i)=>st.items[x]===st.items[i]);if(right)p.order=true;log("notes-order",{set:s.id,topic:S.nt,correct:right,hints:N.hint||0,answer:!!N.seen});save();again()});
+  pick("s",x=>{N.a.push(x);N.used=(N.used||0)+(N.hint||0);N.hint=0;render();(document.querySelector("#app [data-s]")||$("chk")).focus({preventScroll:true})});on("undo",()=>{N.a.pop();re("#undo,[data-s]")});on("chk",()=>{N.told=true;const right=N.a.every((x,i)=>st.items[x]===st.items[i]);if(right)p.order=true;log("notes-order",{set:s.id,topic:S.nt,correct:right,hints:(N.used||0)+(N.hint||0),answer:!!N.seen});N.hint=N.used=0;save();again()});
   on("fix",()=>{N.a=N.a.slice(0,w);N.told=false;N.hint=0;again()});on("other",study);on("teach",()=>nav("nteach"))});
 
 V.nteach=need((s,t,p)=>{
