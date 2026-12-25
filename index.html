@@ -472,8 +472,8 @@ V.read=()=>{const c=S.conf;
    c?"close the book and teach me":"read both pages, then rate yourself",c?"Ready when you are. I’ll do exactly what you say.":"Take your time. I can’t read it for you.",[c?"Close the book and teach Bob":"Rate yourself first","next",!!c],{sc:"book",paper:"bk1",t:60,h:350,mood:c?"smile":"look"});
   pick("n",n=>{S.conf=n;log("confidence",n);re(`#conf [data-n="${n}"]`)});on("next",()=>{loadPy().catch(()=>{});go("teach")})};
 
-const points=t=>[["Why Mei vanished: the default merge drops rows with no match",/(inner|default).*(drop|remov|only|lose|lost)|no (matching )?(submission|match|score)|did ?n[o'’]t submit|both tables/is],
-["Which rows to keep: every student",/left (join|merge)|how ?= ?.?left|keep(s|ing)? (all|every)|(all|every) (the )?students?/is],
+const points=t=>[["Why Mei vanished: the default merge drops rows with no match",/(inner|default).*(drop|remov|delet|only|lose|lost)|no (matching )?(submission|match|score)|did ?n[o'’]?t (submit|hand(ed)? in)|both tables|only[^.]{0,40}both table\b/is],
+["Which rows to keep: every student",/left (join|merge)|how ?= ?.?left|keep(s|ing)? (all|every)|(all|every) (the )?students?|keep(s|ing)? the whole class/is],
 ["What to match on: a unique ID, not the name",/\b(student_?id|ids?|unique|key)\b/is]].map(([p,re])=>({p,ok:re.test(t)}));
 /* what went wrong in a merge of the class list: used for the red and green rows */
 const badRow=r=>r.student_id==="S99"||r.student_id_x!==undefined&&r.student_id_x!==r.student_id_y&&r.student_id_y!==null;

@@ -124,6 +124,9 @@ with sync_playwright() as p:
     pg, errors = new_page()
     for case, text, want in [
         ('points', 'how was not set so it used inner.\nThat dropped Mei.\nI would set how to left and match on student_id', True),
+        ('points', 'Mei didnt hand in anything so she is not in the submissions table. The normal merge only keep people who is in both table. We need to keep everyone in the class list.', True),
+        ('points', 'inner join delete the rows that dont match. i will use left to keep the whole class and match by student id', True),
+        ('points', 'Use left because her id has a typo.', False),  # the rule is not a reason
         ('ppoints', 'The light is weak.\nIt was warm in there.\nSo they used up their sugar quickly.', True),
         ('ppoints', 'They got lighter because the heater dried them out.', False),  # "use" in because
         ('ppoints', 'Photosynthesis and respiration both changed, so they are lighter.', False),  # "hot" in photosynthesis

@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Fix 1: Bob understands more ways to explain Mei" | `points()` also hears "didnt hand in", "inner … delete", "only … both table" and "keep the whole class". Three tests in `tests/test_flow.py` |
 | 25 Dec | "Phase 7: user test kit" | `testing/TEST_KIT.md` (consent, questions, results table) and `testing/ANSWERS.md` (marking). The game is not changed |
 | 25 Dec | "Upload only the game files to Vercel" | `.vercelignore` keeps `.env` and other private files off Vercel, `.gitignore` ignores Vercel's local files |
 | 25 Dec | "Phase 5: pre-launch check, say when progress cannot be saved" | `save()` tells the student once when the browser cannot save, and leaves out page pictures when room is short. Text boxes stop at 2000 characters. Slow pandas is waited for once, and asked for again after a failure. Saved data that cannot be drawn opens the first page. Closing the keyboard after turning the phone fills the screen again. Tests take `--browser firefox` or `webkit` |
