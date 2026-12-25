@@ -10,7 +10,7 @@
 | Ink: outlines and text | `#17130F` |
 | Card / table paper / table heading | `#E9DDB6` / `#F6EDCF` / `#D9CB9E` |
 | Bob's box | `#EFE3BF` |
-| Top bar / step bar on phone | `#3D2C20` / `#503420` |
+| Top bar | `#3D2C20` |
 | Main button, hover | `#9A5238`, `#7F4029`, text `#FFF6DC` |
 | Chosen answer, links, chalkboard | `#2F5A5F` |
 | "Do this now" text | `#7F2F20` |
@@ -27,7 +27,7 @@ Never use colour alone: a kept, missing or wrong row also says so in words or wi
 
 ### Layout
 - **Computer:** 1280 x 800. Top bar 64 px, then one full scene. Tables and pictures on the left (about 700 px), one paper card on the right (about 490 px), Bob's box over the bottom of the scene.
-- **Phone:** 390 px, one column: top bar with a menu, step line, scene, card, Bob's box.
+- **Phone:** sideways only. Top bar with Back, step line, Tutorial and a menu; board or scene on the left, card on the right, Bob's box along the bottom. The page itself never scrolls; the board and the card do. The stage is at least 720 wide and about 372 high and is made bigger or smaller to fill the screen. Held upright, the app asks the student to turn the phone. On the canvas the phone pages are still the old upright ones.
 - **Bob's box:** a framed paper box with notched corners (`art/frame.png` as a border image, slice 54). Never a full-width bar. It holds Bob, one "Do this now" line, one sentence from Bob, and the page's main button. On `home` Bob is large in the scene, so the box has no small Bob.
 - **Steps:** Guess, Investigate, Teach Bob, New situation, My journal. Steps not reached yet are dashed and cannot be clicked. The steps are hidden on home, map, Bob's Home, stuck, and on the card until the case is finished.
 - Buttons are at least 44 px high. Motion is slow and small.
@@ -61,7 +61,7 @@ Never use colour alone: a kept, missing or wrong row also says so in words or wi
 ## Constraints (already decided)
 - Theme: Bob is a sea turtle, and she is the only character; underwater vintage storybook world.
 - Change styles, illustrations and page layout. Keep element IDs, state fields and logic.
-- Works at 390 px and 1280 px with no horizontal scroll. Pictures are never cut off.
+- Works on phones held sideways (from 568 x 320) and at 1280 px with no horizontal scroll. Pictures are never cut off.
 - Keep the rules under "Must survive any redesign" in APP_FLOW.md.
 
 ### Added Dec 25 (from yj's review)
@@ -100,7 +100,7 @@ What each one is:
 - **A page Bob can't read:** the student can add a clearer page or go on without it.
 
 ### Way back (yj, Dec 25)
-- My mix-ups and My review dates have "Back to my journal" beside the logo; on phone it is in a strip under the top bar. It returns to the card the student came from. When My mix-ups was opened from the map, it says "Back to the island map".
+- My mix-ups and My review dates have "Back to my journal" beside the logo; on phone it is in the top bar too. It returns to the card the student came from. When My mix-ups was opened from the map, it says "Back to the island map".
 - The My Journal tab opens the card of the last case the student was in.
 - Teach Bob for own notes has "Choose another way to study".
 - On phone, each step page after the first has a Back button.
