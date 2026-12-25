@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 25 Dec | "Upload only the game files to Vercel" | `.vercelignore` keeps `.env` and other private files off Vercel, `.gitignore` ignores Vercel's local files |
 | 25 Dec | "Phase 5: pre-launch check, say when progress cannot be saved" | `save()` tells the student once when the browser cannot save, and leaves out page pictures when room is short. Text boxes stop at 2000 characters. Slow pandas is waited for once, and asked for again after a failure. Saved data that cannot be drawn opens the first page. Closing the keyboard after turning the phone fills the screen again. Tests take `--browser firefox` or `webkit` |
 | 25 Dec | "Phase 4: UI check, islands go on where you stopped" | `nextOf()` opens a half-finished demo at its next step. The reason for a wrong rule and the current roof state scroll into view on a phone. The imitation label and the "can't read" page card are no longer cut |
 | 25 Dec | "Phase 3: show every result on a phone, fix notes pages" | On a phone the result of a click scrolls into view (`see()`). Recall no longer promises a third round, own words are not mix-ups, My notes opens at the due set, naming notes is not interrupted. New `tests/test_pages.py` |

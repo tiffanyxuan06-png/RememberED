@@ -1,0 +1,7 @@
+# Upload only what the game needs. Everything else stays private, above all .env.
+/*
+!/index.html
+!/art
+!/api
+!/package.json
+!/vercel.json
