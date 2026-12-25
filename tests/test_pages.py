@@ -62,6 +62,20 @@ def run(browser, size):
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg textarea'); seen('copying blocked: the log as text', '#msg textarea')
 
+    start(**CASE, step='teach'); pg.click('#run'); rule('name', 'left'); seen('teach: why the rule is wrong', '.note.no')
+    start(step='pteach', last='plants', pl=PLANTS); pg.click('#run'); pg.click('[data-f=a][data-v=less]'); pg.click('[data-f=b][data-v=more]'); pg.click('#run'); seen('plants: why the rule is wrong', '.note.no')
+    start(step='apply', explain=True); pg.click('[data-f=how][data-v=outer]'); pg.click('#run'); pg.wait_for_selector('#out pre'); seen('library: why the rule is wrong', '.note.no')
+    if not ev('phone()'): check('library: the imitation label is not cut off', ev("(()=>{const b=document.querySelector('.board');return b.scrollHeight<=b.clientHeight})()"))
+    start(step='house', explain=True, apply=True, due=True); seen('Bob\'s Home: the state of the roof now', '.st.on span')
+    ev("()=>{S.ok18=true;job={file:'a.pdf',bad:[2],topics:SAMPLE,pages:[1,2],thumbs:[1,2].map(n=>({n,img:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}))};go('upload')}")
+    check('the page Bob cannot read stays inside its card', ev("(()=>{const c=document.querySelector('.pg.no');return c.scrollHeight<=c.clientHeight})()")); ev('job=null')
+
+    # an island opens where the student stopped
+    for saved, sel, want in [(dict(pre={'0': 0}), '#start', 'pre'), (dict(pre={'0': 0, '1': 1}), '#start', 'guess'), ({**CASE, 'diag': None}, '#start', 'case'), ({**CASE, 'conf': 0}, '#start', 'read'), (CASE, '#start', 'teach'),
+                             (dict(CASE, explain=True, apply=True), '#start', 'pre'), (dict(pl=PLANTS), '#plants', 'pcase'), (dict(pl={**PLANTS, 'diag': 1}), '#plants', 'pteach')]:
+        start(**saved, step='map'); pg.click(sel); got = ev('S.step'); check(f'island goes on at {want}', got == want)
+    start(**CASE, step='card', last='case'); pg.click('#go'); check('Go to the case goes on where you stopped', ev('S.step') == 'teach')
+
     # Recall, both ways: "Not yet" comes back once, and Bob only promises that when it is true
     for way, name in enumerate(['flashcards', 'typing']):
         sample('nrecall'); pg.click(f'#app [data-w="{way}"]'); says = []; asked = 0

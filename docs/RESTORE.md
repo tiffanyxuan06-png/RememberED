@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 25 Dec | "Phase 4: UI check, islands go on where you stopped" | `nextOf()` opens a half-finished demo at its next step. The reason for a wrong rule and the current roof state scroll into view on a phone. The imitation label and the "can't read" page card are no longer cut |
 | 25 Dec | "Phase 3: show every result on a phone, fix notes pages" | On a phone the result of a click scrolls into view (`see()`). Recall no longer promises a third round, own words are not mix-ups, My notes opens at the due set, naming notes is not interrupted. New `tests/test_pages.py` |
 | 25 Dec | "Check how Bob judges answers" | Bob reads across new lines, and matches whole words in Plants (`points`, `PPTS`). A test that both copies of `says()` agree, and sheets for the experts: `docs/CHECK_MEI.md`, `docs/CHECK_PLANTS.md` |
 | 25 Dec | "Make the notes reader safe" | Clear messages for a missing key and a rate limit, broken Gemini replies handled, `tests/notes.test.mjs` |

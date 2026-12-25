@@ -52,6 +52,8 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 ## Branches and errors
 - The top bar is always there: home, Island Map, My Journal, Bob's Home, Tutorial.
 - Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. The top bar has Back, the step, Tutorial and a menu for the other pages. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
+- A half-finished demo goes on where the student stopped, from the map, My Journal and My mix-ups (`nextOf()`). A finished one starts again at the basics check.
+- After a click, the result scrolls into view inside the board or the card (`see()`).
 - Refresh or reopen: resume from the saved page. A damaged part of the save goes back to its starting value.
 - Reset my progress: asks first, clears answers and repairs, keeps uploaded notes.
 - Hints: three levels. Show answer asks first and is noted on the card.
