@@ -54,11 +54,13 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 - Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. The top bar has Back, the step, Tutorial and a menu for the other pages. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
 - A half-finished demo goes on where the student stopped, from the map, My Journal and My mix-ups (`nextOf()`). A finished one starts again at the basics check.
 - After a click, the result scrolls into view inside the board or the card (`see()`).
-- Refresh or reopen: resume from the saved page. A damaged part of the save goes back to its starting value.
+- Refresh or reopen: resume from the saved page. A damaged part of the save goes back to its starting value. If the page still cannot be drawn, the first page opens.
+- Browser storage full or blocked: saved without the small page pictures if that helps. If not, a pop-up says once that progress can't be saved, and the game goes on.
+- Text boxes stop at 2000 characters.
 - Reset my progress: asks first, clears answers and repairs, keeps uploaded notes.
 - Hints: three levels. Show answer asks first and is noted on the card.
 - Wrong rule: show the result, Bob names the problem, link to the pandas docs.
-- pandas fails or takes over 25 s: imitated merge, labelled.
+- pandas fails or takes over 25 s: imitated merge, labelled. After one long wait, later tries do not wait again; real pandas is used as soon as it is ready.
 - Upload problems (`OOPS`): wrong type, broken, over 20 MB, mixed files, locked, no internet, offline, no topic, busy, slow, region, not switched on (no key), other. Each has its own message.
 - Clipboard blocked: show the log in a text box.
 - Reviews: 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard. None after the exam date.

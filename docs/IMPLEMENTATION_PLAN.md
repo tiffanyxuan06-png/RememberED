@@ -51,8 +51,8 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 
 ## Phase 5: pre-launch check on localhost (27 Dec morning) - prompt 05
 - [ ] Every page tried on a real phone held sideways and a second browser
-- [ ] Error and empty states work
-- [ ] No API keys in the code
+- [x] Error and empty states work
+- [x] No API keys in the code
 
 ## Phase 6: Vercel (27 Dec evening) - prompt 06
 - [ ] Rate limit rule on `/api/notes`, then the key in Vercel

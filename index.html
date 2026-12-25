@@ -217,7 +217,10 @@ function repair(s){const f=fresh(),kind=x=>Array.isArray(x)?"list":x===null?"nul
   return s}
 let S=fresh();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.step)S=repair(Object.assign(fresh(),s))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* no room: save without the small page pictures. Still no room, or saving is blocked: tell the student once, on the next page drawn */
+let lost=0;   // 1: tell the student, 2: told
+const save=()=>{const put=x=>{try{localStorage.setItem(KEY,x);return true}catch(e){return false}};
+  if(!put(JSON.stringify(S))&&!put(JSON.stringify(S,(k,v)=>k==="img"?undefined:v))&&!lost)lost=1};
 const log=(what,val)=>{S.log.push({t:new Date().toISOString(),what,val});save()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -233,10 +236,10 @@ const loans=[{loan_id:"L1",book_id:"B1",borrower:"Aina"},{loan_id:"L2",book_id:"
 const sets={students,submissions,books,loans};
 
 /* ---------- pandas (falls back to a labelled JS imitation) ---------- */
-let pyP=null,pyOK=false;
+let pyP=null,pyOK=false,pySlow=false;
 function loadPy(){
   if(!pyP)pyP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})
-    .then(()=>loadPyodide()).then(async py=>{await py.loadPackage("pandas");pyOK=true;return py});
+    .then(()=>loadPyodide()).then(async py=>{await py.loadPackage("pandas");pyOK=true;return py}).catch(e=>{pyP=null;throw e});   // ask again next time
   return pyP;
 }
 function jsMerge(L,R,key,how){
@@ -251,7 +254,7 @@ function jsMerge(L,R,key,how){
 async function merge(ln,rn,key,how){
   const code=`${ln}.merge(${rn}, on="${key}", how="${how}")`;
   try{
-    const py=await Promise.race([loadPy(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),25000))]);
+    const py=await Promise.race([loadPy(),new Promise((_,r)=>setTimeout(()=>{pySlow=true;r(new Error("timeout"))},pySlow&&!pyOK?0:25000))]);   // wait 25 s once, not at every try
     py.globals.set("payload",JSON.stringify({L:sets[ln],R:sets[rn],key,how}));
     const out=py.runPython(`
 import json, pandas as pd
@@ -300,6 +303,7 @@ const desk=(left,right,now,say,main,o={})=>{
   scene(o.sc||"board",o.art,o.lit);
   app().innerHTML=`${left?`<section class="board${o.cls?" "+o.cls:""}" aria-label="Board">${left}</section>`:""}<section class="paper ${o.paper||""}" style="--t:${o.t??12}px;--h:${o.h??580}px">${o.sc==="house"&&o.paper==="home"?"":SC.moss.replace("<svg","<svg class=m1")+SC.moss.replace("<svg","<svg class=m2")}<div class=in>${right}</div></section>
 ${bobBox(hint?`Hint ${n} of ${hs.length}, ${HINTS[Math.min(n-1,2)]}:`:(o.lead||"")+(now?(o.lead?"":"Do this now: ")+now:""),txt,main,hs?`<button class=hint id=hint${n>=hs.length?" disabled":""}>${SC.q}${n?n>=hs.length?"No more hints":"Next hint":"Show hint"}</button>${o.answer?`<button class="hint w" id=ans>Show answer</button>`:""}`:"",o.mood,hint?"":o.out)}`;
+  app().querySelectorAll("textarea").forEach(t=>t.maxLength=2000);   // a very long paste would freeze the check
   if(hs){on("hint",()=>{N.hint=n+1;keep();re("#hint:not(:disabled),#ans")});on("ans",()=>N.seen?showAnswer(o.answer):sure("Are you sure?","Try to recall a little more first. Say what you do remember, even if it is only half.","Let me try again","Show me the answer",()=>{N.seen=true;showAnswer(o.answer)}))}};
 let keep=()=>{};   // a page sets this to save what is typed before it is drawn again
 const bobBox=(lead,txt,main,side,mood="look",out)=>`<div class=box><div class=row><div class=face><img src="art/bob-${mood}.svg" alt="Bob the turtle" decoding=sync></div><div class=bar></div><div class=say aria-live=polite><p class=l>${lead}</p><p class="p${txt.length>190?" long":""}"${out?` id=${out}`:""}>${txt}</p></div>${side||main?`<div class=acts>${side?`<div class=side>${side}</div>`:""}${main?`<button class="go${main[2]===0?" no":""}" id=${main[1]}${main[2]===false?" disabled":""}>${main[0]}</button>`:""}</div>`:""}</div></div>`;
@@ -586,12 +590,13 @@ function menuBar(){const st=S.step,plants=S.last==="plants",STEP=plants?PSTEPS:S
 let drawn="";
 function render(){const same=drawn===S.step+S.nid+S.nt,old=[...document.querySelectorAll("#app .board,#app .in")].map(x=>x.scrollTop),h=document.querySelector("#app h1")?.textContent;closePop();keep=()=>{};
   menuBar();(V[S.step]||V.home)();drawn=S.step+S.nid+S.nt;
-  if(same&&document.querySelector("#app h1")?.textContent===h)document.querySelectorAll("#app .board,#app .in").forEach((x,i)=>x.scrollTop=old[i]||0)}
-let wasPhone=phone(),fitW=0;
+  if(same&&document.querySelector("#app h1")?.textContent===h)document.querySelectorAll("#app .board,#app .in").forEach((x,i)=>x.scrollTop=old[i]||0);
+  if(lost===1){pop("sure",`<h2 id=poph>Your progress can’t be saved</h2><p>This browser has no room left, or it blocks saving. You can go on playing, but keep this page open: if you close or refresh it, your new progress is lost.</p><button class=go data-first id=popno style="margin-top:14px">Go on playing</button>`);on("popno",()=>{lost=2;closePop()})}}
+let wasPhone=phone(),fitW=0,fitH=0;
 /* computers: the whole stage is made bigger or smaller. Phones: a stage about 372 high and at least 720 wide, so it fills any screen */
 function fit(){const p=phone(),w=innerWidth,h=innerHeight,st=$("fit").style,set=(k,v)=>document.documentElement.style.setProperty(k,v);
-  if(p&&w===fitW&&document.activeElement?.matches("textarea,input[type=text]"))return;   // the keyboard opened: keep the page as it is
-  fitW=w;const z=p?Math.max(.75,Math.min(w/720,h/372,1.6)):Math.max(.75,Math.min(w/1280,h/800,1.6)),W=w/z,H=h/z,col=W*.47;
+  if(p&&w===fitW&&h<=fitH&&document.activeElement?.matches("textarea,input[type=text]"))return;   // the keyboard opened: keep the page as it is
+  fitW=w;fitH=h;const z=p?Math.max(.75,Math.min(w/720,h/372,1.6)):Math.max(.75,Math.min(w/1280,h/800,1.6)),W=w/z,H=h/z,col=W*.47;
   st.width=p?"":"1280px";st.zoom=z;
   if(p){const m=H-42,hs=Math.min((m-84)/520,col/560),ls=Math.max(W/1280,m/736);set("--W",W+"px");set("--H",H+"px");set("--hs",hs);set("--hx",Math.min(0,col/2-370*hs)+"px");set("--hy",-118*hs+"px");set("--ls",ls);set("--bs",col/760);set("--bh",Math.min(col*.36,150)+"px");set("--bt",-150*col/760+"px")}
   if(p!==wasPhone){wasPhone=p;render()}}
@@ -787,10 +792,6 @@ const closed=t=>`<div class=shut>${BOOK}<p>Your notes are closed.<br>${t}</p></d
 const leafOf=(title,quote,more="")=>`<div class="sheet leaf"><p class=l>${title}</p><p>${esc(quote)}</p>${more}</div>`;
 const keepText=(min,btn)=>{const t=$("t");if(!t)return;t.oninput=()=>{N.txt=t.value;const b=$(btn.id);if(b){const ok=t.value.trim().length>=min;b.classList.toggle("no",!ok);b.textContent=ok?btn.on:btn.off}}};
 
-/* save, and drop the small page pictures if the browser has no room */
-function saveNotes(){try{localStorage.setItem(KEY,JSON.stringify(S));return}catch(e){}
-  allNotes().forEach(s=>s.pages.forEach(p=>delete p.img));save()}
-
 function openSample(){let s=allNotes().find(x=>x.sample);if(!s){s={id:"sample",name:"Statistics week 3",sample:true,theme:"",prog:{},topics:SAMPLE,pages:["Mean","Median","Mode","Outliers","Outliers","Spread","Examples","Summary"].map((t,i)=>({n:i+1,t}))};allNotes().push(s)}
   log("notes-sample",true);nav("notes",{nid:s.id,nt:-1})}
 
@@ -901,7 +902,7 @@ ${one?`<button class=q id=newpage><b>Add a clearer page ${b[0]}</b><small>Take a
   $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const[p]=await openFiles([f],j);if(f.type==="application/pdf"||/\.pdf$/i.test(f.name))throw fail("type");p.n=b[0];readNotes(j.files,j.pages.map(x=>x.n===p.n?p:x))}catch(x){j.bad=null;j.err=x.k||"broken";again()}}}
 
 function keepNotes(j){const s={id:"n"+Date.now(),name:(j.name||"").trim()||"My notes",theme:j.theme||"",pages:j.thumbs,topics:j.topics,prog:{}};
-  allNotes().push(s);job=null;S.nid=s.id;S.nt=-1;mapAt=Math.floor((allNotes().length-1)/perPanel())+1;saveNotes();if(S.step==="upload")nav("notes")}
+  allNotes().push(s);job=null;S.nid=s.id;S.nt=-1;mapAt=Math.floor((allNotes().length-1)/perPanel())+1;save();if(S.step==="upload")nav("notes")}
 
 /* ---------- roadmap and the three ways to study ---------- */
 V.notes=()=>{const s=noteSet();if(!s)return nav("map");const t=s.topics[S.nt],p=t&&progOf(s,S.nt),tag=s.sample?"<span class='tagl y'>Sample file</span>":"";
@@ -982,7 +983,7 @@ $("navHome").onclick=()=>go("home");$("navMap").onclick=()=>go("map");$("navCard
 ["navMap","navCard","navHouse"].forEach((x,i)=>$(x).insertAdjacentHTML("afterbegin",SC.nav[i]));$("tut").insertAdjacentHTML("afterbegin",SC.q);
 $("tut").onclick=()=>tutorial();$("menu").onclick=()=>$("menu").setAttribute("aria-expanded",$("links").classList.toggle("open"));
 fit();
-render();
+try{render()}catch(e){console.error(e.name);go("home")}   // damaged saved data that cannot be drawn
 </script>
 </body>
 </html>

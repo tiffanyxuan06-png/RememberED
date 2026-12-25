@@ -51,7 +51,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teach, apply, remember, simulate-3-days, catch`, `plants-*` for the Plants case and `notes-*` for own notes. The log contains the student's own text.
 
 ## 5. Core logic
-**Merge:** load Pyodide on first use and run `left.merge(right, on=key, how=how)`. After 25 s or on error use `jsMerge()` and say so on the page.
+**Merge:** load Pyodide on first use and run `left.merge(right, on=key, how=how)`. After 25 s or on error use `jsMerge()` and say so on the page. The 25 s wait happens once per visit; after an error the next try asks for pandas again.
 
 **Teach Bob passes only if both hold:**
 - Rule: key is `student_id`, every listed student is present, no extra rows. Only `left` passes.
@@ -66,7 +66,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 ## 6. Non-functional requirements
 - Privacy: progress stays on the device; ask consent before collecting logs. Uploaded notes go to Google's free plan, where people may read them and Google may use them. The page says so before the upload and asks the student to confirm they are 18 or over. Not offered in the EEA, the UK or Switzerland.
 - Performance: show a waiting message; fall back after 25 s. Real loading time not measured.
-- Compatibility: phones are used sideways. Every page fits the screen from 568 x 320 to 1280 x 800, and the board and the paper scroll by themselves. An upright phone or tablet narrower than 960 px shows "Turn your phone sideways". Tested only in headless Chromium.
+- Compatibility: phones are used sideways. Every page fits the screen from 568 x 320 to 1280 x 800, and the board and the paper scroll by themselves. An upright phone or tablet narrower than 960 px shows "Turn your phone sideways". Tested on a computer in Chromium, Firefox and WebKit without a window; not yet on a real phone.
 - Accessibility: labels and `aria-live`; no formal audit.
 - Security: escape user text before display; no secrets in code.
 - Honesty: label simulated dates, sample data and the imitated merge.

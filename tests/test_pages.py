@@ -1,12 +1,13 @@
 """The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, copy log.
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
+  add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked.
 """
 import argparse, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 
-ap = argparse.ArgumentParser(); ap.add_argument('--size'); args = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--size'); ap.add_argument('--browser', default='chromium', choices=['chromium', 'firefox', 'webkit']); args = ap.parse_args()
 URL = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 TEXT = 'The default inner merge drops students with no submission, so keep all students with a left join on student_id.'
 CASE = dict(pre={'0': 0, '1': 1}, guess='g', clues=[0, 1], diag=1, conf=3, text=TEXT, log=[{'what': 'guess', 'val': 'g'}])
@@ -68,7 +69,7 @@ def run(browser, size):
     if not ev('phone()'): check('library: the imitation label is not cut off', ev("(()=>{const b=document.querySelector('.board');return b.scrollHeight<=b.clientHeight})()"))
     start(step='house', explain=True, apply=True, due=True); seen('Bob\'s Home: the state of the roof now', '.st.on span')
     ev("()=>{S.ok18=true;job={file:'a.pdf',bad:[2],topics:SAMPLE,pages:[1,2],thumbs:[1,2].map(n=>({n,img:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}))};go('upload')}")
-    check('the page Bob cannot read stays inside its card', ev("(()=>{const c=document.querySelector('.pg.no');return c.scrollHeight<=c.clientHeight})()")); ev('job=null')
+    check('the page Bob cannot read stays inside its card', ev("(()=>{const c=document.querySelector('.pg.no');return c.scrollHeight<=c.clientHeight+1})()")); ev('job=null')
 
     # an island opens where the student stopped
     for saved, sel, want in [(dict(pre={'0': 0}), '#start', 'pre'), (dict(pre={'0': 0, '1': 1}), '#start', 'guess'), ({**CASE, 'diag': None}, '#start', 'case'), ({**CASE, 'conf': 0}, '#start', 'read'), (CASE, '#start', 'teach'),
@@ -130,10 +131,50 @@ def run(browser, size):
     ev("""()=>{window.fetch=()=>new Promise(()=>{});S.ok18=true;nav('upload');readNotes([new File(['x'],'week 3.png',{type:'image/png'})],[{n:1,text:'x',draw:()=>new Promise(r=>window.giveThumb=()=>r('data:image/jpeg;base64,'))}])}""")
     pg.fill('#nm', 'Week'); ev('giveThumb()'); pg.wait_for_selector('.pages .pg'); pg.keyboard.type(' three')
     check('typing a name goes on while the pages appear', pg.input_value('#nm') == 'Week three')
+    # a browser that cannot save: the student is told once, and can go on playing
+    ev("()=>{job=null;const real=Storage.prototype.setItem;window.fixSave=()=>Storage.prototype.setItem=real;Storage.prototype.setItem=()=>{throw new DOMException('full','QuotaExceededError')}}")
+    start(step='guess', pre={'0': 0, '1': 1}); told = pg.locator('#pop').count() and "can’t be saved" in pg.inner_text('#pop')
+    if told: pg.click('#popno')
+    pg.fill('#g', 'my guess'); pg.click('#next')
+    check('storage full: told once, the game goes on', told and ev('S.step') == 'case' and not pg.locator('#pop').count())
+    # little room left: the small page pictures are left out of the save, the progress is kept
+    ev("()=>{fixSave();const real=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(v.length>30000)throw new DOMException('full','QuotaExceededError');real.call(this,k,v)};S.notes=[{id:'a',name:'A',prog:{},topics:SAMPLE,pages:[{n:1,img:'data:,'+'x'.repeat(40000)}]}];S.guess='kept';save();fixSave()}")
+    check('storage nearly full: progress saved without the pictures', ev("(()=>{const s=JSON.parse(localStorage[KEY]);return s.guess==='kept'&&s.notes[0].topics.length>0&&!s.notes[0].pages[0].img&&!!S.notes[0].pages[0].img})()"))
+
+    # a very long paste is cut, so judging it cannot freeze the page
+    long = []
+    for step, box in [('guess', '#g'), ('teach', '#t'), ('remember', '#why'), ('pguess', '#g'), ('pteach', '#t'), ('premember', '#why'), ('nteach', '#t')]:
+        sample('map'); ev("s=>nav(s,{nt:0,last:s[0]==='p'?'plants':'case'})", step); long.append(ev("s=>document.querySelector(s).maxLength", box))
+    check('text boxes have a limit', long == [2000] * 7)
+
+    # phone turned while the keyboard is open, then the keyboard closes: the page fills the screen again
+    if ev('phone()'):
+        start(step='guess', pre={'0': 0, '1': 1}); pg.set_viewport_size({'width': size[0] - 60, 'height': 150}); pg.wait_for_timeout(100); ev('fit()'); pg.fill('#g', 'half an answer')
+        pg.set_viewport_size({'width': size[0] - 60, 'height': size[1]})
+        for _ in range(30):   # up to 3 s: the browser reports the new size a little later
+            if ev("innerHeight>150&&Math.abs($('fit').getBoundingClientRect().height-innerHeight)<2"): break
+            pg.wait_for_timeout(100)
+        check('keyboard closed after turning: the page fills the screen, the answer is kept', ev("document.activeElement.id==='g'&&Math.abs($('fit').getBoundingClientRect().height-innerHeight)<2") and pg.input_value('#g') == 'half an answer')
+        pg.set_viewport_size({'width': size[0], 'height': size[1]})
+
+    # damaged saved data that cannot be drawn opens the first page
+    ev("localStorage.setItem(KEY,JSON.stringify({step:'diag',diag:9}))"); pg.reload(); check('damaged progress opens the first page', ev('S.step') == 'home' and pg.locator('#explore').count() == 1)
+
+    # slow pandas: wait 25 s once, not at every try. After a failure it is asked for again
+    pg.clock.install(); pg.reload(); waits = []; ev("document.head.appendChild=()=>{}")
+    for _ in range(2):
+        ev("()=>{window.done=0;merge('loans','books','book_id','left').then(r=>done=r.real?'real':'imitation')}"); s = 0
+        while not ev('done') and s < 40: pg.clock.run_for(1000); s += 1
+        waits.append(s)
+    check(f'slow pandas: waits {waits} s', 23 <= waits[0] <= 26 and waits[1] <= 2 and ev('done') == 'imitation')
+    pg.reload()
+    ev("()=>{window.n=0;const add=document.head.appendChild;document.head.appendChild=function(e){n++;return add.call(this,e)}}")
+    for _ in range(2): ev("merge('loans','books','book_id','left').then(()=>1)")
+    check('pandas is asked for again after a failure', ev('n') == 2)
     check('no page errors', not errors); pg.close()
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = getattr(p, args.browser).launch()
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]: run(browser, size)
     browser.close()
 

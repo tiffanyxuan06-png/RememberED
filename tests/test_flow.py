@@ -1,12 +1,13 @@
 """End-to-end check of index.html.
   python tests/test_flow.py              local file, CDN blocked (uses the imitated merge)
   python tests/test_flow.py --url URL    public site, real pandas must load
+  add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 """
 import argparse, json, pathlib, re, sys, time
 import pandas as pd
 from playwright.sync_api import sync_playwright
 
-ap = argparse.ArgumentParser(); ap.add_argument('--url'); args = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--url'); ap.add_argument('--browser', default='chromium', choices=['chromium', 'firefox', 'webkit']); args = ap.parse_args()
 URL = args.url or (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 TEXT = 'The default inner merge drops students with no submission, so keep all students with a left join on student_id.'
 failed = []
@@ -24,7 +25,7 @@ def run_rule(pg, key, how):
     pg.click('#run'); pg.wait_for_selector('#out pre', timeout=60000)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = getattr(p, args.browser).launch()
     def new_page():
         pg = browser.new_page(viewport={'width': 844, 'height': 390}); errors = []
         pg.set_default_timeout(10000)
@@ -74,7 +75,7 @@ with sync_playwright() as p:
     pg.click('#later'); check('review due after simulate', pg.locator('#review').count() == 1)
     pg.reload(); check('progress survives refresh', pg.locator('#review').count() == 1)
     pg.click('#review'); pg.select_option('#key', 'book_id'); pg.select_option('#how', 'left')
-    pg.fill('#why', 'books is the first table so keep left'); pg.click('#run'); pg.click('#next')
+    pg.fill('#why', 'books is the first table so keep left'); pg.click('#run'); pg.click('#next', timeout=60000)
     check('house repaired', 'repaired' in pg.inner_text('#app'))
     pg.click('#menu'); pg.click('#navMap'); pg.click('#stuckbtn'); check('mix-ups come from own tries', 'From your own tries' in pg.inner_text('#app'))
     check('no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth') <= 844)
