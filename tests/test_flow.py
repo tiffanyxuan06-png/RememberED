@@ -147,6 +147,10 @@ with sync_playwright() as p:
         ('the heater make respiration go up. The sugar they make is not enough to cover it so they became smaller', True),
         ('The heater makes respiration go up so they became smaller.', False),  # smaller is not lighter
         ('The warm plants burn through their sugar quickly. There is not a lot of light to make more.', True),
+        ("When it is warm the plants use up sugar, and they can't make enough to replace it.", True),
+        ('When it is warm the plants use up sugar, and they can’t make enough to replace it.', True),  # the ’ that phones type
+        ('When it is warm the plants use up sugar, and they cant make enough to replace it.', True),
+        ('When it is warm the plants use up sugar, and they cannot make enough to replace it.', True),
         ('The heat make the plants use less sugar, so they are lighter.', False),
         ('It was too dark in the heated shed so the plants made less sugar and lost weight.', False),
         ('Warm weather is good for plants so they use more light and grow faster. They get lighter because they are tall.', False),
