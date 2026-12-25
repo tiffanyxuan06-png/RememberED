@@ -144,6 +144,9 @@ with sync_playwright() as p:
     for text, want in [
         ('There is not much light so little food is made. In the warm shed respiration is faster so the sugar finish quickly', True),
         ('Becuase of the heat thier resperation increase and they burn up the suger they stored. The ligth is too low to make more.', True),
+        ('the heater make respiration go up. The sugar they make is not enough to cover it so they became smaller', True),
+        ('The heater makes respiration go up so they became smaller.', False),  # smaller is not lighter
+        ('The warm plants burn through their sugar quickly. There is not a lot of light to make more.', True),
         ('The heat make the plants use less sugar, so they are lighter.', False),
         ('It was too dark in the heated shed so the plants made less sugar and lost weight.', False),
         ('Warm weather is good for plants so they use more light and grow faster. They get lighter because they are tall.', False),

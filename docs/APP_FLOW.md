@@ -31,7 +31,7 @@ Own notes are the main feature. Data Wrangling and Plants are demos that work wi
 | Investigate | `case` | `pcase` | 1 to 3 of 6 questions asked |
 | Investigate | `diag` | `pdiag` | right cause. "Look at the clues again" goes back |
 | Investigate | `read` | `pread` | confidence 1 to 5 chosen |
-| Teach Bob | `teach` | `pteach` | 20+ characters, right rule, 2 of 3 key points, then Bob's wrong sentence found |
+| Teach Bob | `teach` | `pteach` | 20+ characters, right rule, 2 of 3 key points (in Plants, one of them must be the heat idea), then Bob's wrong sentence found |
 | New situation | `apply` | `papply` | right answer; each retry changes the task |
 | My journal | `card` | `card` | - |
 | Review | `remember` | `premember` | right answer and a reason of 15+ characters |
