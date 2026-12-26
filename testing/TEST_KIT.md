@@ -56,7 +56,7 @@ Answer:
 
 ## 3. Play the game
 
-1. Open this link: ______________________
+1. Open this link: https://remembered-chi.vercel.app
 2. On a phone, turn off the rotation lock and **hold the phone sideways**. A computer works too.
 3. Open the island map and choose **Data Wrangling**. Play until you reach My Journal with the library task finished.
 4. Say out loud what you are thinking, if you are comfortable with that. Use the hints in the game when you are stuck.
