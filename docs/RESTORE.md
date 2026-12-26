@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 27 Dec | "New home page in a cream frame" | `V.home` and `HOW`: no box at the bottom (`nobox` in `desk()`), three steps and one button. Home CSS (`.home`, `.hsteps`), closer forest (`--hs2`, `--hx2`, `--hy2` in `fit()`) |
 | 26 Dec | "Add my own cards to Recall" | New page `V.ncard`, `deckOf()`, `tidy()`; `V.nrecall` reads the mixed cards. New saved field `cards` in each set of notes; older notes open as before. Tests in `cards()` in `tests/test_pages.py` |
 | 26 Dec | "Answers typed in Recall are kept" | `keepRec()` in `V.nrecall`: saved as `rec` with the progress of the topic. Test in `rest()` in `tests/test_pages.py` |
 | 26 Dec | "Old mix-up marks stay away" | `since` on the sample notes in `openSample()`, used in `mixups()`. Tests in `rest()` in `tests/test_pages.py` |
