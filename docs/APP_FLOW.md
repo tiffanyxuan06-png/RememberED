@@ -10,6 +10,8 @@ home -> map -> Upload my notes -> upload -> notes -> nrecall (<-> ncard) / norde
             -> Data Wrangling  -> pre -> guess -> case -> diag -> read -> teach -> apply -> card
             -> Plants          -> ppre -> pguess -> pcase -> pdiag -> pread -> pteach -> papply -> card
             -> Bob's Home      -> house
+                                  house -> nhall (hall) <-> nroom (one room for each topic) <-> nroom ... -> nhall
+                                  notes (ways to study) <-> nroom <-> ncard
             -> My mix-ups      -> stuck
 card -> dates, stuck, or (when a review is due) remember / premember -> card
 ```
@@ -49,6 +51,8 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 | `ncard` | Adds, changes or deletes a card in Recall. Opened from `notes` after Recall is chosen, or from `nrecall`; Back leads to where the student came from | The card is saved, or the question waits for its answer |
 | `nmap` | Optional: makes a mind map in their own words, asks for Bob’s suggestion, hides branches to practise, saves it as a PDF. Opened from the roadmap; Back leads there | - |
 | `nask` | Optional: asks one question about the topic. Opened with “I don’t get this part” from `notes`, after a topic is picked; Back leads there. “Make it a card” opens `ncard` | - |
+| `nhall` | Optional: chooses a set of notes in the hall of Bob’s memory palace. Opened with “Go inside” on `house`; Back leads there | - |
+| `nroom` | Optional: puts up to 5 cards of one topic on Bob’s things with a story, then walks past them and remembers. The yellow door leads to the next topic, the blue door in the last room to `nhall` | - |
 | `norder` | Puts the steps of the notes in order | order is right |
 | `nteach` | Explains from memory; the last question is a new situation | key points found; this repairs the roof |
 

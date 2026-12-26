@@ -703,6 +703,89 @@ def mind_map(browser, size):
     step('no internet: a kind message, Back, and Try again works', no_net)
     step('no page errors', lambda: not errors or errors); pg.close()
 
+def palace(browser, size):
+    """Bob's memory palace: the hall, the rooms, the doors, putting cards on things, the walk, and old saved notes."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route(re.compile('^https?://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate; c = pg.click
+    def step(name, f):
+        try: r = f(); ok = r is True
+        except Exception as e: r = f'{type(e).__name__} {str(e)[:300]}'; ok = False
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] palace: ' + name + ('' if ok else f' {r}'))
+        if not ok: failed.append(name)
+    def room(n=0, more=''): ev("([n,more])=>{S=fresh();N={};job=null;lost=0;openSample();(0,eval)(more);nav('nroom',{nt:n})}", [n, more])
+    paper = lambda: pg.inner_text('.in'); box = lambda: pg.inner_text('.box'); h1 = lambda: pg.inner_text('.in h1'); pal = lambda n=0: ev("n=>S.notes[0].pal&&S.notes[0].pal[n]", n)
+    fits = lambda main='.go': ev(ON_SCREEN, main) and ev("()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.paper .in').scrollWidth<=document.querySelector('.paper .in').clientWidth+1")
+    def put(story='a strange story', k=0): pg.click(f'[data-c="{k}"]'); pg.fill('#t', story); pg.click('#next')
+    TWO = "S.notes[0].pal={0:{0:{c:0,w:'one'},2:{c:1,w:'two'}}}"
+    AREA = "s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]}"
+
+    def inside():
+        out = []
+        for st in ['', 'S.explain=S.apply=true', 'S.explain=true']:
+            ev("x=>{S=fresh();N={};(0,eval)(x);go('house')}", st); a, p, b = ev(AREA, '#inside'), ev(AREA, '.paper'), ev(AREA, '.box')
+            out.append(ev(ON_SCREEN, '#inside') and a[2] <= p[0] + 1 and a[3] <= b[1] + 4 and a[2] - a[0] >= 44 and a[3] - a[1] >= 38 and pg.locator('#inside').count() == 1 and fits())
+        c('#inside'); return out + [h1()] == [True] * 3 + ['Memory palace'] or out
+    step('Go inside is beside the house, between the island and the paper, and opens the hall', inside)
+    def empty():
+        ev("()=>{S=fresh();N={};go('nhall')}"); a = 'no door' in paper() and pg.locator('.hdoor').count() == 0 and fits(); c('#tomap'); b = ev('S.step'); ev("go('nhall')"); c('#out'); return [a, b, ev('S.step')] == [True, 'map', 'house']
+    step('no notes: a kind hall, and the way to the map', empty)
+    def hall():
+        ev("()=>{S=fresh();N={};openSample();const s=S.notes[0];for(let i=1;i<5;i++)S.notes.push({...JSON.parse(JSON.stringify(s)),id:'n'+i,name:i===4?'<img src=x onerror=alert(1)> a very long name of a set of notes':'Notes '+i});S.nid='';go('nhall')}")
+        a = [pg.locator('.hdoor').count(), pg.locator('.in .q').count(), fits(), ev(ON_SCREEN, '.hdoor')]; c('[data-s="4"]'); b = [pg.locator('.hdoor').count(), pg.locator('.hdoor.on').inner_text().startswith('<img src=x'), fits()]; c('#next'); d = [ev('S.nid'), h1()]
+        ev("go('nhall')"); c('[data-s="0"]'); c('[data-o="2"]'); return a + b + d + [ev('S.nid')] == [3, 5, True, True, 2, True, True, 'n4', 'Bedroom', 'n2'] or [a, b, d]
+    step('one door for each set of notes, three at a time, and long or strange names stay text', hall)
+    def doors():
+        room(); L = []
+        for n in range(3): L.append([h1(), pg.locator('.pdoor .sign').inner_text().split('\n')[-1].strip(), ev(ON_SCREEN, '#door'), fits()]); c('#door')
+        return L + [h1()] == [['Bedroom', 'Kitchen', True, True], ['Kitchen', 'Living room', True, True], ['Living room', 'To the hall', True, True], 'Memory palace'] or L
+    step('the yellow door leads to the next room, the last door to the hall', doors)
+    def many():
+        room(3, "while(S.notes[0].topics.length<8)S.notes[0].topics.push(S.notes[0].topics[0])"); a = [h1(), pg.locator('.sign').inner_text()]; c('#door'); b = h1(); c('#prev'); d = h1(); ev("go('nhall')"); c('#next'); return 'Bedroom 2' in a[1] and [a[0], b, d, h1()] == ['Garden', 'Bedroom 2', 'Garden', 'Garden'] or [a, b, d]
+    step('8 topics: the rooms start again, and the hall door opens the last room you were in', many)
+    def tap():
+        room(1, "S.notes[0].pal={1:{0:{c:0,w:'x'}}}"); a = ev(AREA, '#door'); n = pg.locator('button.mk').count(); hit = [ev("s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;return [[0,0],[0,-19],[-19,0],[0,19]].every(([a,b])=>document.elementFromPoint(x+a,y+b)===e)}", f'[data-p="{k}"]') for k in range(5)]
+        return a[2] - a[0] >= 44 and a[3] - a[1] >= 100 and hit == [True] * 5 and n == 5 or [a, hit, n]
+    step('the door and all 5 places are big enough to tap', tap)
+    def first():
+        room(); a = 'Put in a card' in box(); c('#next'); b = [pg.is_disabled('#next'), fits()]; c('[data-c="1"]'); d = [fits('#next'), pg.get_attribute('#next', 'class')]; c('#next'); e = pal()
+        pg.fill('#t', ' a <b>line</b> of\n turtles '); f = pg.get_attribute('#next', 'class'); c('#next'); return a and b == [True, True] and d == [True, 'go no'] and not e and f == 'go' and pal() == {'0': {'c': 1, 'w': 'a <b>line</b> of turtles'}} and '1 card is in this room' in paper() and 'Start the walk' in box() or [a, b, d, e, f, pal()]
+    step('put a card on the bed: it needs a story, and the story is saved as text', first)
+    def draft():
+        room(); c('#next'); c('[data-c="0"]'); pg.fill('#t', 'half a sto'); pg.reload(); a = h1(); c('#next'); return a == 'Bedroom' and pg.input_value('#t') == 'half a sto'
+    step('refresh while writing: the story is still there', draft)
+    def change():
+        room(0, TWO); c('[data-p="2"]'); a = [pg.input_value('#t'), h1(), fits()]; pg.fill('#t', 'new'); c('#other'); b = pal()['2']['w']; c('[data-p="2"]'); d = pg.input_value('#t'); pg.fill('#t', 'new'); c('#next'); e = pal()['2']['w']
+        c('[data-p="0"]'); c('#out'); c('#popyes'); return [a, b, d, e, list(pal()), ev('deckOf(S.notes[0],0).length')] == [['two', 'The card at the window', True], 'two', 'two', 'new', ['2'], 3] or [a, b, d, e, pal()]
+    step('change a story, change nothing, and take a card out: Recall keeps the card', change)
+    def full():
+        room(); c('#next'); put(); [(c('#addc'), put()) for _ in range(2)]; c('#addc'); a = 'All the cards' in paper(); c('#own'); b = 'Back to the room' in paper(); pg.fill('#t', 'My question'); pg.fill('#a', 'My answer'); c('#save'); d = [h1(), pg.locator('[data-c]').count(), 'My card' in paper()]; put()
+        c('[data-p="4"]'); c('#own'); c('#other'); e = h1(); return [a, b, d, e, pal()['3']['c']] == [True, True, ['Put a card in the wardrobe', 1, True], 'Put a card in the slippers', 'm1'] or [a, b, d, e, pal()]
+    step('all cards have a place: write my own card, and it comes back to the room', full)
+    def walk():
+        room(0, TWO); c('#next'); a = [h1(), 'one' in paper(), ev('deckOf(S.notes[0],0)[0].answer') in paper(), pg.locator('button.mk').count(), pg.locator('.mk').count(), fits()]; c('#tale'); b = 'one' in paper(); c('#next'); d = [ev('deckOf(S.notes[0],0)[0].answer') in paper(), fits('#notyet'), fits()]
+        c('#notyet'); c('#next'); c('#yes'); e = 'One more time' in paper(); c('#next'); c('#yes'); f = [h1(), 'pal-open' in pg.get_attribute('.pdoor img', 'src'), fits()]; pg.reload(); g = [pg.locator('.mk.ok').count(), 'pal-open' in pg.get_attribute('.pdoor img', 'src')]; ev("go('nhall')")
+        return [a, b, d, e, f, g, '2 of 2 cards remembered' in paper()] == [['What is in the bed?', False, False, 0, 2, True], True, [True, True, True], True, ['You remembered 2 of 2!', True, True], [2, True], True] or [a, b, d, e, f, g]
+    step('the walk hides the answer, asks a missed card again, opens the door and keeps the ticks', walk)
+    def miss():
+        room(0, TWO); c('#next'); [(c('#next'), c('#notyet')) for _ in range(4)]; a = [h1(), pg.locator('.mk.ok').count()]; c('#walk'); b = h1(); c('#other'); d = [h1(), 'pal-next' in pg.get_attribute('.pdoor img', 'src')]; c('#next'); c('#door'); return [a, b, d, h1()] == [['You remembered 0 of 2', 0], 'What is in the bed?', ['Bedroom', True], 'Kitchen'] or [a, b, d]
+    step('a card missed twice ends the walk, and the door works at any time', miss)
+    def gone():
+        room(0, "S.notes[0].cards={0:{own:[{id:'m1',q:'Mine',a:'yes'}],next:2}};S.notes[0].pal={0:{0:{c:'m1',w:'x'},1:{c:2,w:'y'}}}"); a = '2 cards are' in paper(); ev("()=>{S.notes[0].cards[0].own=[];again()}"); b = '1 card is' in paper(); c('[data-p="0"]'); return [a, b, h1()] == [True, True, 'Put a card in the bed']
+    step('a card deleted in Recall leaves its place empty', gone)
+    def ways():
+        ev("()=>{S=fresh();N={};openSample();S.nt=1;study()}"); a = pg.locator('[data-m]').count(); c('#toroom'); b = h1(); c('#ways'); d = [h1(), ev('S.nt')]; pg.go_back(); return [a, b, d, h1()] == [3, 'Kitchen', ['How do you want to study?', 1], 'Kitchen'] or [a, b, d]
+    step('from “How do you want to study?” straight to the room, and back', ways)
+    def reset():
+        room(0, "S.notes[0].pal={0:{0:{c:0,w:'keep',g:1}}};S.explain=S.apply=true"); a = ev('hz()'); ev("go('map')"); c('#reset'); c('#popyes'); return [a, pal()] == ['f', {'0': {'c': 0, 'w': 'keep'}}] or [a, pal()]
+    step('Reset keeps the cards and stories, and takes the ticks away', reset)
+    def roof():
+        room(0, TWO); a = ev('hz()'); c('#next'); [(c('#next'), c('#yes')) for _ in range(2)]; return [a, ev('hz()'), ev('!!progOf(S.notes[0],0).done')] == ['b', 'b', False]
+    step("a walk does not repair Bob's roof", roof)
+    def help_():
+        room(); c('#tut'); a = pg.locator('#pop').inner_text(); return 'A memory room' in a and 'yellow door' in a
+    step('the Tutorial button explains the room', help_)
+    step('no page errors', lambda: not errors or errors); pg.close()
+
 def map_moves(browser, size, motion):
     """The island map has two layers, background and islands. Opened from another page it stands still at once; on the map both layers slide together."""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion=motion); pg.set_default_timeout(10000)
@@ -734,6 +817,7 @@ with sync_playwright() as p:
         cards(browser, size)
         mind_map(browser, size)
         ask_bob(browser, size)
+        palace(browser, size)
         for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
 
