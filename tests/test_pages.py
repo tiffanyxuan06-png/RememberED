@@ -94,6 +94,11 @@ def run(browser, size):
         start(**saved, step='map'); pg.click(sel); got = ev('S.step'); check(f'island goes on at {want}', got == want)
     start(**CASE, step='card', last='case'); pg.click('#go'); check('Go to the case goes on where you stopped', ev('S.step') == 'teach')
 
+    # no notes ready: the sample file opens from the upload page, without the tick box, and nothing is sent
+    start(step='upload'); sent = []; pg.on('request', lambda r: sent.append(r.url)); seen('upload: Try a sample file', '#sample'); pg.click('#sample')
+    check('upload: the sample opens, labelled, nothing is sent', ev('S.step') == 'notes' and 'Sample file' in pg.inner_text('#app') and not [u for u in sent if '/api/' in u or u.startswith('http')])
+    ev("go('upload')"); pg.click('#sample'); check('upload: the sample is added only once', ev('S.notes.filter(x=>x.sample).length') == 1)
+
     # Recall, both ways: "Not yet" comes back once, and Bob only promises that when it is true
     for way, name in enumerate(['flashcards', 'typing']):
         sample('nrecall'); pg.click(f'#app [data-w="{way}"]'); says = []; asked = 0
