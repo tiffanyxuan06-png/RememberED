@@ -1,0 +1,167 @@
+# Handoff: read this first
+
+For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part.
+
+- Live game: https://remembered-chi.vercel.app
+- Contest page: https://constructed-2026.devpost.com/
+- **Submit on the evening of 28 Dec.** The deadline is 29 Dec 2026, 1:45 pm Malaysia time.
+
+**Do this next:** finish Phase 07 (part 4), then prompt 08 and debugging (part 5).
+
+## 1. Where we are
+
+The live game is commit `85cc681`, "Let students go on when Bob misses good words". Automatic tests passed on 26 Dec, on a computer and on the live site.
+
+**Done**
+- Both cases: Mei (Data Wrangling) and Plants.
+- Island map, My Journal, review dates, and pages for uploaded notes with a sample file.
+- The notes reader code. Its tests use fake replies, not real Gemini.
+- The game is online and opens without sign-in. A limit stops too many uploads: 20 requests in 10 minutes from one internet address.
+- "I explained it, continue": if the rule is right but Bob misses the student's words twice, the student can go on.
+- The test kit for students: `testing/TEST_KIT.md`.
+
+**Not done**
+- No real student has tested the game. The results table is empty.
+- Nobody has recorded a test with real Gemini: one typed PDF and one handwritten photo.
+- Nobody has recorded a check on a real phone.
+- `docs/WRITEUP.md` and `docs/VIDEO_SCRIPT.md` do not exist yet.
+- The demo video is not made, and nothing is submitted on Devpost.
+- `docs/CHECK_MEI.md` and `docs/CHECK_PLANTS.md` still need a person who knows pandas and one who knows biology.
+- `testing/ANSWERS.md` is not on GitHub. We only need it if real students test the game. This repo is public, so add the file to `.gitignore` before you save it.
+- Saving progress online (prompt 01b) is not built. Leave it out.
+- Some boxes in `docs/IMPLEMENTATION_PLAN.md` are still empty, also for finished work. Prompt 08 checks them.
+
+**Known problems**
+- **Bob looks for key words, so she can be wrong.** In the last check she judged 8 of 20 sample answers wrongly: 5 of 10 in Mei and 3 of 10 in Plants. Claude wrote those answers. They are not from students.
+  - She refused 5 good answers. Example: "Mei is on the class list but not in the submissions table. The merge throws away people who are not in both. Start from the class list and leave her score empty."
+  - She accepted 3 wrong answers, all in Mei. Example: "Use an inner join, it keeps all the students as long as they have an id."
+- The upload limit counts everyone on the same Wi-Fi together, so a full classroom could reach it.
+- Bob understands only English.
+
+## 2. Rules
+
+1. Read `AGENTS.md` before any work.
+2. Run `git pull` before you start.
+3. Only one person works on one step at a time. Tell the team which step you are doing.
+4. Claude never commits and never pushes. After each finished step, Claude stops and gives the git commands. A person runs them.
+5. Never open or print `.env`. Never put a key, email or private information in a file: this repo is public.
+6. Do not send anything to Gemini without asking a person first. Uploading a file on the live site sends it to Gemini.
+7. Do not delete `.vercelignore`. It keeps `.env` and other private files off the website.
+8. If a skill or `graphify` is missing, say so and continue.
+
+## 3. Deploy: only yj can update the website
+
+**A push does not update the website.**
+
+Every time `index.html`, `api/`, `art/`, `package.json` or `vercel.json` changes, Claude must say after the push:
+
+> Please tell yj to deploy.
+
+Changes only in `docs/`, `testing/`, `tests/` or `prompts/` do not need a deploy.
+
+If the new version is broken, tell yj. yj can put the version before it back in Vercel (Instant Rollback).
+
+## 4. Phase 07: what is left
+
+We skip the real student test, because we have no time.
+
+1. **Sample answers (optional).** Claude may write sample answers and run them through Bob's real judging code. Always label them **"AI-written sample answers, not real students"**.
+   - Open the game, press F12, open **Console**, and type one of these with your own answer:
+   - Mei: `points('your answer').filter(x=>x.ok).length>=2`
+   - Plants: `ppass(ppoints('your answer'))`
+   - `true` means Bob accepts the words. `false` means she asks for more. The student must also pick the right rule in the game.
+2. **Never invent testers, scores, ratings or quotes.** Leave the results table in `testing/TEST_KIT.md` empty.
+3. **Check the contest rules** on https://constructed-2026.devpost.com/ before you write, also the rules for the video.
+4. **Write `docs/WRITEUP.md`.** Follow `prompts/07-testing-and-submission.md` and the judging points: educational problem 30%, originality 25%, solution and prototype 25%, evaluation and planning 20%. The write-up must:
+   - say honestly that we have not tested with students yet
+   - give a short plan for a future test (the test kit is ready)
+   - not claim that the game improves learning
+   - say that Bob looks for key words and can be wrong
+   - claim only what is built
+5. **Write `docs/VIDEO_SCRIPT.md`.** Follow the "Demo order" in `docs/PRD.md`.
+
+Do one step, give the git commands, then stop and wait.
+
+## 5. After Phase 07: prompt 08 and debugging
+
+**Claude: when Phase 07 is finished, remind the team to do this. Teach the steps below one at a time, and wait for them after each step.**
+
+1. Start `prompts/08-final-integration.md`.
+2. Play the whole game and list the bugs.
+3. Fix the serious bugs first, one at a time. Test after each fix.
+4. After the push, say: "Please tell yj to deploy."
+
+### HOW TO OPEN THE GAME
+
+#### A. The real live game (what judges see)
+
+1. Open https://remembered-chi.vercel.app in Chrome or Edge. You need no sign-in and no commands.
+2. On a phone, open the same link and turn the phone sideways.
+3. If it looks old, press **Ctrl + F5**.
+
+It shows the version yj deployed last. New changes are **not** here until yj deploys.
+
+#### B. The game on your own computer (to check changes before they go online)
+
+You need Node 22 or newer. To check, type `node -v`.
+
+1. Open the RememberED folder in VS Code.
+2. Click the menu **Terminal**, then **New Terminal**.
+3. Type this and press Enter:
+   ```
+   git pull
+   ```
+4. Type this and press Enter:
+   ```
+   node tools/dev.mjs
+   ```
+5. Open http://localhost:3000 in the browser. Only this computer can open it.
+6. After a change in `index.html`, refresh the page. After a change in `api/notes.js`, stop the game and start it again.
+7. To stop, click in the terminal and press **Ctrl + C**.
+
+Good to know:
+- **You do not need a Gemini key.** Do not ask yj for it. Without a key, everything works except reading your own uploaded notes. The page then says "Uploading is not switched on". Click **Try a sample file** to see the notes pages.
+- If your computer has a `.env` file with a key, an upload here goes to real Gemini. Ask the team first.
+- If you see `EADDRINUSE`, the game is already running in another terminal. Use that one, or stop it first.
+
+#### C. How to debug
+
+1. Play the whole game: Mei, Plants, the island map, My Journal, and the pages for uploaded notes (use the sample file).
+2. For each bug, write down:
+   - which page
+   - what you clicked
+   - what happened
+   - what should happen
+   - and add a screenshot
+3. If something breaks, press **F12**, open **Console**, and copy the red text to Claude Code.
+4. Fix one bug at a time on localhost. Run the tests (part D), then commit and push.
+5. Tell yj to deploy. After yj deploys, check the same bug again on the live game.
+
+#### D. How to run the tests (Windows)
+
+Do this once on each computer. It needs Python:
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m playwright install chromium
+```
+
+Then, after each fix:
+```
+.venv\Scripts\python tests/test_flow.py
+.venv\Scripts\python tests/test_pages.py
+node --test tests/*.test.mjs
+```
+
+The first two must end with "All checks passed". The last one must say `fail 0`. These tests send nothing to Gemini.
+
+## 6. A person must still check
+
+- [ ] The live game on a real phone, held sideways, from start to finish.
+- [ ] One real notes upload on the live site. The person must be 18 or older, and the file must have no private notes, because it goes to Google. If it does not work, tell the team and say so in the write-up.
+
+## 7. Time
+
+- **28 Dec, evening:** submit on Devpost.
+- **29 Dec, 1:45 pm Malaysia time:** the deadline.
+- Tell yj about the last change to the game early on 28 Dec, so there is time to deploy it and test the live site.

@@ -1,3 +1,5 @@
+Read docs/HANDOFF.md first.
+
 # Project rules (read before every task)
 
 RememberEd: a learning game where university students solve a small mystery (two demo cases, or topics from their own notes), then teach it to Bob the sea turtle. ConstructEd 2026 entry. Judging: problem 30%, creativity 25%, prototype 25%, evaluation and planning 20%.
