@@ -57,3 +57,5 @@ Needs [graphify](https://pypi.org/project/graphifyy/). It links pages, functions
 Built: two cases (Data Wrangling and Plants), review dates, and studying your own uploaded notes. Not built: login, class data. No real users have tested it yet.
 
 Fonts: IM Fell DW Pica, Averia Serif Libre, Averia Sans Libre and Courier Prime, SIL Open Font License 1.1.
+
+Mind map: [Mind Elixir](https://github.com/SSShooter/mind-elixir-core) 6.0.4, MIT License, Copyright (c) 2019 DjZhou. It loads from cdn.jsdelivr.net.

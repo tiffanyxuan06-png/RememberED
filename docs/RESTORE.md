@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Add My Mind Map" | New page `V.nmap` with `mapLib()`, `mapOf()`, `printMap()`; button on the roadmap in `V.notes`; `tellLost()` taken out of `render()`. New saved field `map` in each set of notes; older notes open as before. One new library from jsDelivr. Tests in `mind_map()` in `tests/test_pages.py` |
 | 26 Dec | "Add my own cards to Recall" | New page `V.ncard`, `deckOf()`, `tidy()`; `V.nrecall` reads the mixed cards. New saved field `cards` in each set of notes; older notes open as before. Tests in `cards()` in `tests/test_pages.py` |
 | 26 Dec | "Answers typed in Recall are kept" | `keepRec()` in `V.nrecall`: saved as `rec` with the progress of the topic. Test in `rest()` in `tests/test_pages.py` |
 | 26 Dec | "Old mix-up marks stay away" | `since` on the sample notes in `openSample()`, used in `mixups()`. Tests in `rest()` in `tests/test_pages.py` |

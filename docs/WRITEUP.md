@@ -55,6 +55,8 @@ The game is one HTML page with plain JavaScript and no build step. Real pandas r
 
 Only the notes upload uses AI. A small server function sends the pages to Google Gemini and asks for topics and questions. Our code then checks the reply. On pages with readable text, it rejects questions whose supporting words are not on the page. Photos have no text to compare, so the student is asked to check what Bob read. After that, studying needs no AI. The two demo cases never use it.
 
+My Mind Map is drawn with [Mind Elixir](https://github.com/SSShooter/mind-elixir-core), an open-source library by DjZhou (MIT License).
+
 **AI tools we used to build it.** We used Claude Code, an AI coding assistant, to help write and test code, to write project documents and to draft this write-up. We also used Claude chat to plan the work, check results and write some of our prompts. We used ChatGPT to make images and help with the design, and Claude to improve the design. Our prompts are in the public repository.
 
 ## Challenges

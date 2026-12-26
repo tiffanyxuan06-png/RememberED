@@ -2,7 +2,7 @@
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
-Runs the local file with the internet blocked.
+Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
 import argparse, pathlib, re, sys
 from playwright.sync_api import sync_playwright
@@ -533,6 +533,101 @@ def cards(browser, size):
     step('a card deleted in another tab', tabs)
     step('no page errors', lambda: not errors or errors); pg.close()
 
+# every line from the middle of the map ends at its topic's box
+JOINED = """()=>{const P=[...document.querySelectorAll('#mm svg.lines path')],B=[...document.querySelectorAll('#mm .me-main>.me-wrapper>.me-parent>.me-tpc')].map(e=>e.getBoundingClientRect());return P.length>0&&P.length===B.length&&P.every((p,i)=>{const e=p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()),r=B[i];return Math.min(Math.abs(e.x-r.left),Math.abs(e.x-r.right))<4&&e.y>r.top&&e.y<r.bottom})}"""
+
+
+def mind_map(browser, size):
+    """My Mind Map: add, edit, delete, undo, Bob's suggestion, hide, print. Only the map library comes from the internet, so this part needs a connection."""
+    lib = 'https://cdn.jsdelivr.net/npm/mind-elixir@6.0.4/dist/'
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); offline = [False]; asked = []
+    def net(r):
+        asked.append(r.request.url); r.abort() if offline[0] or not r.request.url.startswith(lib) else r.continue_()
+    pg.route(re.compile('^https?://'), net); pg.goto(URL); ev = pg.evaluate
+    def step(name, f):
+        try: r = f(); ok = r is True
+        except Exception as e: r = f'{type(e).__name__} {str(e)[:300]}'; ok = False
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] mind map: ' + name + ('' if ok else f' {r}'))
+        if not ok: failed.append(name)
+    def ready(): pg.wait_for_function("()=>{const c=document.querySelector('#mm .map-container');return mind&&c&&c.style.opacity!=='0'&&c.querySelector('[role=button]')}"); pg.wait_for_timeout(50)
+    def fresh(): ev("()=>{S=fresh();N={};mapAt=0;openSample();nav('nmap')}"); ready()
+    at = lambda t: ev("t=>{const r=[...document.querySelectorAll('#mm .me-tpc')].find(e=>e.nodeObj.topic===t||e.nodeObj.id===t).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}", t)
+    def tap(t): pg.click('#mfit'); pg.mouse.click(*at(t)); pg.wait_for_timeout(40)
+    def add(to, text): tap(to); pg.click('#madd'); pg.fill('#nm', text); pg.click('#nmok')
+    tree = lambda: ev("()=>{const f=L=>L.map(b=>b.c.length?[b.x,f(b.c)]:b.x),m=mapOf(S.notes[0]);return{n:f(m.kids.n),0:f(m.kids[0]),1:f(m.kids[1]),2:f(m.kids[2])}}")
+    drawn = lambda: ev("[...document.querySelectorAll('#mm .me-tpc')].map(e=>e.nodeObj.topic)"); say = lambda: pg.inner_text('.say'); on = lambda s: pg.is_enabled(s)
+    T = ['Statistics week 3', 'Mean, median and mode', 'Outliers', 'Spread']
+    fits = lambda: ev("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.mbar button,.zoom button,.box button')].every(b=>{const r=b.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.contains(x)})")
+
+    def button():
+        ev("()=>{S=fresh();N={};openSample()}"); seen = ev(ON_SCREEN, '#mymap'); none = not any('mind-elixir' in u for u in asked); pg.click('#mymap'); ready(); d = drawn(); f = fits(); s = [on(x) for x in ('#medit', '#mdel', '#mundo', '#mhide')]; pg.click('#road')
+        return [seen, none, sorted(d), f, s, 'Your roadmap' in pg.inner_text('#app'), ev('S.notes[0].map===undefined')] == [True, True, sorted(T), True, [False] * 4, True, True] or [seen, none, d, f, s]
+    step('from the roadmap: only the names, the library loads only now, Back', button)
+    def make():
+        fresh(); pg.click('#madd'); tip = 'Pick a topic' in say() and pg.locator('#pop').count() == 0
+        for t in ('t0', 't1', 't2', 'n'): add(t, 'on ' + t)
+        add('on t0', 'deep'); add('on t0', 'deeper'); a = tree(); r = pg.inner_text('.say'); pg.reload(); ready(); return [tip, a, tree(), sorted(drawn()), fits()] == [True, {'n': ['on n'], '0': [['on t0', ['deep', 'deeper']]], '1': ['on t1'], '2': ['on t2']}, a, sorted(T + ['on n', 'on t0', 'deep', 'deeper', 'on t1', 'on t2']), True] or [tip, a, r]
+    step('add to every topic, the name and a branch; kept after a refresh', make)
+    def edit():
+        tap('t1'); locked = on('#medit'), on('#mdel'); tap('deep'); own = on('#medit'), on('#mdel'); pg.click('#medit'); v = pg.input_value('#nm'), pg.locator('#askbob').count(); pg.fill('#nm', 'new words'); pg.keyboard.press('Enter'); a = tree()['0']
+        tap('on t0'); pg.click('#mdel'); b = tree()['0'], 'Undo' in say(); pg.click('#mundo'); c = tree()['0']; pg.click('#mundo'); d = tree()['0'], on('#mundo'); return [locked, own, v, a, b, c, d] == [(False, False), (True, True), ('deep', 0), [['on t0', ['new words', 'deeper']]], ([], True), [['on t0', ['new words', 'deeper']]], ([['on t0', ['deep', 'deeper']]], False)] or [locked, own, v, a, b, c, d]
+    step('edit, delete with its branches, undo twice; topic names are locked', edit)
+    def bob():
+        fresh(); tap('n'); pg.click('#madd'); none = pg.locator('#askbob').count(); pg.click('#popno'); tap('t1'); pg.click('#madd'); vis = ev(ON_SCREEN, '#askbob'); pg.click('#askbob'); l = pg.locator('#pop [data-b]').count(); back = ev(ON_SCREEN, '#popno') and ev("document.querySelector('#popno').getBoundingClientRect().top>=document.querySelector('.blist').getBoundingClientRect().bottom+3"); pg.click('[data-b="0"]'); v = pg.input_value('#nm'), 'From page 4' in pg.inner_text('#pop'), ev(ON_SCREEN, '#nmok')
+        pg.click('#popno'); pg.click('[data-b="0"]'); pg.fill('#nm', 'Far away value'); pg.click('#nmok'); a = tree()['1'], pg.inner_text('#mm .tags'); clean = ev("!S.notes[0].prog[1]||!S.notes[0].prog[1].done&&!Object.keys(S.notes[0].prog[1].got||{}).length")
+        for _ in range(2): tap('t1'); pg.click('#madd'); pg.click('#askbob'); pg.click('[data-b="0"]'); pg.click('#nmok')
+        pg.click('#madd'); pg.click('#askbob'); end = 'That is all I have' in pg.inner_text('#pop'); pg.click('#popno'); pg.click('#popno')
+        return [none, vis, l, back, v, a, clean, end] == [0, True, 3, True, ('A value far away from the other values.', True, True), ([['What is an outlier?', ['Far away value']]], 'Bob, page 4'), True, True] or [none, vis, l, back, v, a, clean, end]
+    step('Ask for Bob’s suggestion: list, page, change the words, label, nothing left', bob)
+    def study():
+        add('t0', 'mine'); before = ev('JSON.stringify(S.notes[0].map)'); pg.click('#mhide'); ready(); d = drawn(); edits = pg.locator('#madd,#medit,#mdel,#mundo').count(); hid = [d.count('?'), 'mine' in d, 'What is an outlier?' in d, 'Far away value' in d]; f = fits() and ev(JOINED)
+        i = ev("mapOf(S.notes[0]).kids[0][0].id"); tap(i); pg.wait_for_timeout(80); one = 'mine' in drawn() and ev("""i=>{const e=[...document.querySelectorAll('#mm .me-tpc')].find(e=>e.nodeObj.id===i).getBoundingClientRect(),w=document.querySelector('#mm').getBoundingClientRect();return e.left>=w.left&&e.right<=w.right&&e.top>=w.top&&e.bottom<=w.bottom}""", i); tap(i); pg.wait_for_timeout(80); again = 'mine' in drawn(); tap(i); pg.wait_for_timeout(80); same = ev('JSON.stringify(S.notes[0].map)') == before; pg.click('#mhide'); ready(); back = '?' not in drawn()
+        return [edits, hid, f, one, again, same, back] == [0, [4, False, True, False], True, True, False, True, True] or [edits, hid, f, one, again, same, back]
+    step('Hide my branches: "?" and back, questions stay, the saved map never changes', study)
+    def pdf():
+        ev("()=>{window.print=()=>{window.printed=[...document.querySelectorAll('#print .me-tpc')].map(e=>e.textContent)}}"); pg.click('#mhide'); ready(); pg.click('#pdf'); t = 'Save as PDF' in pg.inner_text('#pop'); pg.click('#popyes'); pg.wait_for_function('()=>window.printed'); all_ = ev("printed.some(x=>x.includes('mine'))&&!printed.some(x=>x.trim()==='?')"); title = ev('document.title')
+        pg.emulate_media(media='print'); only = ev("[...document.body.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.id).join()"); w = ev("(()=>{const a=document.querySelector('#pmap').getBoundingClientRect();return[...document.querySelectorAll('#print .me-tpc')].every(e=>{const r=e.getBoundingClientRect();return r.left>=a.left-1&&r.right<=a.right+1&&r.top>=a.top-1&&r.bottom<=a.bottom+1})})()")
+        pages = 1
+        if args.browser == 'chromium': d = pg.pdf(prefer_css_page_size=True); pages = len(re.findall(rb'/Type\s*/Page\b(?!s)', d)); w = w and b'841.9' in d
+        pg.emulate_media(media='screen'); ev("nav('notes')"); return [t, all_, title, only, w, pages, pg.locator('#print').count(), ev('document.title') != title] == [True, True, 'My Mind Map, Statistics week 3', 'print', True, 1, 0, True] or [t, all_, title, only, w, pages]
+    step('Save as PDF: only the map, one A4 page sideways, nothing hidden', pdf)
+    def drag():
+        fresh(); add('t0', 'move me'); add('t1', 'other'); pg.click('#mfit'); a = at('move me'); b = at('other')
+        def go(x, y): pg.mouse.move(*x); pg.mouse.down(); pg.mouse.move(x[0] + 8, x[1] + 4, steps=3); pg.mouse.move(*y, steps=15); pg.wait_for_timeout(100); pg.mouse.up(); pg.wait_for_timeout(100)
+        go(a, b)
+        if ev('phone()'): return tree()['0'] == ['move me'] or tree()
+        c = tree(); lock = at('t2'); go(lock, at('t1')); d = tree(); t = ev("[...document.querySelectorAll('#mm .me-tpc')].find(e=>e.nodeObj.id==='t2').nodeObj.parent.id"); pg.click('#mundo'); return [c['0'], c['1'], d == c, t, tree()['0']] == [[], [['other', ['move me']]], True, 'n', ['move me']] or [c, d, t, tree()]
+    step('dragging: moves a branch on a computer, not a topic; off on a phone', drag)
+    def many():
+        fresh(); ev("()=>{const s=S.notes[0],k={};let n=1;for(const t of [0,1,2])k[t]=Array.from({length:39},()=>({id:'b'+n++,x:'A branch with quite a few words in it',c:[]}));k.n=[{id:'b'+n++,x:'last',c:[]}];s.map={kids:k,next:n};save();again()}"); ready(); pg.click('#mfit'); f = fits(); ev("()=>{const m=mapOf(S.notes[0]);S.notes[0].map=m}"); tap('t1'); pg.click('#madd'); return f and pg.locator('#pop').count() == 0 and 'Delete a branch' in say()
+    step('a very big map: still fits, and stops at the limit', many)
+    def safe():
+        fresh(); x = '<img src=x onerror="window.bad=1">'; add('t0', x); tap('b1'); pg.click('#madd'); a = x in pg.inner_text('#pop'); pg.click('#popno'); pg.click('#medit'); b = pg.input_value('#nm') == x; pg.click('#popno'); add('t0', 'y' * 300); ev("()=>{S.notes[0].name='<b>N</b>';save();again()}"); ready(); pg.click('#pdf'); pg.click('#popyes'); pg.wait_for_function("()=>document.querySelector('#print .me-tpc')")
+        return [a, b, x in drawn(), len(ev('S.notes[0].map.kids[0][1].x')), '<b>N</b>' in ev("document.querySelector('#print h1').textContent"), ev('window.bad===undefined')] == [True, True, True, 80, True, True]
+    step('text from the student is shown as text, 80 letters', safe)
+    def old():
+        bad = [None, 7, 'x', {'kids': 5}, {'kids': {'0': [None, {'id': 'b1'}, {'id': 'x"y', 'x': 'no'}, {'id': 'b2', 'x': 'good', 'c': 'no'}]}}]
+        for m in bad: ev("m=>{S=fresh();N={};openSample();S.notes[0].map=m;save();nav('nmap')}", m); ready()
+        t = tree()['0']; add('t0', 'new'); return [t, tree()['0']] == [['good'], ['good', 'new']] or [t, tree()]
+    step('old notes and a damaged map still open', old)
+    def reset():
+        ev("go('map')"); pg.click('#reset'); pg.locator('#pop button').last.click(); return ev("mapOf(S.notes[0]).kids[0].length===2")
+    step('Reset keeps the map', reset)
+    def no_room():
+        fresh(); ev("()=>{const p=Storage.prototype;window.put=p.setItem;p.setItem=()=>{throw new Error('full')}}"); add('t0', 'kept'); told = "can’t be saved" in pg.inner_text('#pop'); pg.click('#popno'); add('t0', 'two'); ok = tree()['0'] == ['kept', 'two']; ev('()=>{Storage.prototype.setItem=window.put;lost=0}'); return told and ok
+    step('browser full: the message shows and the branch stays', no_room)
+    def keys():
+        fresh(); ev("[...document.querySelectorAll('#mm .me-tpc')].find(e=>e.nodeObj.id==='t2').focus()"); pg.keyboard.press('Enter'); pg.focus('#madd'); pg.keyboard.press('Enter'); pg.keyboard.type('typed'); pg.keyboard.press('Enter'); return tree()['2'] == ['typed'] and ev("document.activeElement.id==='madd'") or [tree(), ev('document.activeElement.id')]
+    step('works with the keyboard', keys)
+    def back():
+        fresh(); pg.go_back(); a = ev('S.step'); pg.go_forward(); ready(); b = ev('S.step'); return [a, b] == ['notes', 'nmap']
+    step('Back and Forward of the browser', back)
+    def no_net():
+        offline[0] = True; ev("()=>{S=fresh();N={};openSample();S.notes[0].map={kids:{0:[{id:'b1',x:'safe',c:[]}]},next:2};save()}"); pg.reload(); pg.click('#tut') if pg.is_visible('#tut') and False else None; ev("nav('nmap')"); pg.wait_for_selector('#retry'); a = 'can’t open right now' in pg.inner_text('#app') and pg.locator('#road').count() == 1 and fits(); offline[0] = False; pg.click('#retry'); ready(); b = 'safe' in drawn(); pg.click('#road'); return a and b and ev('S.step') == 'notes' or [a, b]
+    step('no internet: a kind message, Back, and Try again works', no_net)
+    step('no page errors', lambda: not errors or errors); pg.close()
+
 def map_moves(browser, size, motion):
     """The island map has two layers, background and islands. Opened from another page it stands still at once; on the map both layers slide together."""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion=motion); pg.set_default_timeout(10000)
@@ -562,6 +657,7 @@ with sync_playwright() as p:
         serious(browser, size)
         rest(browser, size)
         cards(browser, size)
+        mind_map(browser, size)
         for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
 

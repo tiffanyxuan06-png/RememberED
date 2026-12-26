@@ -11,7 +11,7 @@ The PRD describes the full vision, including things that are NOT built. For what
 0. **Never push.** Do not run `git push`, open a pull request, or change GitHub, Vercel or Supabase settings. Finish the work locally, then give Tiffany the exact git commands in PowerShell, each in its own block. Tiffany does every push.
 1. Do one phase at a time. After it, list what changed and how I can test it, then stop and wait for my OK.
 2. Tick a box in IMPLEMENTATION_PLAN.md only when it is verified; boxes that need a human, only after I say so.
-3. The app is one file, `index.html`. Do not rewrite it, move to React, or add a build step. For note upload only, these may be added: `api/notes.js`, `vercel.json` and a `package.json` with no build step. PDF.js loads from cdn.jsdelivr.net. Pictures and fonts are files in `art/`.
+3. The app is one file, `index.html`. Do not rewrite it, move to React, or add a build step. For note upload only, these may be added: `api/notes.js`, `vercel.json` and a `package.json` with no build step. PDF.js loads from cdn.jsdelivr.net. For My Mind Map only, Mind Elixir (`mind-elixir@6.0.4`, MIT) also loads from there, when that page opens. Pictures and fonts are files in `art/`.
 4. `index.html` and `art/scenes.js` have very long lines. Do not print them whole; search for the function you need.
 5. Keep element IDs, state fields and the storage key `remembered-v1`.
 6. No login and no new features unless the prompt asks. AI is allowed for one job only: Google Gemini reads notes that a student uploads, through `/api/notes`. The Mei case must keep working without AI.

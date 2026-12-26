@@ -144,7 +144,15 @@ hr{border:0;border-top:2px solid #8A6A4C;margin:14px 0 9px}
 .tp{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tp .q{flex:1 1 auto;width:auto;max-width:100%;min-height:44px;margin:0;padding:6px 10px;text-align:center;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp .btn{flex:1 1 100%}
 .rv{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:2px solid #BBA273}.rv:last-child{border:0}.rv .l{flex:1;margin:0}.rv span{display:block;font-weight:400;font-size:16px;line-height:20px;color:var(--ink)}.mv{width:48px;padding:0;font-size:22px}.mv:disabled{opacity:.4}
 .pic.sea{display:flex;align-items:center}.pic.sea img{width:50%}
+/* My Mind Map */
+.paper.map{left:32px;width:1216px}.map .in{display:flex;flex-direction:column;padding:12px 16px;overflow:hidden}.mbar{display:flex;align-items:center;gap:8px;flex:none;margin-bottom:10px}.mbar h1{font-size:26px;line-height:32px;margin:0 auto 0 0;white-space:nowrap}.mbar button:disabled,.zoom .btn:disabled{color:#5C4836;border-style:dashed;background:none;box-shadow:none}
+.mbar .addb{min-height:46px;padding:5px 16px;font-size:17px;box-shadow:3px 3px 0 var(--ink)}.map .undo{margin:0;padding:0;border:0}.map .undo button{min-height:44px;white-space:nowrap}.mrow{display:flex;gap:8px;flex:1;min-height:0}.mwrap{position:relative;flex:1;min-width:0;border:3px solid var(--ink);background:#FFFAEA}.mfix{position:absolute;inset:0}.mwait{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center}
+.zoom{flex:none;width:58px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.zoom .btn{min-height:48px;padding:2px;font-size:20px}.zoom #mfit{font-size:15px;line-height:17px}
+#mm{width:100%;height:100%}.mm .map-container{font-family:var(--sans);font-size:18px}.mm .map-container .me-tpc{max-width:210px;white-space:normal;overflow-wrap:anywhere}.mm .map-container .me-root .me-tpc{font:700 24px/30px var(--sans)}.mm .map-container .me-main>.me-wrapper>.me-parent>.me-tpc{font:700 18px/24px var(--sans)}.mm .map-container .me-epd,.mm me-epd{display:none!important}.mm .map-container .tags span{background:#CFDDA0;color:var(--ink);border:2px solid var(--ink);border-radius:0;font:700 15px/19px var(--sans);padding:0 6px}.mm .map-container .hid{background:#F2CE73!important;border:2px solid var(--ink);font-weight:700;min-width:44px;text-align:center}
+.mapp textarea{height:84px}.mapp .blist{max-height:330px;overflow:auto;margin:6px -6px 12px;padding:0 6px 4px}.mapp .blist .q{min-height:50px;padding:6px 14px}.mapp>.hint,.mapp>.go{width:100%;margin-top:12px}.orb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:12px;border-top:2px solid #A08762}.orb .hint{padding:4px 14px}
+#print{position:fixed;left:0;top:0;width:1040px;height:690px;visibility:hidden;pointer-events:none;color:var(--ink);background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print h1{font:700 26px/34px var(--sans);height:34px;margin:0 0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#pmap{width:1040px;height:640px}
 @media(max-width:959px),(max-height:559px){
+.paper.map{grid-area:1/1/2/3;left:auto;width:auto;margin:6px 8px 0}.map .in{padding:6px 8px 7px}.mbar{margin-bottom:6px;gap:6px}.mbar h1{font-size:19px;line-height:24px}.mbar .btn,.mbar .addb{min-height:44px;font-size:14px;padding:3px 10px;line-height:18px}.mrow{gap:6px}.zoom{width:46px;gap:5px}.zoom .btn{min-height:44px}.zoom #mfit{font-size:14px;line-height:15px}.mapp textarea{height:58px}.mapp .blist{max-height:172px;margin-bottom:6px}.mapp>.hint{margin-top:4px}
 .pc{display:none!important}.ph{display:revert}#bg{display:none}body{overflow:hidden}
 #fit{width:var(--W);height:var(--H);overflow:hidden}
 header{height:42px;border-bottom-width:3px;padding:0 6px 0 12px;gap:8px}.logo{font-size:22px;line-height:28px;gap:6px}.logo svg{width:28px;height:24px}#steps{display:none}.nvs{align-self:center;align-items:center;gap:4px}#tut{height:36px;border:2px solid var(--ink)}
@@ -292,7 +300,7 @@ const mark=(how="push")=>{const{step,nid,nt,last,back}=S,x={step,nid,nt,last,bac
 addEventListener("popstate",e=>{const x=e.state;if(!x||!V[x.step])return;
   const T=/^p(?!re$)/.test(x.step)?PSTEPS:STEPS,i=T.findIndex(s=>s[2].includes(x.step)),shut=i>0&&x.step!=="card"&&!T[i][3]();   // a step that Reset or a new game has closed again
   moving=true;try{Object.assign(S,{nid:x.nid,nt:x.nt,last:x.last,back:x.back});mapAt=x.mapAt||0;go(shut?"map":x.step);if(x.study&&S.step==="notes"){N={study:true};again()}}finally{moving=false}});
-function go(step){S.step=step;N={};if(["upload","notes","nrecall","ncard","norder","nteach"].includes(step))S.last="notes";else if(["pre","guess","case","diag","read","teach","apply","remember"].includes(step))S.last="case";else if(/^p(pre|guess|case|diag|read|teach|apply|remember)$/.test(step))S.last="plants";save();mark();const was=moving;moving=true;try{render()}finally{moving=was}head();scrollTo(0,0)}
+function go(step){S.step=step;N={};if(["upload","notes","nrecall","ncard","norder","nteach","nmap"].includes(step))S.last="notes";else if(["pre","guess","case","diag","read","teach","apply","remember"].includes(step))S.last="case";else if(/^p(pre|guess|case|diag|read|teach|apply|remember)$/.test(step))S.last="plants";save();mark();const was=moving;moving=true;try{render()}finally{moving=was}head();scrollTo(0,0)}
 const app=()=>$("app");
 const V={};
 /* ---------- page layout: scene, paper and Bob's box ---------- */
@@ -344,7 +352,7 @@ const bobBox=(lead,txt,main,side,mood="look",out)=>`<div class=box><div class=ro
 /* ---------- pop-ups ---------- */
 const faces=["look","smile","happy","think","worry","wow"].map(m=>{const i=new Image();i.src=`art/bob-${m}.svg`;return i});   // ready before they are needed
 let popFrom=null;
-function pop(cls,html){closePop();popFrom=document.activeElement;const p=document.createElement("div");p.id="pop";p.innerHTML=`<div class=${cls} role=dialog aria-modal=true aria-labelledby=poph>${html}</div>`;
+function pop(cls,html){closePop();popFrom=document.activeElement;const p=document.createElement("div");p.id="pop";p.innerHTML=`<div class="${cls}" role=dialog aria-modal=true aria-labelledby=poph>${html}</div>`;
   $("fit").append(p);["head","body"].forEach(i=>$(i).inert=true);p.onclick=e=>{if(e.target===p)closePop()};(p.querySelector("[data-first]")||p.querySelector("button")).focus({preventScroll:true})}
 function closePop(){const p=$("pop");if(!p)return;p.remove();["head","body"].forEach(i=>$(i).inert=false);if(popFrom&&popFrom.isConnected)popFrom.focus({preventScroll:true})}
 addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
@@ -362,6 +370,7 @@ stuck:["My mix-ups",["Each chalk mark is one answer that went wrong. Only you se
 upload:NOTEHELP,notes:NOTEHELP,
 nrecall:["Recall",["Your notes are closed. Choose “Flashcards” or “Type it”. You can change it before each answer.","With flashcards, think of the answer first, then turn the card over. With typing, write what you remember, then open your page and compare.","Say how much you remembered. “Not yet” brings the question back at the end."+MORE]],
 ncard:["My own cards",["Write a question and its answer. The page number is optional. Check your card with your notes: Bob doesn’t check it.","No answer yet? Save only the question. It waits in the list on the board, and comes to Recall when you add the answer.","To change or delete a card, turn it over in Recall and press “Edit this card”."]],
+nmap:["My Mind Map",["The map starts with your topics. Click on one, press “Add a branch” and write what you remember. It saves by itself.","To change your own branch, click on it, then press Edit or Delete. Undo takes the last change back.","“Hide my branches” turns them into “?”. Say what is behind one, then click on it to check. “Save as PDF” prints the whole map."]],
 norder:["Put in order",["Pick the step that comes first. It goes on the board, and then you pick the next one.","Changed your mind? Press “Take the last one back”.","Press “Check the order”. If a step comes too early, fix it from there."+MORE]],
 nteach:["Teach Bob your notes",["Your notes are closed. Answer the question in your own words, from memory.","Press “Tell Bob”. She shows what she heard, and the page opens so you can check it.","The last question is a new situation that isn’t in your notes. Use the idea to work it out, and Bob’s roof is repaired."]],
 pre:["Quick basics check",["Answer both questions. You can look at the scene for help.","If one is wrong, a short note explains it. Then pick again.","Press “Continue”."]],
@@ -462,7 +471,7 @@ V.map=()=>{scene("lake");mapAt=Math.min(mapAt,mapPages());const ns=allNotes(),h=
     const say=v?["click on the notes you want to study","Every set of notes has its own island. Add as many as you like.","smile"]:now,tap=x=>phone()?x.replace("click on","tap").replaceAll("Click on","Tap"):x;
     $("mapbox").innerHTML=bobBox("Do this now: "+tap(say[0]),tap(say[1]),null,"",say[2])+`<button class=btn id=reset>Reset my progress</button>`;
     on("sl",()=>{slide(v-1);mark();head()});on("sr",()=>{slide(v+1);mark();head()});
-    on("reset",()=>sure("Are you sure?","This clears your answers, your journal and the repairs on my house. It can’t be undone. Your uploaded notes and your own cards stay.","Keep my progress","Reset everything",()=>{const{notes,ok18,keep18}=S;(notes||[]).forEach(s=>s.prog={});S=Object.assign(fresh(),{notes,ok18,keep18});S.step="map";mapAt=0;save();again()}))};
+    on("reset",()=>sure("Are you sure?","This clears your answers, your journal and the repairs on my house. It can’t be undone. Your uploaded notes, your own cards and your mind maps stay.","Keep my progress","Reset everything",()=>{const{notes,ok18,keep18}=S;(notes||[]).forEach(s=>s.prog={});S=Object.assign(fresh(),{notes,ok18,keep18});S.step="map";mapAt=0;save();again()}))};
   slide(mapAt,true);
   on("start",()=>play());on("plants",()=>play(true));on("preview",()=>go("premember"));on("review",()=>go("remember"));on("house",()=>go("house"));on("stuckbtn",()=>nav("stuck",{back:"map"}));on("mynotes",()=>{if(!ns.length)return go("upload");slide(nd?Math.floor(ns.indexOf(setDue())/perPanel())+1:1);head()});
   pick("set",i=>i<0?go("upload"):openSet(ns[i]))};
@@ -634,10 +643,11 @@ function menuBar(){const st=S.step,plants=S.last==="plants",STEP=plants?PSTEPS:S
   for(const[id,s]of[["navMap","map"],["navCard","card"],["navHouse","house"]])st===s?$(id).setAttribute("aria-current","page"):$(id).removeAttribute("aria-current");
   $("links").classList.remove("open");$("menu").setAttribute("aria-expanded","false")}
 let drawn="";
-function render(){const same=drawn===S.step+S.nid+S.nt,old=[...document.querySelectorAll("#app .board,#app .in")].map(x=>x.scrollTop),h=document.querySelector("#app h1")?.textContent;closePop();keep=()=>{};
+function render(){const same=drawn===S.step+S.nid+S.nt,old=[...document.querySelectorAll("#app .board,#app .in")].map(x=>x.scrollTop),h=document.querySelector("#app h1")?.textContent;closePop();dropMap();keep=()=>{};
   menuBar();(V[S.step]||V.home)();drawn=S.step+S.nid+S.nt;
   if(same&&document.querySelector("#app h1")?.textContent===h)document.querySelectorAll("#app .board,#app .in").forEach((x,i)=>x.scrollTop=old[i]||0);
-  if(lost===1){pop("sure",`<h2 id=poph>Your progress can’t be saved</h2><p>This browser has no room left, or it blocks saving. You can go on playing, but keep this page open: if you close or refresh it, your new progress is lost.</p><button class=go data-first id=popno style="margin-top:14px">Go on playing</button>`);on("popno",()=>{lost=2;closePop()})}}
+  if(lost===1)tellLost()}
+function tellLost(){pop("sure",`<h2 id=poph>Your progress can’t be saved</h2><p>This browser has no room left, or it blocks saving. You can go on playing, but keep this page open: if you close or refresh it, your new progress is lost.</p><button class=go data-first id=popno style="margin-top:14px">Go on playing</button>`);on("popno",()=>{lost=2;closePop()})}
 let wasPhone=phone(),fitW=0,fitH=0;
 /* computers: the whole stage is made bigger or smaller. Phones: a stage about 372 high and at least 720 wide, so it fills any screen */
 function fit(){const p=phone(),w=innerWidth,h=innerHeight,st=$("fit").style,set=(k,v)=>document.documentElement.style.setProperty(k,v);
@@ -993,9 +1003,9 @@ V.notes=()=>{const s=noteSet();if(!s)return nav("map");const t=s.topics[S.nt],p=
     board();on("add",()=>openCard("","study"));pick("m",i=>{N.m=i;N.said="";re(`[data-m="${i}"]`)});on("road",()=>{N={};mark();again()});on("next",()=>nav(["nrecall","norder","nteach"][N.m]));return}
   const saved=lost?"":`<span class=saved><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 8L7 13L16 3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved</span>`;   // not when this browser can't save
   desk(left,`<div class=uprow><button class=btn id=more><svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M9 3L2.5 10L9 17M3 10H20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Upload other notes</button>${tag}${saved}</div><h1>Your roadmap</h1><p>Bob suggests this order. You can start with any topic.</p><ol class=road>${s.topics.map((x,i)=>{const q=s.prog[i];return `<li><span aria-hidden="true">${i+1}</span><button class="q${onOff(S.nt===i)}" data-t="${i}"><b>${esc(x.name)}</b><small>${onPages(x.pages)}${topicDue(q)?". Time to teach Bob again":q&&q.done?". Taught":""}</small><small>${esc(x.why)}</small></button></li>`}).join("")}</ol>${link("del","Remove these notes","M5 4L17 16M17 4L5 16")}`,
-    "pick one topic",t?"I marked the pages it comes from.":"One topic at a time, please. I’m a slow turtle.",t?["Continue","next"]:["Pick a topic first","next",false],{mood:t?"smile":"look"});
+    "pick one topic",t?"I marked the pages it comes from.":"One topic at a time, please. I’m a slow turtle.",t?["Continue","next"]:["Pick a topic first","next",false],{mood:t?"smile":"look",side:"<button class=hint id=mymap>My Mind Map</button>"});on("mymap",()=>nav("nmap"));
   board();pick("t",i=>{S.nt=i;save();re(`[data-t="${i}"]`)});on("next",()=>{N={study:true};mark();again()});
-  const remove=to=>sure("Remove these notes?",`“${esc(s.name)}” and its progress go away from this browser. It can’t be undone. Your own file is not touched.`,"Keep my notes","Remove them",()=>{S.notes=allNotes().filter(x=>x!==s);to()});
+  const remove=to=>sure("Remove these notes?",`“${esc(s.name)}” goes away from this browser, with its progress, cards and mind map. It can’t be undone. Your own file is not touched.`,"Keep my notes","Remove them",()=>{S.notes=allNotes().filter(x=>x!==s);to()});
   const upload=o=>{if(job&&job.err)job=null;nav("upload",o)};   // not the page of an old error
   on("del",()=>remove(()=>nav("map",{nid:"",nt:-1})));
   on("more",()=>{pop("sure",`<h2 id=poph>Keep “${esc(s.name)}”?</h2><p>${lost?"This browser can’t save. These notes stay only while this page is open.":"These notes are saved in this browser, with your progress. You can keep them and add more."}</p><div style="display:grid;gap:8px;margin-top:14px"><button class=go data-first id=popyes>Keep them, upload other notes</button><button class="hint w" id=popno>Stay on this page</button></div>${link("popdel","Remove them, then upload other notes","M5 4L17 16M17 4L5 16")}`);
@@ -1045,6 +1055,83 @@ V.ncard=need((s,t,p)=>{const C=cardsOf(s,S.nt),D=deckOf(s,S.nt),F=p.form||(p.for
     on("del",()=>sure("Delete this card?",`“${esc(old.q)}” goes away from this topic. It can’t be undone.`,"Keep the card","Delete it",()=>{if(bob)C.gone=[...C.gone,bob.id];else C.own=C.own.filter(o=>o!==own);
       s.cards={...s.cards,[S.nt]:C};delete p.got[k];drop();save();leave("The card is gone.")}))}
   pick("n",i=>openCard(wait[i].id,F.at));on("other",()=>{if(old){drop();save()}leave()})});
+
+/* My Mind Map. One map for each set of notes: s.map = {kids:{n:[...], 0:[...]}, next}. "n" hangs on the notes' name, 0 on the first topic.
+   A branch: {id:"b1", x:text, c:[branches]}. From Bob: q:1 on the question, and pg, k ("topic:card") on her answer. The names of the notes and topics are never saved here.
+   Drawn by Mind Elixir 6.0.4 (MIT, Copyright (c) 2019 DjZhou). It shows text as text: never use its markdown or dangerouslySetInnerHTML with the student's words. */
+const MAPLIB="https://cdn.jsdelivr.net/npm/mind-elixir@6.0.4/dist/";
+let ME=null,mapWait=null,mapTry=0,mind=null,past={s:null,L:[]};   // past: the maps before each change, for Undo
+const mapLib=()=>mapWait||(mapWait=Promise.race([(async()=>{const again=mapTry++?"?try="+mapTry:"";
+  await new Promise((res,rej)=>{const l=document.createElement("link");l.rel="stylesheet";l.href=MAPLIB+"MindElixir.css"+again;l.onload=res;l.onerror=()=>{l.remove();rej(new Error("css"))};document.head.prepend(l)});
+  return(await import(MAPLIB+"MindElixir.js"+again)).default})(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("slow")),25000))]).then(x=>{ME=x},e=>{mapWait=null;throw e}));
+const dropMap=()=>{if(mind)try{mind.destroy()}catch(e){}mind=null;dropPrint()};
+/* a damaged map loses only its damaged branches */
+const mapOf=s=>{const m=s.map||{},K=m.kids||{},ok=L=>(Array.isArray(L)?L:[]).filter(b=>b&&/^b\d+$/.test(b.id)&&typeof b.x==="string").map(b=>({...b,c:ok(b.c)})),kids={n:ok(K.n)};
+  s.topics.forEach((_,i)=>kids[i]=ok(K[i]));return{kids,next:m.next||1}};
+const branches=m=>{const out=[],go=(L,top)=>L.forEach(b=>{out.push({b,L,top});go(b.c,top)});for(const k in m.kids)go(m.kids[k],k);return out};
+/* the data for the library. hide(b): this branch shows "?" */
+const mapData=(s,hide=()=>false)=>{const m=mapOf(s),kid=b=>({id:b.id,topic:hide(b)?"?":b.x,...(b.k?{tags:["Bob"+(b.pg?", page "+b.pg:"")]}:{}),children:b.c.map(kid)});
+  return{nodeData:{id:"n",topic:s.name,children:[...s.topics.map((t,i)=>({id:"t"+i,topic:t.name,children:m.kids[i].map(kid)})),...m.kids.n.map(kid)]}}};
+const newMap=(el,o={})=>new ME({el,direction:ME.SIDE,toolBar:false,contextMenu:false,keypress:false,allowUndo:false,editable:false,mouseSelectionButton:2,overflowHidden:false,alignment:"nodes",...o,
+  theme:{name:"bob",palette:["#A9483A","#2F5A5F","#5B7F41","#8F5F14","#7F4F8A","#3D6FA3"],cssVar:{"--main-color":"#17130F","--main-bgcolor":"#F6EDCF","--color":"#17130F","--bgcolor":"#FFFAEA","--root-color":"#FFFAEA","--root-bgcolor":"#2F5A5F","--root-border-color":"#17130F","--root-radius":"0","--main-radius":"0","--selected":"#A9483A","--accent-color":"#A9483A","--main-gap-x":"26px","--main-gap-y":"12px","--node-gap-x":"18px","--node-gap-y":"8px","--map-padding":"14px"}}});
+/* print only the map, with nothing hidden: one A4 page, sideways */
+const printMap=async s=>{dropPrint();const p=document.createElement("div");p.id="print";p.dataset.t=document.title;p.setAttribute("aria-hidden","true");
+  p.innerHTML=`<style>@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important;height:auto!important;overflow:visible!important}body>*{display:none!important}body>#print{display:block!important;position:static;visibility:visible}}</style><h1>My Mind Map: ${esc(s.name)}</h1><div class=mm id=pmap></div>`;
+  document.body.append(p);const m=newMap("#pmap");await m.init(mapData(s));m.scaleFit();document.title="My Mind Map, "+s.name;window.print()};
+const dropPrint=()=>{const p=$("print");if(p){document.title=p.dataset.t;p.remove()}};
+addEventListener("afterprint",()=>{const p=$("print");if(p)document.title=p.dataset.t});
+V.nmap=()=>{const s=noteSet();if(!s)return nav("map");dropMap();if(past.s!==s)past={s,L:[]};
+  const me=N,ph=phone(),drag=!ph&&!matchMedia("(pointer:coarse)").matches,hide=N.hide,shown=N.shown||(N.shown={}),click=ph?"tap":"click on",own=id=>/^b/.test(id||""),count=()=>branches(mapOf(s)).length;
+  const b=(id,t,label)=>`<button class=btn id=${id}${label?` aria-label="${label}"`:""} disabled>${t}</button>`;
+  desk("",`<div class=mbar><h1>My Mind Map</h1>${hide?"":`<button class=addb id=madd disabled><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3V17M3 10H17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Add a branch</button>${b("medit","Edit")}${b("mdel","Delete")}${b("mundo","Undo")}`}${link("road","Back to my roadmap")}</div><div class=mrow><div class=mwrap>${N.err?`<div class=mwait><p class=l>The map can’t open right now</p><p>It needs the internet the first time. Nothing you made is lost.</p></div>`:ME?"<div class=mfix><div class=mm id=mm></div></div>":"<div class=mwait><p class=l>Opening your map…</p></div>"}</div><div class=zoom>${b("min","+","Bigger")}${b("mout","−","Smaller")}${b("mfit","See all")}</div></div>`,
+    N.err?"check your internet, then try again":"wait a moment",N.err?"My map paper did not arrive.":"I am getting the big paper.",N.err?["Try again","retry"]:["Save as PDF","pdf",!!ME],{paper:"map",h:560,out:"mapsay",mood:N.err?"worry":hide?"think":"smile",side:N.err?"":`<button class="hint${hide?"":" w"}" id=mhide disabled>${hide?"Show my branches":"Hide my branches"}</button>`});
+  on("road",()=>nav("notes"));on("retry",()=>{N.err=false;again()});
+  ["madd","medit","mdel","mundo","min","mout","mfit","mhide","pdf"].forEach(id=>on(id,()=>{}));
+  if(N.err)return;
+  // the page can be drawn again under an open pop-up, so not with render()
+  if(!ME){const then=err=>()=>{if(S.step!=="nmap"||N!==me)return;N.err=err;V.nmap();if(!$("pop"))head()};mapLib().then(then(false),then(true));return}
+  const say=x=>{const n=count(),L=hide?[`say what is behind each “?”, then ${click} it to check`,"Say it first, then look. Which ones do you still know?"]:N.pick?["add what you remember, in your own words",lost?"This browser can’t save. Keep this page open, or save your map as a PDF.":drag?"It saves by itself. Dragging a branch works too.":"It saves by itself."]:[`${click} a topic, then add a branch`,n?"The map is yours. What else do you remember?":"I put the topics here. The rest is yours, in your own words."];
+    document.querySelector(".say .l").textContent="Do this now: "+L[0];$("mapsay").textContent=x||L[1];
+    const set=(id,on)=>{const e=$(id);if(e)e.disabled=!on};["madd","min","mout","mfit"].forEach(id=>set(id,true));set("medit",own(N.pick));set("mdel",own(N.pick));set("mundo",past.L.length);set("mhide",hide||n)};
+  const data=()=>mapData(s,b=>hide&&!b.q&&!shown[b.id]),el=id=>[...document.querySelectorAll("#mm .me-tpc")].find(e=>e.nodeObj.id===id),choose=id=>{const e=el(id);if(e)mind.selectNode(e)};
+  // the keyboard can pick a branch too
+  const ready=()=>document.querySelectorAll("#mm .me-tpc").forEach(e=>{const id=e.nodeObj.id,h=e.nodeObj.topic==="?"&&hide&&own(id);e.classList.toggle("hid",h);if(hide&&!own(id))return;e.tabIndex=0;e.setAttribute("role","button");if(h)e.setAttribute("aria-label","Hidden branch, press to check");e.onkeydown=k=>{if(k.key==="Enter"||k.key===" "){k.preventDefault();choose(id);el(id)?.focus({preventScroll:true})}}});
+  // draw the branches again, and keep the notes' name where it was on the screen
+  const draw=(see,pick=N.pick)=>{const box=$("mm"),z=box.getBoundingClientRect().width/box.offsetWidth,at=()=>el("n").getBoundingClientRect(),a=at();mind.refresh(data());ready();mind.linkDiv();const c=at();mind.move((a.left-c.left)/z,(a.top-c.top)/z);
+    if(see&&el(see)){const r=el(see).getBoundingClientRect(),w=mind.container.getBoundingClientRect(),d=(a,b,c,e)=>a<c+12?c+12-a:b>e-12?Math.max(e-12-b,c+12-a):0;mind.move(d(r.left,r.right,w.left,w.right)/z,d(r.top,r.bottom,w.top,w.bottom)/z)}N.pick=pick&&el(pick)?pick:"";if(N.pick&&!hide)choose(N.pick)};
+  const tell=()=>{if(lost===1)tellLost()};
+  const change=(f,see,pick,words)=>{past.L.push(JSON.stringify(s.map||null));if(past.L.length>50)past.L.shift();const m=mapOf(s);f(m);s.map=m;save();draw(typeof see==="function"?see():see,pick);say(words);tell()};
+  const flat=x=>x.replace(/\s+/g," ").trim(),find=(m,id)=>branches(m).find(x=>x.b.id===id),listOf=(m,id)=>own(id)?find(m,id).b.c:m.kids[id==="n"?"n":id.slice(1)],nameOf=id=>id==="n"?s.name:own(id)?find(mapOf(s),id).b.x:s.topics[id.slice(1)].name;
+  const full=()=>{if(count()<118)return false;say("That is a big map! Delete a branch to make room for a new one.");return true};
+  const write=(id,edit)=>{const old=edit&&find(mapOf(s),id).b,max=old?old.k?160:old.q?200:80:80,T=own(id)?find(mapOf(s),id).top:id.slice(1),bobs=!edit&&T!=="n"&&s.topics[T],key=(edit?"e":"a")+id,v=N.typed&&N.typed[0]===key?N.typed[1]:old?old.x:"";
+    pop("sure mapp",`<h2 id=poph><label for=nm>${edit?"Edit this branch":`Add a branch to “${esc(nameOf(id))}”`}</label></h2><p>Write it in your own words.</p>${max>80?`<textarea id=nm data-first>${esc(v)}</textarea>`:`<input type=text id=nm data-first value="${esc(v)}">`}<div class=two><button class=go id=nmok>${edit?"Save":"Add it"}</button><button class="hint w" id=popno>Cancel</button></div>${bobs?`<div class=orb><span>Not sure what to write?</span><button class=hint id=askbob>Ask for Bob’s suggestion</button></div>`:""}`);
+    const i=$("nm");i.maxLength=max;i.oninput=()=>{N.typed=[key,i.value]};
+    const ok=()=>{const x=flat(i.value).slice(0,max);if(!x)return i.focus();N.typed=null;closePop();if(edit)return x===old.x?0:change(m=>{find(m,id).b.x=x},id,id);let n;change(m=>{n="b"+m.next++;listOf(m,id).push({id:n,x,c:[]})},()=>n,id,"I added it. "+(lost?"":"It is saved."))};
+    on("nmok",ok);i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}};on("popno",()=>{N.typed=null;closePop()});on("askbob",()=>bob(id,+T))};
+  /* Bob's own cards for this topic, saved when the notes were read. No AI is asked, and never the answers of Teach Bob */
+  const bob=(id,T)=>{const used=branches(mapOf(s)).map(x=>x.b.k),L=s.topics[T].recall.map((q,i)=>({q:q.question,a:String(q.answer||q.quote||"").slice(0,160),pg:(q.pages||[])[0]||0,k:T+":"+i})).filter(x=>x.q&&x.a&&!used.includes(x.k)),from=$("madd");
+    pop("sure mapp",L.length?`<h2 id=poph>Which suggestion do you want?</h2><p>Bob wrote these from your notes. Try to remember it first.</p><div class=blist>${L.map((x,i)=>`<button class=q data-b=${i}${i?"":" data-first"}><b>${esc(x.q)}</b>${x.pg?`<small>Page ${x.pg}</small>`:""}</button>`).join("")}</div><button class="hint w" id=popno>Back, write my own</button>`:`<h2 id=poph>Bob’s suggestion</h2><p>That is all I have for this topic. Add your own words.</p><button class=go data-first id=popno>Back, write my own</button>`);
+    popFrom=from;on("popno",()=>{write(id);popFrom=from});
+    document.querySelectorAll("#pop [data-b]").forEach(e=>e.onclick=()=>{const x=L[e.dataset.b];
+      pop("sure mapp",`<h2 id=poph><label for=nm>Bob’s suggestion</label></h2><p class=l>${esc(x.q)}</p><textarea id=nm data-first>${esc(x.a)}</textarea><p class=s>${x.pg?`From page ${x.pg} of your notes. `:""}You can change the words first.</p><div class=two><button class=go id=nmok>Add it to my map</button><button class="hint w" id=popno>Back</button></div>`);
+      popFrom=from;const i=$("nm");i.maxLength=160;on("popno",()=>bob(id,T));
+      on("nmok",()=>{const a=flat(i.value).slice(0,160);if(!a)return i.focus();N.typed=null;closePop();let n;change(m=>{const q="b"+m.next++;n="b"+m.next++;listOf(m,id).push({id:q,x:x.q,q:1,c:[{id:n,x:a,k:x.k,pg:x.pg,c:[]}]})},()=>n,id,"I added it, with my name on it. You can edit the words any time.")})})};
+  mind=newMap("#mm",{editable:drag&&!hide,before:{beginEdit:()=>false,moveNodesIn:f=>f.every(x=>own(x.nodeObj.id)),moveNodesBefore:(f,t)=>f.every(x=>own(x.nodeObj.id))&&own(t.nodeObj.id),moveNodesAfter:(f,t)=>f.every(x=>own(x.nodeObj.id))&&own(t.nodeObj.id)}});
+  const m0=mind;
+  mind.bus.addListener("selectNodes",L=>{const id=L[L.length-1].id;if(!hide){N.pick=id;return say()}
+    if(!own(id)||find(mapOf(s),id).b.q)return;shown[id]=!shown[id];setTimeout(()=>{if(mind!==m0)return;const f=document.activeElement?.nodeObj;draw(id);if(f)el(id)?.focus({preventScroll:true})})});
+  mind.bus.addListener("unselectNodes",()=>{if(!hide&&!(mind.currentNodes||[]).length){N.pick="";say()}});
+  // a branch was dragged: take the new order from the library, and keep our own words
+  mind.bus.addListener("operation",o=>{if(!/^moveNodes/.test(o.name))return;const m=mapOf(s),B={};branches(m).forEach(x=>B[x.b.id]=x.b);const conv=L=>(L||[]).filter(x=>B[x.id]).map(x=>({...B[x.id],c:conv(x.children)})),K=mind.getData().nodeData.children,kids={n:conv(K)};
+    K.forEach(x=>{if(!own(x.id))kids[x.id.slice(1)]=conv(x.children)});past.L.push(JSON.stringify(s.map||null));s.map={...m,kids};save();ready();say("Moved. Not right? Press Undo.");tell()});
+  const all=()=>{mind.scaleFit();if(ph&&mind.scaleVal<.75&&!all.done)mind.scale(.75);mind.toCenter();all.done=true};
+  mind.init(data()).then(()=>{if(mind!==m0)return;ready();mind.linkDiv();all();if(N.pick&&!hide)choose(N.pick);say()});say();
+  on("min",()=>mind.scale(Math.min(mind.scaleVal+.2,1.6)));on("mout",()=>mind.scale(Math.max(mind.scaleVal-.2,.25)));on("mfit",all);
+  on("madd",()=>N.pick?full()||write(N.pick):say(`Pick a topic on the map first. Then press “Add a branch”.`));on("medit",()=>write(N.pick,true));
+  on("mdel",()=>{const id=N.pick,n=find(mapOf(s),id).b.c.length;change(m=>{const x=find(m,id);x.L.splice(x.L.indexOf(x.b),1)},"","",n?"I deleted it, with the branches on it. Press Undo to get them back.":"I deleted it. Press Undo to get it back.")});
+  on("mundo",()=>{const x=JSON.parse(past.L.pop());if(x)s.map=x;else delete s.map;save();draw();say("I took the last change back.");if($("mundo").disabled)$("madd").focus({preventScroll:true});tell()});
+  on("mhide",()=>{N.hide=!hide;N.shown={};N.pick="";V.nmap();$("mhide").disabled=false;$("mhide").focus({preventScroll:true})});
+  on("pdf",()=>{pop("sure",`<h2 id=poph>Save your map as a PDF</h2><p>The print window opens next. For the printer, choose <b>Save as PDF</b>, then save.</p><p>It is one page, held sideways.${hide?" All your branches are shown on it.":""}</p><div class=two><button class=go data-first id=popyes>Open the print window</button><button class="hint w" id=popno>Cancel</button></div>`);on("popno",closePop);on("popyes",()=>{closePop();printMap(s)})})};
 
 /* Recall: flashcards first, typing one click away. S.typing keeps the student's choice. */
 V.nrecall=need((s,t,p)=>{const D=deckOf(s,S.nt);

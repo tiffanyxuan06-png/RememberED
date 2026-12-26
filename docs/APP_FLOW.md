@@ -5,6 +5,7 @@ Matches the app in `index.html` as designed and pushed by yj on 25 Dec 2026 (com
 ## Overview
 ```
 home -> map -> Upload my notes -> upload -> notes -> nrecall (<-> ncard) / norder / nteach -> notes
+                                               notes (roadmap) <-> nmap
             -> Data Wrangling  -> pre -> guess -> case -> diag -> read -> teach -> apply -> card
             -> Plants          -> ppre -> pguess -> pcase -> pdiag -> pread -> pteach -> papply -> card
             -> Bob's Home      -> house
@@ -45,6 +46,7 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 | `notes` | Picks a topic, then a way to study | - |
 | `nrecall` | Flashcards or typing, then rates how much was remembered | "Not yet" cards came back once |
 | `ncard` | Adds, changes or deletes a card in Recall. Opened from `notes` after Recall is chosen, or from `nrecall`; Back leads to where the student came from | The card is saved, or the question waits for its answer |
+| `nmap` | Optional: makes a mind map in their own words, asks for Bob’s suggestion, hides branches to practise, saves it as a PDF. Opened from the roadmap; Back leads there | - |
 | `norder` | Puts the steps of the notes in order | order is right |
 | `nteach` | Explains from memory; the last question is a new situation | key points found; this repairs the roof |
 
