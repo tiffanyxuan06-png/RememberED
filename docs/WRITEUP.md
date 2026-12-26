@@ -1,0 +1,86 @@
+# RememberEd: can you explain it to Bob?
+
+RememberEd is a browser game for university students. You solve a small mystery, then teach the answer to Bob, a sea turtle who knows nothing. If Bob does not hear enough of the key ideas in your words, she asks you to say more. In the Mei case she also runs the rule you give her, so you see the result.
+
+- Play it: https://remembered-chi.vercel.app (no sign-in; on a phone, turn it sideways)
+- Code: https://github.com/tiffanyxuan06-png/RememberED
+
+## The educational problem
+
+A student reads the lecture notes and every line looks familiar. In the exam, or on a new dataset, they cannot explain the idea or use it. Recognising an idea and being able to use it feel the same while you study, so students find the gap late.
+
+Research on college students describes parts of this problem:
+
+- **Students often choose rereading.** In a survey of 177 college students, most reread their notes or textbook, and relatively few tested themselves. The authors say that reading the same text again often adds only a little learning. They also suggest that many students have "illusions of competence" while they study ([Karpicke, Butler and Roediger, 2009](https://pubmed.ncbi.nlm.nih.gov/19358016/)).
+- **Feeling is a poor guide.** In a study of university physics classes, students in active classes learned more than students in lectures, but felt that they had learned less ([Deslauriers et al., 2019](https://pubmed.ncbi.nlm.nih.gov/31484770/)).
+- **AI can hide the gap.** A preprint, not yet peer reviewed, followed learning data over ten years. After ChatGPT was released, the time college students spent on maths problems that AI can easily answer fell by about 27%. The odds of a correct answer on supervised memory checks fell by about 25% ([Rismanchian et al., 2026](https://arxiv.org/abs/2605.21629)).
+
+Our two demo topics show what this looks like in class. A student can copy a line of pandas code that joins two tables and never notice that it removed a person from the report. A student can also remember that "warmth helps plants grow" and not see why a heater can make plants lighter in dim light.
+
+RememberEd is for university and college students aged 18 and over who can follow a lecture but cannot yet explain or use what they heard. We want them to find the gap while they are still studying.
+
+## Our inspiration
+
+We are university students, and we wanted a study tool that is fun enough to come back to and that really helps us understand our courses. We often feel ready after reading our notes, then get stuck when we have to explain or use the idea. We combined ideas from the whole team, including a town where each building is a concept, into one game about teaching Bob.
+
+One research idea also shaped the design. In Betty's Brain, school pupils teach a computer character that reasons from what it was taught. In a study of 8th-grade students, those who believed they were teaching the character spent more time on learning activities and learned more ([Chase et al., 2009](https://eric.ed.gov/?id=EJ855299)). Those students were much younger than ours, so this does not show that our game works.
+
+## What we built
+
+There are two demo cases. In **Data Wrangling**, Mei is on the class list but missing from the report. In **Plants**, the crops in a heated shed lose weight. Each case has the same steps:
+
+1. **Guess.** Answer two basic questions, then guess the cause. A wrong guess costs nothing.
+2. **Investigate.** Ask up to three of six questions, find the cause and read a short explanation. Then rate from 1 to 5 how well you could explain it.
+3. **Teach Bob.** The explanation closes. You write why it happened in your own words and give Bob a rule. In the Mei case, Bob runs your rule as a pandas merge and shows the table. If you match on names, two students called Ali get each other's scores.
+4. **Correct Bob.** Bob repeats the idea with one mistake on purpose, and you have to find it.
+5. **Use it somewhere new.** Solve a different situation, such as a library list. If you get it wrong, the task changes before you try again.
+6. **See your evidence.** My Journal shows "Can explain", "Can apply" and "Still remembers", with no score. It puts your 1 to 5 rating next to the number of tries you needed.
+
+Bob's broken roof is repaired when you have explained the idea and used it somewhere new. Review dates follow after 3, 7 and 14 days, with an extra review after 1 day if the topic was hard. Hints have three levels. A page called My mix-ups collects your own wrong answers so you can practise them.
+
+**Your own notes.** Students can also upload a PDF or photos of their notes. The game is built to turn them into topics with page numbers and three ways to study: Recall, Put in order (when the notes contain steps) and Teach Bob. A labelled sample file lets anyone see these pages without uploading anything. We have no recorded test of this with the real AI service yet.
+
+## What is original
+
+Teaching a computer character is not a new idea. Our contribution is how we combine it with other steps:
+
+- **Your rule has consequences.** In the Mei case, your rule runs as real code, and you see who disappears or gets the wrong score.
+- **Explaining once is not enough.** You also have to correct Bob and solve a situation you have not seen.
+- **You compare feeling with evidence.** The rating you gave before teaching stays beside what you did afterwards.
+- **The story supports the learning.** You start with a question to solve, and Bob's roof shows what you have proved and what is due for review.
+
+## How we made it
+
+The game is one HTML page with plain JavaScript and no build step. Real pandas runs inside the browser through Pyodide. If it cannot load, the game uses a JavaScript imitation and says so. Progress stays in the student's browser, and there are no accounts.
+
+Only the notes upload uses AI. A small server function sends the pages to Google Gemini and asks for topics and questions. Our code then checks the reply. On pages with readable text, it rejects questions whose supporting words are not on the page. Photos have no text to compare, so the student is asked to check what Bob read. After that, studying needs no AI. The two demo cases never use it.
+
+**AI tools we used to build it.** We used Claude Code, an AI coding assistant, to help write and test code, to write project documents and to draft this write-up. We also used Claude chat to plan the work, check results and write some of our prompts. We used ChatGPT to make images and help with the design, and Claude to improve the design. Our prompts are in the public repository.
+
+## Challenges
+
+**Judging a free explanation is hard.** Bob looks for key words, so she can be wrong. In our last check, she misjudged 8 of 20 **AI-written sample answers, not real students**. She refused five good answers and accepted three wrong ones. One good answer said that the merge "throws away people who are not in both", and Bob missed it.
+
+Bob therefore tells students that she can miss good wording. If the rule is right but she misses the words twice, the student can press "I explained it, continue". The right words alone are not enough either: the student must also give the right rule, find Bob's mistake and solve the new situation.
+
+**Fitting it on a phone.** The board, the task and Bob have to share a small screen. We designed the phone version to be held sideways. We have tested it at phone sizes on a computer, but have no recorded test on a real phone.
+
+## Evaluation: what we know and what we do not
+
+**No students have tested RememberEd yet.** We do not know if it improves learning.
+
+We have run automated tests of both cases and the notes pages, including error messages and small screens. They pass, but they only show that the software works as we designed it. The tests of the notes reader use fake AI replies.
+
+Other limits:
+
+- There are only two demo cases. Experts in pandas and biology have not checked them yet.
+- In the demo cases, Bob understands English only.
+- The new situations have few versions, so a student could pass by guessing again.
+- Uploaded notes go to Google's free Gemini plan. [Google's terms](https://ai.google.dev/gemini-api/terms) say that people may read this content and that it can be used to improve Google's products. The game tells students this and asks them to confirm that they are 18 or older and that the file holds nothing private.
+
+## Next steps
+
+1. **Test with about five university students.** Our [test kit](https://github.com/tiffanyxuan06-png/RememberED/blob/main/testing/TEST_KIT.md) is ready. We estimate that it takes about 25 minutes, but nobody has timed it yet. Students give consent, answer two questions, play the Mei case, rate themselves, then answer two questions about a new situation. We will record their scores, where they got stuck and any help we gave. A group this small, with no comparison group, can show usability problems and early signs only.
+2. **Fix what they find.** We will use real student answers to improve how Bob judges explanations.
+3. **Compare it with AI chat.** We plan to split 10 to 16 students at random between RememberEd and an ordinary AI chat, with the same topic and study time. We will test them straight away and again three days later. The person marking will not know who was in which group.
+4. **Check the content and the upload.** Experts will review both cases, and we will test real notes: one typed PDF and one handwritten photo.
