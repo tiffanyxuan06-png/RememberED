@@ -4,6 +4,18 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Answers typed in Recall are kept" | `keepRec()` in `V.nrecall`: saved as `rec` with the progress of the topic. Test in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "Old mix-up marks stay away" | `since` on the sample notes in `openSample()`, used in `mixups()`. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "The simulated review uses no real date" | `reviewed()`: only a review that is really due counts. The first real one clears `due`. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "Recall again keeps Done 3 of 3" | `V.nrecall`: new ratings are added to `p.got`. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "Play again is a fresh game" | `play()`, `over()` and `nextOf()`: answers are cleared, stamps and dates stay. New saved fields `re` and `first`. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "The Back button goes one page back" | `mark()` and the `popstate` listener before `go()`. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "Words typed to Bob about own notes are kept" | `draft` in `V.nteach`, saved with the progress of the topic. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "My Journal remembers that the answer was shown" | `sawAnswer()` and `markHelp()` after `desk()`. New saved field `saw`. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "A clearer photo asks the 18+ question" | `BOX18()` in `askPage()`. Tests in `rest()` in `tests/test_pages.py` |
+| 26 Dec | "One review is enough after a long break" | `nextRev()` before `reviewed()`, also for own notes in `V.nteach`: review dates that have passed count as done. Tests in `serious()` in `tests/test_pages.py` |
+| 26 Dec | "Two tabs keep the same progress" | `sync()` after `fit()`, and `seen` in `save()`: a tab takes over what another tab saved, and stays on its own page. Tests in `serious()` |
+| 26 Dec | "A finished upload does not interrupt the student" | `keepNotes()`: the current notes and topic change only when the student is on the upload page. Tests in `serious()` |
 | 26 Dec | "My Journal shows the classroom for Data Wrangling" | `reportBoard()` before `V.guess`, used in both places. In the journal, Mei is back on the board only after Bob was taught. It replaces the island with two tables. Tests in `tests/test_pages.py` |
 | 26 Dec | "Upload other notes from the roadmap" | `V.notes`: `#more` and "Saved" at the top (`.uprow`), and a box that asks to keep or remove the notes. Notes were already saved by themselves; that is not changed. Tests in `tests/test_pages.py` |
 | 26 Dec | "The 18+ question has a second box: don't ask me again" | `agree`, `kept18()` and `used18()` before `V.upload`, new saved field `keep18`. Nothing is sent without box 1 or a remembered yes. Someone who ticked the old box is asked once more. The server is not changed. Tests in `tests/test_pages.py` |

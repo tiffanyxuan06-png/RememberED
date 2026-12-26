@@ -47,7 +47,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F19 | Bob's mistake on purpose | After a correct rule and reason, the student must find the one wrong sentence before going on | Built |
 
 ## 4. State
-`pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, keep18, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
+`pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, keep18, saw, re, first, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
 Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teach, apply, remember, simulate-3-days, catch, own-words`, `plants-*` for the Plants case and `notes-*` for own notes. The log contains the student's own text.
 
 ## 5. Core logic

@@ -229,10 +229,11 @@ function repair(s){const f=fresh(),kind=x=>Array.isArray(x)?"list":x===null?"nul
   s.notes=Array.isArray(s.notes)?s.notes.filter(n=>n&&n.id&&n.prog&&Array.isArray(n.topics)&&Array.isArray(n.pages)):[];
   return s}
 let S=fresh();
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.step)S=repair(Object.assign(fresh(),s))}catch(e){}
+let seen=null;   // the saved text this tab knows
+try{seen=localStorage.getItem(KEY);const s=JSON.parse(seen);if(s&&s.step)S=repair(Object.assign(fresh(),s))}catch(e){}
 /* no room: save without the small page pictures. Still no room, or saving is blocked: tell the student once, on the next page drawn */
 let lost=0;   // 1: tell the student, 2: told
-const save=()=>{const put=x=>{try{localStorage.setItem(KEY,x);return true}catch(e){return false}};
+const save=()=>{const put=x=>{try{localStorage.setItem(KEY,x);seen=x;return true}catch(e){return false}};
   if(!put(JSON.stringify(S))&&!put(JSON.stringify(S,(k,v)=>k==="img"?undefined:v))&&!lost)lost=1};
 const log=(what,val)=>{S.log.push({t:new Date().toISOString(),what,val});save()};
 const $=id=>document.getElementById(id);
@@ -280,7 +281,13 @@ pd.DataFrame(p["L"]).merge(pd.DataFrame(p["R"]), on=p["key"], how=p["how"]).to_j
 const ranBy=r=>r.real?"<div class=mut>Run with real pandas in your browser.</div>":"<div class=mut>pandas could not load here, so this is a JavaScript imitation of the merge.</div>";
 
 /* ---------- screens ---------- */
-function go(step){S.step=step;N={};if(["upload","notes","nrecall","norder","nteach"].includes(step))S.last="notes";else if(["pre","guess","case","diag","read","teach","apply","remember"].includes(step))S.last="case";else if(/^p(pre|guess|case|diag|read|teach|apply|remember)$/.test(step))S.last="plants";save();render();head();scrollTo(0,0)}
+/* the browser's Back and Forward buttons: each page of the game is one step in the browser's history */
+let moving=false;   // a page that sends the student on at once does not get its own step
+const mark=(how="push")=>{const{step,nid,nt,last,back}=S,x={step,nid,nt,last,back,mapAt,study:!!N.study};if(JSON.stringify(history.state)===JSON.stringify(x))return;try{history[(moving?"replace":how)+"State"](x,"")}catch(e){}};   // Safari stops after 100 steps in a short time
+addEventListener("popstate",e=>{const x=e.state;if(!x||!V[x.step])return;
+  const T=/^p(?!re$)/.test(x.step)?PSTEPS:STEPS,i=T.findIndex(s=>s[2].includes(x.step)),shut=i>0&&x.step!=="card"&&!T[i][3]();   // a step that Reset or a new game has closed again
+  moving=true;try{Object.assign(S,{nid:x.nid,nt:x.nt,last:x.last,back:x.back});mapAt=x.mapAt||0;go(shut?"map":x.step);if(x.study&&S.step==="notes"){N={study:true};again()}}finally{moving=false}});
+function go(step){S.step=step;N={};if(["upload","notes","nrecall","norder","nteach"].includes(step))S.last="notes";else if(["pre","guess","case","diag","read","teach","apply","remember"].includes(step))S.last="case";else if(/^p(pre|guess|case|diag|read|teach|apply|remember)$/.test(step))S.last="plants";save();mark();const was=moving;moving=true;try{render()}finally{moving=was}head();scrollTo(0,0)}
 const app=()=>$("app");
 const V={};
 /* ---------- page layout: scene, paper and Bob's box ---------- */
@@ -321,7 +328,11 @@ const desk=(left,right,now,say,main,o={})=>{
   app().innerHTML=`${left?`<section class="board${o.cls?" "+o.cls:""}" aria-label="Board">${left}</section>`:""}<section class="paper ${o.paper||""}" style="--t:${o.t??12}px;--h:${o.h??580}px">${o.sc==="house"&&o.paper==="home"?"":SC.moss.replace("<svg","<svg class=m1")+SC.moss.replace("<svg","<svg class=m2")}<div class=in>${right}</div></section>
 ${bobBox(hint?`Hint ${n} of ${hs.length}, ${HINTS[Math.min(n-1,2)]}:`:(o.lead||"")+(now?(o.lead?"":"Do this now: ")+now:""),txt,main,hs?`<button class=hint id=hint${n>=hs.length?" disabled":""}>${SC.q}${n?n>=hs.length?"No more hints":"Next hint":"Show hint"}</button>${o.answer?`<button class="hint w" id=ans>Show answer</button>`:""}`:"",o.mood,hint?"":o.out)}`;
   app().querySelectorAll("textarea").forEach(t=>t.maxLength=2000);   // a very long paste would freeze the check
-  if(hs){on("hint",()=>{N.hint=n+1;keep();re("#hint:not(:disabled),#ans")});on("ans",()=>N.seen?showAnswer(o.answer):sure("Are you sure?","Try to recall a little more first. Say what you do remember, even if it is only half.","Let me try again","Show me the answer",()=>{N.seen=true;showAnswer(o.answer)}))}};
+  if(hs){on("hint",()=>{N.hint=n+1;keep();re("#hint:not(:disabled),#ans")});on("ans",()=>N.seen?showAnswer(o.answer):sure("Are you sure?","Try to recall a little more first. Say what you do remember, even if it is only half.","Let me try again","Show me the answer",()=>{N.seen=true;sawAnswer();o.saw&&o.saw();showAnswer(o.answer)}))}};
+/* A look at the answer counts until the student has passed that step, also after "Try again" or a refresh. So My Journal stays true */
+const sawAnswer=()=>{const m=/^(p?)(teach|apply|remember)$/.exec(S.step),C=m&&(m[1]?P():S);if(C&&firstTime(C,m[2])){C.saw={...C.saw,[m[2]]:true};save()}};
+const firstTime=(C,k)=>!C[k]||k==="remember"&&!!C.due;   // the first real review comes after a simulated one
+const markHelp=(C,k)=>{if(firstTime(C,k))C.help={...C.help,[k]:!!(C.saw&&C.saw[k])};if(C.saw)delete C.saw[k]};
 let keep=()=>{};   // a page sets this to save what is typed before it is drawn again
 const bobBox=(lead,txt,main,side,mood="look",out)=>`<div class=box><div class=row><div class=face><img src="art/bob-${mood}.svg" alt="Bob the turtle" decoding=sync></div><div class=bar></div><div class=say aria-live=polite><p class=l>${lead}</p><p class="p${txt.length>190?" long":""}"${out?` id=${out}`:""}>${txt}</p></div>${side||main?`<div class=acts>${side?`<div class=side>${side}</div>`:""}${main?`<button class="go${main[2]===0?" no":""}" id=${main[1]}${main[2]===false?" disabled":""}>${main[0]}</button>`:""}</div>`:""}</div></div>`;
 
@@ -418,8 +429,8 @@ V.map=()=>{scene("lake");mapAt=Math.min(mapAt,mapPages());const ns=allNotes(),h=
   const AT={dw:[28,514,244,8,-184,250,170],pl:[1008,514,244,-14,-184,250,170],ho:[515,524,250,-49,-384,340,350],no:[280,386,184,-22,-136,180,110],mi:[816,386,184,18,-136,180,110]};
   const PIC={dw:"isl-data",pl:`isl-plant-${q.explain&&q.apply?1:0}`,ho:"hs-"+h,no:`isl-notes-${ns.length?1:0}`,mi:"isl-class"},row=x=>phone()?`<div class=row5>${x}</div>`:x;
   const isl=(id,k,cls,t,s)=>phone()?`<button class=isl id=${id}><img src="art/${PIC[k]}.webp" alt="">${label(cls,t,s)}</button>`:`<button class=isl id=${id} style="left:${AT[k][0]}px;top:${AT[k][1]}px;width:${AT[k][2]}px"><i style="left:${AT[k][3]}px;top:${AT[k][4]}px;width:${AT[k][5]}px;height:${AT[k][6]}px"></i>${label(cls,t,s)}</button>`;
-  const first=isl(due?"review":"start","dw",due||half||!done&&!ns.length?"r":done?"t":"","Data Wrangling",due?"Time to review":half?"Next: the library":done?"Mei is back. Play again":"Mei disappeared")
-   +isl(pdue?"preview":"plants","pl",pdue||phalf||!pdone&&!ns.length?"r":pdone?"t":"","Plants",pdue?"Time to review":phalf?"Next: the greenhouse":pdone?"They grow. Play again":"The crops got lighter")
+  const first=isl(due?"review":"start","dw",due||half||!done&&!ns.length?"r":done?"t":"","Data Wrangling",due?"Time to review":half?"Next: the library":done?S.re?"Go on where you stopped":"Mei is back. Play again":"Mei disappeared")
+   +isl(pdue?"preview":"plants","pl",pdue||phalf||!pdone&&!ns.length?"r":pdone?"t":"","Plants",pdue?"Time to review":phalf?"Next: the greenhouse":pdone?q.re?"Go on where you stopped":"They grow. Play again":"The crops got lighter")
    +isl("house","ho","","Bob’s Home",{b:"The roof has holes",f:"The roof is whole",d:"A roof plate slipped"}[h])
    +isl("mynotes","no",!ns.length?"y":nd||open&&!due&&!half?"r":open?"":"t",ns.length?"My notes":"Upload my notes",nd?"Time to teach Bob again":ns.length?ns.length+" saved":"PDF or photos")
    +isl("stuckbtn","mi","","My mix-ups","Practise them again");
@@ -444,10 +455,10 @@ V.map=()=>{scene("lake");mapAt=Math.min(mapAt,mapPages());const ns=allNotes(),h=
     $("bits").innerHTML=`<h1 class=mapt>${v?"My notes":"Island map"}</h1>${v?arrow("sl",v===1?"Main islands":"Back"):""}${v<mapPages()?arrow("sr",v?"More":"My notes",1):""}`;
     const say=v?["click on the notes you want to study","Every set of notes has its own island. Add as many as you like.","smile"]:now,tap=x=>phone()?x.replace("click on","tap").replaceAll("Click on","Tap"):x;
     $("mapbox").innerHTML=bobBox("Do this now: "+tap(say[0]),tap(say[1]),null,"",say[2])+`<button class=btn id=reset>Reset my progress</button>`;
-    on("sl",()=>{slide(v-1);head()});on("sr",()=>{slide(v+1);head()});
+    on("sl",()=>{slide(v-1);mark();head()});on("sr",()=>{slide(v+1);mark();head()});
     on("reset",()=>sure("Are you sure?","This clears your answers, your cards and the repairs on my house. It can’t be undone. Your uploaded notes stay.","Keep my progress","Reset everything",()=>{const{notes,ok18,keep18}=S;(notes||[]).forEach(s=>s.prog={});S=Object.assign(fresh(),{notes,ok18,keep18});S.step="map";mapAt=0;save();again()}))};
   slide(mapAt,true);
-  on("start",()=>go(nextOf()));on("plants",()=>go(nextOf(true)));on("preview",()=>go("premember"));on("review",()=>go("remember"));on("house",()=>go("house"));on("stuckbtn",()=>nav("stuck",{back:"map"}));on("mynotes",()=>{if(!ns.length)return go("upload");slide(nd?Math.floor(ns.indexOf(setDue())/perPanel())+1:1);head()});
+  on("start",()=>play());on("plants",()=>play(true));on("preview",()=>go("premember"));on("review",()=>go("remember"));on("house",()=>go("house"));on("stuckbtn",()=>nav("stuck",{back:"map"}));on("mynotes",()=>{if(!ns.length)return go("upload");slide(nd?Math.floor(ns.indexOf(setDue())/perPanel())+1:1);head()});
   pick("set",i=>i<0?go("upload"):openSet(ns[i]))};
 const openSet=s=>nav("notes",{nid:s.id,nt:-1});
 
@@ -519,7 +530,7 @@ V.teach=()=>{
   $("t").oninput=()=>{S.text=$("t").value;save();if(st===0){const l=S.text.trim().length>=20,b=$("run");b.classList.toggle("no",!l);b.textContent=l?"Tell Bob":"Write one sentence first"}};
   wirePicks((k,v)=>{Object.assign(N,{[k]:v,res:null,msg:"",hint:0,st:S.text.trim().length>=20?1:0});render()});
   on("words",()=>{Object.assign(N,{st:0,msg:"",hint:0});render();$("t").focus()});wireCatch("case");on("next",()=>go("apply"));
-  on("mine",()=>{if(N.seen&&!S.explain)S.help={...S.help,teach:true};S.explain=r.pass=true;log("own-words",{text:S.text.trim()});again();see("#cat")});
+  on("mine",()=>{markHelp(S,"teach");S.explain=r.pass=true;if(S.re)S.re.explain=true;log("own-words",{text:S.text.trim()});again();see("#cat")});
   on("run",async()=>{
     if(N.res){Object.assign(N,{st:N.res.ok?0:1,told:N.res.ok,res:null,hint:0,msg:""});return again()}
     if(S.text.trim().length<20){N.msg="Write at least one full sentence. Then I can listen.";N.hint=0;render();return $("t").focus()}
@@ -533,7 +544,7 @@ V.teach=()=>{
     else if(m.rows.length>students.length){res.say="Every student is here, but there is also a score for S99, who is not in our class.";res.why="Bob tried your rule and one row should not be there. Look at the red row in her table."}
     else{res.ok=true;res.say="I get it! All five students are here. Mei has no score, shown as NaN, and nobody was mixed up."}
     const n=points(t).filter(p=>p.ok).length;res.pass=res.ok&&n>=2;if(res.ok&&!res.pass)res.say="The rule works, but I don’t know why yet. Can you tell me more?";
-    if(res.pass){if(N.seen&&!S.explain)S.help={...S.help,teach:true};S.explain=true}
+    if(res.pass){markHelp(S,"teach");S.explain=true;if(S.re)S.re.explain=true}
     log("teach",{how,key,text:t,ruleCorrect:res.ok,keyPoints:n});Object.assign(N,{busy:false,res});save();again();see("#cat","#out tr.r",".note.no","#mine")})};
 
 /* transfer: the wanted table order flips on each retry so a remembered answer does not work */
@@ -557,7 +568,7 @@ function transfer(mode){
   on("next",()=>go("card"));on("again",()=>{N={retry:true,sim:N.sim};again()});
   on("run",async()=>{if(!N.how||rem&&N.why.trim().length<15){N.msg=rem&&N.how?"Tell me why in one sentence first.":"Pick a setting first. Then I can try.";N.hint=0;return render()}
     const me=N,{how}=N;Object.assign(N,{busy:true,msg:"",hint:0});render();const m=await merge(L,R,"book_id",how);if(N!==me)return;
-    const good=how===want;S.tries[mode]++;if(good){if(N.seen&&!S[mode])S.help={...S.help,[mode]:true};if(rem)reviewed("case",S,isDue());else S.apply=true}if(good&&!rem&&S.explain)finish("case",S);
+    const good=how===want;S.tries[mode]++;if(good){markHelp(S,mode);if(rem)reviewed("case",S);else{S.apply=true;if(S.re&&S.re.explain)delete S.re}}if(good&&!rem&&S.explain)finish("case",S);
     log(mode,{order:L+"."+R,how,correct:good,why:N.why.trim()});Object.assign(N,{busy:false,res:{...m,ok:good}});save();again();see(".note.no")});
 }
 V.apply=()=>transfer("apply");
@@ -569,7 +580,7 @@ const isles=a=>`<div class="isles${a.length>1?" few":""}">${a.slice(0,4).map(x=>
 const stamp=(ok,t,x)=>`<div class=ev>${ok?SC.yes:SC.nope}<div><p class=l>${t}</p><p class=s>${ok?"":"Not yet. "}${x}</p></div></div>`;
 V.card=()=>{const ns=allNotes(),mine=ns.length&&(S.last?S.last==="notes":!(S.tries.teach||S.pre[0]!==undefined||P().pre[0]!==undefined)),pl=!mine&&S.last==="plants",key=pl?"plants":"case",C=pl?P():S,h=C.help||{},due=caseDue(key,C),g=due?2:C.remember?3:C.explain&&C.apply?1:0,half=C.explain&&!C.apply,sim=C.due?" (simulated)":"",tab=mine?2:pl?1:0;
   const tabs=`<div class=ways role=group aria-label="Which card">${["Data Wrangling","Plants",...(ns.length?["My notes"]:[])].map((x,i)=>`<button data-w=${i} aria-pressed="${tab===i}">${x}</button>`).join("")}</div>`;
-  const tr=n=>n+(n===1?" try":" tries"),x=C.tries.teach+C.tries.apply-2;
+  const tr=n=>n+(n===1?" try":" tries"),F=C.first||C,x=F.tries.teach+F.tries.apply-2;
   const buttons=`<div class="two tri"><button class=btn id=dates>My review dates</button><button class=btn id=mix>My mix-ups</button><button class=btn id=copy>Copy my log</button></div><div id=msg role=status></div>`;
   const left=`<h1>Understanding card</h1>`;
   if(mine){const dueSet=setDue(),n=ns.reduce((a,s)=>a+taught(s),0),all=ns.reduce((a,s)=>a+s.topics.length,0);
@@ -577,7 +588,7 @@ V.card=()=>{const ns=allNotes(),mine=ns.length&&(S.last?S.last==="notes":!(S.tri
      dueSet?"teach me again":n<all?"teach me the next topic":"add more notes",dueSet?"A few days have passed, and I’m starting to forget.":n<all?"A tick means you taught me the topic and used it in a new situation.":"You taught me all of it. Thank you!",dueSet?["Review now and repair","go"]:["Go to my notes","go"],{sc:"isle",art:isles(ns.map(s=>lookOf(s.theme))),t:10,mood:dueSet?"worry":"smile"});
     on("go",()=>{if(dueSet)return openSet(dueSet);mapAt=1;go("map")})}
   else{desk(pl?band(C.explain&&C.apply?"warm":"icy"):reportBoard(C.explain),left+tabs+`<p class=s style="margin:6px 0 0;font-size:16px">${pl?"Warmth, light and sugar in plants":"Keeping the right rows in a merge"}</p>`+stamp(C.explain,"Can explain",C.explain?h.teach?"Taught Bob after seeing the answer.":"Taught Bob from memory.":"Teach Bob from memory.")+stamp(C.apply,"Can apply",C.apply?h.apply?"Solved a new situation after seeing the answer.":"Solved a situation you had not seen.":"Solve a situation you have not seen.")+stamp(C.remember,"Still remembers",C.remember?(h.remember?"Did it again later, with the answer shown":C.due?"Did it again after 3 days":"Did it again some days later")+sim+".":"Do it again some days later.")
-     +`<p class=l style="margin-top:8px">How sure you felt, and what you showed</p>${C.conf&&C.tries.apply?`<div style="display:flex;align-items:center;gap:14px;margin-top:4px"><div class=pips role=img aria-label="You rated yourself ${C.conf} out of 5">${[1,2,3,4,5].map(i=>`<i${i<=C.conf?" class=f":""}></i>`).join("")}</div><p class=s style="margin:0">You said ${C.conf} of 5. Teaching Bob took ${tr(C.tries.teach)}, ${pl?"the new place":"the library"} ${tr(C.tries.apply)}.${C.conf>=4&&x>0?" You felt surer than your first tries showed.":C.conf<=2&&x===0?" You know more than you thought.":""}</p></div>`:`<p class=s style="margin-top:4px">Finish the case to compare how you felt with what you showed.</p>`}${buttons}`,
+     +`<p class=l style="margin-top:8px">How sure you felt, and what you showed</p>${F.conf&&F.tries.apply?`<div style="display:flex;align-items:center;gap:14px;margin-top:4px"><div class=pips role=img aria-label="You rated yourself ${F.conf} out of 5">${[1,2,3,4,5].map(i=>`<i${i<=F.conf?" class=f":""}></i>`).join("")}</div><p class=s style="margin:0">You said ${F.conf} of 5. Teaching Bob took ${tr(F.tries.teach)}, ${pl?"the new place":"the library"} ${tr(F.tries.apply)}.${F.conf>=4&&x>0?" You felt surer than your first tries showed.":F.conf<=2&&x===0?" You know more than you thought.":""}</p></div>`:`<p class=s style="margin-top:4px">Finish the case to compare how you felt with what you showed.</p>`}${buttons}`,
      half?"use it somewhere new":["finish the case","see what happens in 3 days","review it and repair my house","pick another island, or stop here"][g],half?"You taught me the rule. Now use it in a place you have not seen.":pl?["This card fills up as you show me what you can do.","Now I know when a heater helps, and when it doesn’t. The crops are growing, and my roof is whole!",`${due?passedDays(key,C):""}. The grower asks about the heater again, and I forgot.`,"You still remember when a heater helps. The crops are safe."][g]:["This card fills up as you show me what you can do.","You explained it and used it somewhere new. My roof is whole again.",`${due?passedDays(key,C):""}. A roof plate slipped, because I’m starting to forget.`,"You still remember it. The roof plate is back, and my house is repaired."][g],
      half?["Try the new situation","go"]:[["Go to the case","go"],["Simulate 3 days later","later"],["Review now and repair","review"],["Back to the map","go"]][g],{sc:pl?"icy":"class",art:pl?"":DESKS,lit:pl&&C.explain&&C.apply,t:10,h:582,mood:["think","smile","worry","happy"][g]});
     on("go",()=>go(!half&&g?"map":nextOf(pl)));on("later",()=>{C.due=true;log(pl?"plants-simulate-3-days":"simulate-3-days",true);again()});on("review",()=>go(pl?"premember":"remember"))}
@@ -587,9 +598,9 @@ V.card=()=>{const ns=allNotes(),mine=ns.length&&(S.last?S.last==="notes":!(S.tri
 /* one chalk mark for each answer that went wrong, counted from the student's own log */
 const MIX=[["d","What the default merge keeps","A row is in the first table but not in the second. If you don’t say how to merge, what happens to it?"],["l","Left or right","Which table comes first in the line? Which table has to stay complete?"],["n","Name or ID","Two people share a name. What is still different for each of them?"],["w","Warmth and light","The lamp stays the same. What does warmth change, then?"]];
 function mixups(){const c={},own={};
-  for(const{what,val:v}of S.log){let k;
+  for(const{t:when,what,val:v}of S.log){let k;
     if(what==="teach"&&!v.ruleCorrect)k=v.key==="name"?"n":v.how==="inner"?"d":"l";else if((what==="apply"||what==="remember")&&!v.correct)k=v.how==="inner"?"d":"l";else if(what==="plants-teach"&&!v.ruleCorrect||(what==="plants-apply"||what==="plants-remember")&&!v.correct)k="w";if(k)c[k]=(c[k]||0)+1;
-    const wrong=what==="notes-recall"&&v.rating===2?["nrecall",t=>t.recall[v.question]?.question]:what==="notes-order"&&!v.correct?["norder",t=>t.steps?.question]:what==="notes-teach"&&!v.passed&&!v.own?["nteach",t=>t.questions[v.question]?.question]:0,s=wrong&&allNotes().find(x=>x.id===v.set),t=s&&s.topics[v.topic];
+    const wrong=what==="notes-recall"&&v.rating===2?["nrecall",t=>t.recall[v.question]?.question]:what==="notes-order"&&!v.correct?["norder",t=>t.steps?.question]:what==="notes-teach"&&!v.passed&&!v.own?["nteach",t=>t.questions[v.question]?.question]:0,s=wrong&&allNotes().find(x=>x.id===v.set&&!(x.since>when)),t=s&&s.topics[v.topic];
     if(t){const o=own[v.set+v.topic]||(own[v.set+v.topic]={n:0,t:t.name,from:s.name,set:s,topic:v.topic});o.n++;o.way=wrong[0];o.q=wrong[1](t)||t.name}}
   return[...Object.values(own).sort((a,b)=>b.n-a.n),...MIX.map(([k,t,q])=>({k,t,q,n:c[k]||0,from:k==="w"?"Plants":"Data Wrangling"}))]}
 const chalk=n=>{let p="",x=4;for(let i=0;i<Math.min(n,10);i++){if(i%5===4){p+=`M${x-34} 26L${x-2} 8`;x+=6}else{p+=`M${x} 5L${x-3} 29`;x+=9}}return `<svg width="96" height="34" viewBox="0 0 96 34" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>`};
@@ -600,10 +611,13 @@ V.stuck=()=>{const M=mixups(),m=M[N.k],any=M.some(x=>x.n),pl=m&&m.k==="w",done=p
   pick("k",i=>{N.k=i;re(`[data-k="${i}"]`)});on("prac",()=>m.set?nav(m.way,{nid:m.set.id,nt:m.topic}):go(!done?nextOf(pl):pl?"pteach":m.k==="l"?"apply":"teach"))};
 
 /* ---------- header and drawing a page ---------- */
-const STEPS=[["Guess","guess",["pre","guess"],()=>S.pre[0]!==undefined],["Investigate","case",["case","diag","read"],()=>!!S.guess.trim()&&S.log.some(x=>x.what==="guess")],["Teach Bob","teach",["teach"],()=>S.conf&&S.diag===1],["New situation","apply",["apply"],()=>S.explain],["My journal","card",["card","remember"],()=>S.explain&&S.apply]];
-const PSTEPS=[["Guess","pguess",["ppre","pguess"],()=>P().pre[0]!==undefined],["Investigate","pcase",["pcase","pdiag","pread"],()=>P().locked],["Teach Bob","pteach",["pteach"],()=>P().conf&&P().diag===1],["New situation","papply",["papply"],()=>P().explain],["My journal","card",["card","premember"],()=>P().explain&&P().apply]];
+const STEPS=[["Guess","guess",["pre","guess"],()=>S.pre[0]!==undefined],["Investigate","case",["case","diag","read"],()=>!!S.guess.trim()&&S.log.some(x=>x.what==="guess")],["Teach Bob","teach",["teach"],()=>S.conf&&S.diag===1],["New situation","apply",["apply"],()=>(S.re||S).explain],["My journal","card",["card","remember"],()=>S.explain&&S.apply]];
+const PSTEPS=[["Guess","pguess",["ppre","pguess"],()=>P().pre[0]!==undefined],["Investigate","pcase",["pcase","pdiag","pread"],()=>P().locked],["Teach Bob","pteach",["pteach"],()=>P().conf&&P().diag===1],["New situation","papply",["papply"],()=>(P().re||P()).explain],["My journal","card",["card","premember"],()=>P().explain&&P().apply]];
 /* the next real step of a demo: a half-finished case goes on where the student stopped */
-const nextOf=pl=>{const C=pl?P():S,read=C.diag===1;return(pl?"p":"")+(C.explain?C.apply?"pre":"apply":read?C.conf?"teach":"read":(pl?PSTEPS:STEPS)[1][3]()?"case":C.pre[0]!==undefined&&C.pre[1]!==undefined?"guess":"pre")};
+/* "Play again": the answers are cleared, and what the student has earned stays (stamps, review dates, log). C.re: what is done in this new game. C.first: the numbers on the card */
+const over=C=>C.explain&&C.apply&&!C.re;
+const play=pl=>{const C=pl?P():S;if(over(C)){C.first=C.first||{conf:C.conf,tries:{...C.tries}};Object.assign(C,{pre:{},guess:"",clues:[],diag:null,conf:0,text:"",re:{explain:false}},pl?{a:"",b:"",locked:false}:{how:"",key:""})}go(nextOf(pl))};
+const nextOf=pl=>{const C=pl?P():S,read=C.diag===1,R=C.re||C;return(pl?"p":"")+(R.explain?over(C)?"pre":"apply":read?C.conf?"teach":"read":(pl?PSTEPS:STEPS)[1][3]()?"case":C.pre[0]!==undefined&&C.pre[1]!==undefined?"guess":"pre")};
 function menuBar(){const st=S.step,plants=S.last==="plants",STEP=plants?PSTEPS:STEPS,at=STEP.findIndex(x=>x[2].includes(st)),show=at>=0&&!(st==="card"&&(S.last==="notes"||!(plants?P():S).apply));
   $("steps").innerHTML=show?STEP.map(([t,,,ok],i)=>`<button data-s=${i}${i===at?' aria-current="step"':ok()?"":" disabled"}>${i<at?`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 7.5L5.5 11.5L12.5 2.5" fill="none" stroke="#B2C673" stroke-width="2.6"/></svg>`:""}${t}</button>`).join(""):"";
   $("steps").querySelectorAll("button").forEach(b=>b.onclick=()=>+b.dataset.s!==at&&go(STEP[b.dataset.s][1]));
@@ -628,6 +642,15 @@ function fit(){const p=phone(),w=innerWidth,h=innerHeight,st=$("fit").style,set=
   if(p!==wasPhone){wasPhone=p;render()}}
 addEventListener("resize",fit);
 
+/* two tabs: when another tab saves, this one takes the new progress and stays on its own page. If not, it would save its old copy over the new notes */
+function sync(){let x,s;try{x=localStorage.getItem(KEY);if(!x||x===seen||lost)return;seen=x;s=JSON.parse(x)}catch(e){return}
+  if(!s||!s.step)return;
+  const{step,nid,nt,last,back}=S,e=document.activeElement,id=e&&e.id,at=e&&e.matches("textarea,input[type=text]")?[e.selectionStart,e.selectionEnd]:null;
+  S=Object.assign(repair(Object.assign(fresh(),s)),{step,nid,nt,last,back});
+  try{render()}catch(e){console.error(e.name);return go("home")}
+  const f=id&&$(id);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(at)f.setSelectionRange(...at)}}
+addEventListener("storage",sync);addEventListener("focus",sync);addEventListener("pageshow",sync);document.addEventListener("visibilitychange",sync);
+
 /* ---------- when to review: dates the student can move ---------- */
 const DAY=864e5;
 const P=()=>S.pl||(S.pl={pre:{},guess:"",clues:[],diag:null,conf:0,text:"",a:"",b:"",explain:false,apply:false,remember:false,tries:{teach:0,apply:0,remember:0}});
@@ -644,7 +667,10 @@ const isDue=()=>caseDue("case",S),plDue=()=>caseDue("plants",P());
 const passedDays=(k,c)=>simOf(c)?"Three days have passed (simulated)":daysSince(c.doneAt)===1?"A day has passed":daysSince(c.doneAt)+" days have passed";
 /* the dates are fixed when a topic is finished, so later tries don't move them */
 const finish=(k,c)=>{if(!c.doneAt){c.doneAt=Date.now();S.dates={...S.dates,[k]:daysOf(k)}}};
-const reviewed=(k,c,was)=>{if(was)c.revs=revsOf(c)+1;c.remember=true};
+/* after a long break one review is enough: dates that have passed count as done, and the next one is still to come */
+const nextRev=(k,from,n)=>Math.max(n+1,daysOf(k).filter(d=>d<=daysSince(from)).length);
+/* a simulated review gives the stamp but uses no date. The first real one takes the word "simulated" away */
+const reviewed=(k,c)=>{const real=c.explain&&c.apply&&dueNow(k,c.doneAt,revsOf(c));c.revs=real?nextRev(k,c.doneAt,revsOf(c)):revsOf(c);if(real)c.due=false;c.remember=true};
 
 /* ---------- Bob says one thing wrong on purpose, after she was taught ---------- */
 const CATCH={case:{bad:2,q:["The default merge drops rows that have no match.","how = left keeps every row of the first table.","NaN means that Mei scored zero."],no:["That part is right. Look at what NaN stands for.","That part is right. The class list comes first, so everyone in it stays.","Yes, that was the mistake. NaN means there is no value: Mei handed nothing in. A zero would be a score, and it would pull down the average."]},
@@ -734,13 +760,13 @@ V.pteach=()=>{const p=P();
   $("t").oninput=()=>{p.text=$("t").value;save();if(st===0){const l=p.text.trim().length>=20,b=$("run");b.classList.toggle("no",!l);b.textContent=l?"Tell Bob":"Write one sentence first"}};
   wireChips((k,v)=>Object.assign(N,{[k]:v,msg:"",hint:0}));wireCatch("plants");
   on("words",()=>{Object.assign(N,{st:0,msg:"",hint:0});render();$("t").focus()});on("next",()=>go("papply"));
-  on("mine",()=>{if(N.seen&&!p.explain)p.help={...p.help,teach:true};p.explain=N.mine=true;log("plants-own-words",{text:p.text.trim()});again();see("#cat")});
+  on("mine",()=>{markHelp(p,"teach");p.explain=N.mine=true;if(p.re)p.re.explain=true;log("plants-own-words",{text:p.text.trim()});again();see("#cat")});
   on("run",()=>{
     if(N.ran){Object.assign(N,{st:ok?0:1,told:ok,ran:false,hint:0,msg:""});return again()}
     if(p.text.trim().length<20){N.msg="Write at least one full sentence. Then I can listen.";N.hint=0;render();return $("t").focus()}
     if(!st){Object.assign(N,{st:1,msg:"",hint:0});return again()}
     Object.assign(p,{a:N.a,b:N.b});p.tries.teach++;Object.assign(N,{ran:true,hint:0,msg:""});
-    const good=N.a==="same"&&N.b==="more",k=ppoints(p.text),n=k.filter(x=>x.ok).length;if(good&&ppass(k)){if(N.seen&&!p.explain)p.help={...p.help,teach:true};p.explain=true}
+    const good=N.a==="same"&&N.b==="more",k=ppoints(p.text),n=k.filter(x=>x.ok).length;if(good&&ppass(k)){markHelp(p,"teach");p.explain=true;if(p.re)p.re.explain=true}
     log("plants-teach",{made:N.a,used:N.b,text:p.text.trim(),ruleCorrect:good,keyPoints:n});save();again();see("#cat",".pb .sheet",".note.no","#mine")})};
 
 /* new situation and review: the place changes on each retry, so a remembered answer does not work */
@@ -760,8 +786,8 @@ function place(mode){const p=P(),rem=mode==="remember";
   wireChips((k,v)=>{if(!N.ran){N.v[k]=v;N.msg=""}});
   on("next",()=>go("card"));on("again",()=>{N={i:1-N.i,sim:N.sim};again()});
   on("run",()=>{if(!all()){N.msg=N.v.every(Boolean)?"Tell me why in one sentence first.":"Pick an answer in every row first.";N.hint=0;return render()}
-    const good=N.v.every((x,i)=>x===Q.r[i]),was=plDue();p.tries[mode]++;
-    if(good){if(N.seen&&!p[mode])p.help={...p.help,[mode]:true};if(rem)reviewed("plants",p,was);else{p.apply=true;if(p.explain)finish("plants",p)}}
+    const good=N.v.every((x,i)=>x===Q.r[i]);p.tries[mode]++;
+    if(good){markHelp(p,mode);if(rem)reviewed("plants",p);else{p.apply=true;if(p.re&&p.re.explain)delete p.re;if(p.explain)finish("plants",p)}}
     log("plants-"+mode,{place:Q.sc,made:N.v[0],used:N.v[1],crops:N.v[2],correct:good,why:N.why.trim()});Object.assign(N,{ran:true,hint:0,msg:""});save();again();see(".pb .sheet")});
 }
 V.papply=()=>place("apply");
@@ -822,9 +848,9 @@ const pageCards=(pages,lit=[],bad=[])=>`<div class=pages>${pages.map(p=>`<div cl
 const BOOK=`<svg width="120" height="84" viewBox="0 0 150 104" aria-hidden="true"><g stroke="#17130F" stroke-width="4" stroke-linejoin="round"><path d="M18 20L122 8L136 74L30 92Z" fill="#2F5A5F"/><path d="M30 92Q16 90 17 76L18 20Q20 28 28 28" fill="#D9CB9E"/><path d="M30 92L136 74L134 84L32 101Q20 100 17 84" fill="#F6EDCF"/><path d="M54 32L92 27L94 40L57 46Z" fill="#F6EDCF" stroke-width="3"/></g></svg>`;
 const closed=t=>`<div class=shut>${BOOK}<p>Your notes are closed.<br>${t}</p></div>`;
 const leafOf=(title,quote,more="")=>`<div class="sheet leaf"><p class=l>${title}</p><p>${esc(quote)}</p>${more}</div>`;
-const keepText=(min,btn)=>{const t=$("t");if(!t)return;t.oninput=()=>{N.txt=t.value;const b=$(btn.id);if(b){const ok=t.value.trim().length>=min;b.classList.toggle("no",!ok);b.textContent=ok?btn.on:btn.off}}};
+const keepText=(min,btn,then)=>{const t=$("t");if(!t)return;t.oninput=()=>{N.txt=t.value;if(then)then();const b=$(btn.id);if(b){const ok=t.value.trim().length>=min;b.classList.toggle("no",!ok);b.textContent=ok?btn.on:btn.off}}};
 
-function openSample(){let s=allNotes().find(x=>x.sample);if(!s){s={id:"sample",name:"Statistics week 3",sample:true,theme:"",prog:{},topics:SAMPLE,pages:["Mean","Median","Mode","Outliers","Outliers","Spread","Examples","Summary"].map((t,i)=>({n:i+1,t}))};allNotes().push(s)}
+function openSample(){let s=allNotes().find(x=>x.sample);if(!s){s={id:"sample",name:"Statistics week 3",sample:true,since:new Date().toISOString(),theme:"",prog:{},topics:SAMPLE,pages:["Mean","Median","Mode","Outliers","Outliers","Spread","Examples","Summary"].map((t,i)=>({n:i+1,t}))};allNotes().push(s)}
   log("notes-sample",true);nav("notes",{nid:s.id,nt:-1})}
 
 /* ---------- upload ---------- */
@@ -850,6 +876,7 @@ const nice=n=>n<1e6?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1)+
    agree = what is ticked now. It counts only when pages really go to Google, then the ticks are cleared. */
 let agree=[false,false];
 const kept18=()=>S.ok18===true&&S.keep18===true,may18=()=>kept18()||agree[0];
+const BOX18=()=>`<label class=agree><input type=checkbox id=ok18 ${agree[0]?"checked":""}><span>I am 18 or older. I know that Google’s AI reads these pages, that Google may keep them, and that people there may look at them. There is nothing private in my file.</span></label>`;
 const used18=()=>{if(!agree[0])return;S.ok18=true;if(S.keep18===undefined)S.keep18=agree[1];agree=[false,false];save()};
 V.upload=()=>{
   if(job&&job.bad){return askPage()}
@@ -863,7 +890,7 @@ V.upload=()=>{
    `<h1>${e?e[0]:"Upload my notes"}</h1><p>${e?e[1]:"Bob finds topics in your notes, and you teach them to her."}</p>
 <div class=rules><p class=l>Before you choose a file</p><dl><dt>Size</dt><dd>Up to 20 MB</dd><dt>Type</dt><dd>One PDF, or JPG and PNG photos</dd><dt>Length</dt><dd>One chapter or one week works best</dd><dt>Password</dt><dd>None. Bob can’t open locked files</dd></dl></div>
 ${kept18()?`<p class=s style="margin-top:12px">You told us that you are 18 or older. Remember: Google’s AI reads these pages, Google may keep them, and people there may look at them. Check that there is nothing private in this file.</p><p><button class=ask18 id=ask18>Ask me with the tick boxes again</button></p>`
-:`<label class=agree><input type=checkbox id=ok18 ${agree[0]?"checked":""}><span>I am 18 or older. I know that Google’s AI reads these pages, that Google may keep them, and that people there may look at them. There is nothing private in my file.</span></label>${S.keep18===undefined?`<label class=agree><input type=checkbox id=keep18 ${agree[1]?"checked":""}><span>Optional: don’t ask me again in this browser. I will check every new file for private things myself.</span></label>`:""}`}
+:`${BOX18()}${S.keep18===undefined?`<label class=agree><input type=checkbox id=keep18 ${agree[1]?"checked":""}><span>Optional: don’t ask me again in this browser. I will check every new file for private things myself.</span></label>`:""}`}
 ${e?"":"<p>Every question shows the page it came from. If Bob can’t read a page, she asks you.</p>"}${e&&!bad&&job.files?`<p>${tick("retry","Try the same file again")}</p>`:""}<input type=file id=file accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>`,
    !may18()?"read the card and tick the box":k==="size"?"choose a smaller file":"choose a file, up to 20 MB",e?e[2]:"I can learn from your own class too. Show me what you are studying.",null,{mood:e?"worry":"smile"});
   ["ok18","keep18"].forEach((x,i)=>{if($(x))$(x).onchange=e=>{agree[i]=e.target.checked;re("#"+x)}});on("ask18",()=>{delete S.keep18;save();re("#ok18")});
@@ -938,12 +965,16 @@ async function readNotes(files,opened){
 
 function askPage(){const j=job,b=j.bad,one=b.length===1;
   desk(topRow(`<span class=tagl>${esc(j.file)}</span>`)+pageCards(j.thumbs,[],b),`<h1>${onPages(b)} ${one?"is":"are"} hard to read</h1><p>Bob read ${j.pages.length-b.length} of the ${j.pages.length} pages. She will not make up what ${onPages(b).toLowerCase()} ${one?"says":"say"}.</p>
-${one?`<button class=q id=newpage><b>Add a clearer page ${b[0]}</b><small>Take a new photo, JPG or PNG. Bob then reads the file again.</small></button>`:""}${j.topics.length?`<button class=q id=skip><b>Go on without ${one?"it":"them"}</b><small>No questions will come from ${one?"this page":"these pages"}.</small></button>`:""}${link("other","Choose another file")}<input type=file id=file accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>`,"decide what to do","I can’t read "+(one?"this one":"these")+", and I won’t guess.",null,{mood:"worry"});
-  on("newpage",()=>$("file").click());on("skip",()=>keepNotes(j));on("other",()=>{job=null;again()});
+${one?`${kept18()?"":BOX18()}<button class=q id=newpage><b>Add a clearer page ${b[0]}</b><small>${may18()?"Take a new photo, JPG or PNG. Bob then reads the file again.":"Tick the box above first."}</small></button>`:""}${j.topics.length?`<button class=q id=skip><b>Go on without ${one?"it":"them"}</b><small>No questions will come from ${one?"this page":"these pages"}.</small></button>`:""}${link("other","Choose another file")}<input type=file id=file accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>`,"decide what to do","I can’t read "+(one?"this one":"these")+", and I won’t guess.",null,{mood:"worry"});
+  if($("ok18"))$("ok18").onchange=e=>{agree[0]=e.target.checked;re("#ok18")};
+  on("newpage",()=>may18()?$("file").click():$("ok18").focus());on("skip",()=>{agree=[false,false];keepNotes(j)});on("other",()=>{agree=[false,false];job=null;again()});
   $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const[p]=await openFiles([f],j);if(f.type==="application/pdf"||/\.pdf$/i.test(f.name))throw fail("type");p.n=b[0];readNotes(j.files,j.pages.map(x=>x.n===p.n?p:x))}catch(x){j.bad=null;j.err=x.k||"broken";again()}}}
 
 function keepNotes(j){const s={id:"n"+Date.now(),name:(j.name||"").trim()||"My notes",theme:j.theme||"",pages:j.thumbs,topics:j.topics,prog:{}};
-  allNotes().push(s);job=null;S.nid=s.id;S.nt=-1;mapAt=Math.floor((allNotes().length-1)/perPanel())+1;save();if(S.step==="upload")nav("notes")}
+  allNotes().push(s);job=null;save();const map=S.step==="map";
+  if(!map)mapAt=Math.floor((allNotes().length-1)/perPanel())+1;
+  // a student on another page stays there, with the notes and the topic they are studying
+  if(S.step==="upload")nav("notes",{nid:s.id,nt:-1});else if(map&&!$("pop"))again()}
 
 /* ---------- roadmap and the three ways to study ---------- */
 V.notes=()=>{const s=noteSet();if(!s)return nav("map");const t=s.topics[S.nt],p=t&&progOf(s,S.nt),tag=s.sample?"<span class='tagl y'>Sample file</span>":"";
@@ -953,21 +984,23 @@ V.notes=()=>{const s=noteSet();if(!s)return nav("map");const t=s.topics[S.nt],p=
   if(t&&N.study){const M=[["Recall","Use flashcards or type what you remember.",Object.keys(p.got).length?"Done "+Object.keys(p.got).length+" of "+t.recall.length:""],["Put in order",t.steps?"Put the steps from your notes in the right order.":"Your notes have no steps for this topic.",p.order?"Done":""],["Teach Bob","Explain it to her, then use it in a new situation.",topicDue(p)?"Time to teach her again":p.done?"Taught":""]];
     desk(left,`${tag}<h1>How do you want to study?</h1><p>${esc(t.name)}, with your notes closed.</p>${M.map((m,i)=>`<button class="q${onOff(N.m===i)}" data-m="${i}"${i===1&&!t.steps?" disabled":""}><b>${m[0]}${m[2]?" ("+m[2]+")":""}</b><small>${m[1]}</small></button>`).join("")}<p>Recall and Put in order get you ready. Bob’s roof is repaired when you teach her.</p>${link("road","Back to my roadmap")}`,
       "pick one way to study",["Say what you still know. We check it with your page.","My steps are all mixed up. Can you sort them?","Teach me, and I’ll ask one question at a time."][N.m]||"Not sure yet? Start with Recall, then teach me.",N.m>=0?[["Close my notes, recall","Close my notes, order the steps","Close my notes, teach Bob"][N.m],"next"]:["Pick a way first","next",false],{mood:N.m>=0?"happy":"look"});
-    board();pick("m",i=>{N.m=i;re(`[data-m="${i}"]`)});on("road",()=>{N={};again()});on("next",()=>nav(["nrecall","norder","nteach"][N.m]));return}
+    board();pick("m",i=>{N.m=i;re(`[data-m="${i}"]`)});on("road",()=>{N={};mark();again()});on("next",()=>nav(["nrecall","norder","nteach"][N.m]));return}
   const saved=lost?"":`<span class=saved><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 8L7 13L16 3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved</span>`;   // not when this browser can't save
   desk(left,`<div class=uprow><button class=btn id=more><svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><path d="M9 3L2.5 10L9 17M3 10H20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Upload other notes</button>${tag}${saved}</div><h1>Your roadmap</h1><p>Bob suggests this order. You can start with any topic.</p><ol class=road>${s.topics.map((x,i)=>{const q=s.prog[i];return `<li><span aria-hidden="true">${i+1}</span><button class="q${onOff(S.nt===i)}" data-t="${i}"><b>${esc(x.name)}</b><small>${onPages(x.pages)}${topicDue(q)?". Time to teach Bob again":q&&q.done?". Taught":""}</small><small>${esc(x.why)}</small></button></li>`}).join("")}</ol>${link("del","Remove these notes","M5 4L17 16M17 4L5 16")}`,
     "pick one topic",t?"I marked the pages it comes from.":"One topic at a time, please. I’m a slow turtle.",t?["Continue","next"]:["Pick a topic first","next",false],{mood:t?"smile":"look"});
-  board();pick("t",i=>{S.nt=i;save();re(`[data-t="${i}"]`)});on("next",()=>{N={study:true};again()});
+  board();pick("t",i=>{S.nt=i;save();re(`[data-t="${i}"]`)});on("next",()=>{N={study:true};mark();again()});
   const remove=to=>sure("Remove these notes?",`“${esc(s.name)}” and its progress go away from this browser. It can’t be undone. Your own file is not touched.`,"Keep my notes","Remove them",()=>{S.notes=allNotes().filter(x=>x!==s);to()});
   const upload=o=>{if(job&&job.err)job=null;nav("upload",o)};   // not the page of an old error
   on("del",()=>remove(()=>nav("map",{nid:"",nt:-1})));
   on("more",()=>{pop("sure",`<h2 id=poph>Keep “${esc(s.name)}”?</h2><p>${lost?"This browser can’t save. These notes stay only while this page is open.":"These notes are saved in this browser, with your progress. You can keep them and add more."}</p><div style="display:grid;gap:8px;margin-top:14px"><button class=go data-first id=popyes>Keep them, upload other notes</button><button class="hint w" id=popno>Stay on this page</button></div>${link("popdel","Remove them, then upload other notes","M5 4L17 16M17 4L5 16")}`);
     on("popyes",()=>{closePop();upload()});on("popno",closePop);on("popdel",()=>remove(()=>upload({nid:"",nt:-1})))})};
-const study=()=>{S.step="notes";save();N={study:true};again()};
+const study=()=>{S.step="notes";save();N={study:true};mark();again()};
 const need=(f)=>()=>{const s=noteSet(),t=topicNow();if(!s||!t)return nav("map");f(s,t,progOf(s,S.nt))};
 
 /* Recall: flashcards first, typing one click away. S.typing keeps the student's choice. */
-V.nrecall=need((s,t,p)=>{if(!N.todo)Object.assign(N,{todo:t.recall.map((_,i)=>i),i:0,got:{},txt:""});
+V.nrecall=need((s,t,p)=>{if(!N.todo){const d=p.rec,ok=d&&Array.isArray(d.todo)&&t.recall[d.todo[d.i]];   // typed answers: go on where the student stopped
+    Object.assign(N,ok?{todo:[...d.todo],i:d.i,got:{...d.got},txt:String(d.txt||"")}:{todo:t.recall.map((_,i)=>i),i:0,got:{},txt:""})}
+  const keepRec=()=>{if(S.typing&&N.i<N.todo.length)p.rec={todo:[...N.todo],i:N.i,got:N.got,txt:N.txt};else delete p.rec};
   const c=N.todo[N.i],q=t.recall[c],end=c===undefined,cards=!S.typing,total=t.recall.length,G=["remembered","partly","to try again"],n=G.map((_,g)=>Object.values(N.got).filter(x=>x===g).length);
   const count=[end?"All "+total+" done":`${cards?"Card":"Question"} ${c+1} of ${total}`,...G.flatMap((x,g)=>n[g]?[n[g]+" "+x]:[])].join(", ");
   const row=`<div class=nums aria-hidden="true">${t.recall.map((_,k)=>`<span class="${k===c?"now":["ok","part","bad"][N.got[k]]||""}">${k+1}</span>`).join("")}</div><p style="margin-top:8px"><span class=tagl id=count>${count}</span></p>`;
@@ -986,12 +1019,12 @@ V.nrecall=need((s,t,p)=>{if(!N.todo)Object.assign(N,{todo:t.recall.map((_,i)=>i)
    N.open?(back?"No problem. I’ll ask you this one again at the end.":N.r===2?"That’s fine. Read the answer once more, and try this one again another day.":cards?"Be honest, it helps you. Was it in your head before you turned the card?":"The words can be different. Is the idea the same?"):again2?"This one again. Does it come back now?":cards?"Don’t peek! Half an answer is fine too.":"Don’t look it up. Half an answer is fine too.",
    N.open?next:cards?["Turn the card over","open"]:[ready?"Open my page":"Write one sentence first","open",ready?1:0],
    {mood:N.open?"smile":"look",hints:N.open?null:q.hints,answer:cards||N.open?null:[esc(q.answer||q.quote),`This comes from ${page.toLowerCase()} of your notes.`]});
-  if(!cards)keepText(10,{id:"open",on:"Open my page",off:"Write one sentence first"});
+  if(!cards)keepText(10,{id:"open",on:"Open my page",off:"Write one sentence first"},()=>{keepRec();save()});
   const open=()=>{if(!cards&&N.txt.trim().length<10)return $("t").focus();N.open=true;N.hint&&(N.hints=N.hint);N.hint=0;if(cards){render();$("card").classList.add("turn");$("card").focus({preventScroll:true});if(phone())$("card").scrollIntoView({block:"center"})}else{again();see(".rate")}};
   on("open",open);if(cards&&!N.open)$("card").onclick=open;
   pick("w",i=>{S.typing=!!i;Object.assign(N,{hint:0,seen:false});save();re(`[data-w="${i}"]`)});
   pick("r",i=>{N.r=i;re(`[data-r="${i}"]`)});on("other",study);
-  on("next",()=>{const r=N.r,todo=N.todo;if(r===2&&todo.filter(x=>x===c).length<2)todo.push(c);const got={...N.got,[c]:r};p.got=got;log("notes-recall",{set:s.id,topic:S.nt,question:c,way:cards?"cards":"typing",rating:r,hints:N.hints||0});N={todo,got,i:N.i+1,txt:""};save();again()})});
+  on("next",()=>{const r=N.r,todo=N.todo;if(r===2&&todo.filter(x=>x===c).length<2)todo.push(c);const got={...N.got,[c]:r};p.got={...p.got,[c]:r};log("notes-recall",{set:s.id,topic:S.nt,question:c,way:cards?"cards":"typing",rating:r,hints:N.hints||0});N={todo,got,i:N.i+1,txt:""};keepRec();save();again()})});
 
 const mix=n=>{const a=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}}while(a.every((x,i)=>x===i));return a};
 V.norder=need((s,t,p)=>{const st=t.steps;if(!st)return study();if(!N.bag)Object.assign(N,{bag:mix(st.items.length),a:[]});
@@ -1006,7 +1039,10 @@ ${N.a.length&&!N.told?link("undo","Take the last one back","M8 2L3 7L8 12M3 7H13
   on("fix",()=>{N.a=N.a.slice(0,w);N.told=false;N.hint=0;again()});on("other",study);on("teach",()=>nav("nteach"))});
 
 V.nteach=need((s,t,p)=>{
-  if(N.at===undefined){N.at=topicDue(p)||p.done?t.questions.length-1:Math.min(p.at,t.questions.length-1);N.txt="";if(p.done&&!topicDue(p))N.at=0}
+  if(N.at===undefined){N.at=topicDue(p)||p.done?t.questions.length-1:Math.min(p.at,t.questions.length-1);N.txt="";if(p.done&&!topicDue(p))N.at=0;
+    // what was typed last time, before a refresh or another page
+    const d=p.draft;if(d&&t.questions[d.at]&&(d.at===N.at||p.done&&!topicDue(p)))Object.assign(N,{at:d.at,txt:String(d.txt||""),seen:!!d.seen})}
+  const draft=()=>{p.draft={at:N.at,txt:N.txt,seen:!!N.seen};save()};
   const i=N.at,q=t.questions[i],isNew=q.new_situation,last=i===t.questions.length-1;
   const pts=q.key_points.map((k,x)=>({t:k.point,ok:(N.own||[]).includes(x)||k.words.some(w=>says(N.sent||"",w))})),hit=pts.filter(x=>x.ok).length,ok=N.told&&(isNew?hit===pts.length:hit>0),from=onPages(q.pages.slice(0,1));
   const row=`<div class=qs>${t.questions.map((x,k)=>{const d=k<i||(k===i&&ok);return `<div class="${d?"ok":k===i?"now":""}">${x.new_situation?"New situation":"Question "+(k+1)}<small>${d?"Taught":k===i?"Now":"Next"}</small></div>`}).join("")}</div>`;
@@ -1017,9 +1053,9 @@ ${N.told?`<hr><div class=hb><p class=l>What Bob heard in your words</p>${pts.map
    ok?(last?"go back to your roadmap":"check the page, then go on"):N.told?"say more in your own words":isNew?"use the idea somewhere new":"explain it from memory",
    ok?(last?"You used the idea somewhere new, so my roof is fixed! I’ll ask you again in a few days.":hit===pts.length?"I get it! Your page is open again, so we can compare.":"I follow half of it. Look at the empty box: you can add that part, or go on."):N.told?(isNew&&hit?"Half of it is there. Look at the empty box, then tell me again.":"I don’t see the reason yet. What happens, and why?"):isNew?"This one isn’t in your notes. Can what you taught me help here?":"One question at a time, please.",
    ok?[last?"Back to my roadmap":"Next question","next"]:[N.txt.trim().length>=20?(N.told?"Tell Bob again":"Tell Bob"):"Write one sentence first","tell",N.txt.trim().length>=20?1:0],
-   {mood:ok?"happy":N.told?"worry":"look",hints:ok?null:q.hints,answer:ok?null:[esc(q.answer),isNew?`The situation is new. The idea comes from ${from.toLowerCase()} of your notes.`:`This comes from ${from.toLowerCase()} of your notes.`]});
-  keepText(20,{id:"tell",on:N.told?"Tell Bob again":"Tell Bob",off:"Write one sentence first"});
-  const passed=()=>{if(last){if(topicDue(p))p.revs=(p.revs||0)+1;p.first=p.first||p.done||Date.now();p.done=Date.now();p.at=0}else p.at=Math.max(p.at,i+1);save()};
+   {saw:draft,mood:ok?"happy":N.told?"worry":"look",hints:ok?null:q.hints,answer:ok?null:[esc(q.answer),isNew?`The situation is new. The idea comes from ${from.toLowerCase()} of your notes.`:`This comes from ${from.toLowerCase()} of your notes.`]});
+  keepText(20,{id:"tell",on:N.told?"Tell Bob again":"Tell Bob",off:"Write one sentence first"},draft);
+  const passed=()=>{delete p.draft;if(last){if(topicDue(p))p.revs=nextRev(s.id,p.first||p.done,p.revs||0);p.first=p.first||p.done||Date.now();p.done=Date.now();p.at=0}else p.at=Math.max(p.at,i+1);save()};
   on("tell",()=>{if(N.txt.trim().length<20)return $("t").focus();N.told=true;N.sent=N.txt;N.own=[];N.tries=(N.tries||0)+1;const h=q.key_points.filter(k=>k.words.some(w=>says(N.txt,w))).length,pass=isNew?h===q.key_points.length:h>0;log("notes-teach",{set:s.id,topic:S.nt,question:i,newSituation:isNew,points:h,passed:pass,tries:N.tries,hints:N.hint||0,answer:!!N.seen});N.hint=0;if(pass)passed();again();see(".hb")});
   pick("own",k=>{N.own=[...(N.own||[]),k];log("notes-own-words",{topic:S.nt,question:i,point:k});const h=pts.filter((x,z)=>x.ok||z===k).length;if(isNew?h===pts.length:h>0){const e=S.log.filter(x=>x.what==="notes-teach").at(-1);if(e)e.val.own=true;passed()}again();see(".hb")});
   on("yes",()=>{q.checked=true;N.okp=true;save();render()});on("no",()=>{N.ed=true;render();$("fx").focus()});on("fxok",()=>{q.quote=$("fx").value.trim()||q.quote;q.checked=true;N.ed=false;N.okp=true;save();render()});
@@ -1028,7 +1064,7 @@ ${N.told?`<hr><div class=hb><p class=l>What Bob heard in your words</p>${pts.map
 $("navHome").onclick=()=>go("home");$("navMap").onclick=()=>go("map");$("navCard").onclick=()=>go("card");$("navHouse").onclick=()=>go("house");
 ["navMap","navCard","navHouse"].forEach((x,i)=>$(x).insertAdjacentHTML("afterbegin",SC.nav[i]));$("tut").insertAdjacentHTML("afterbegin",SC.q);
 $("tut").onclick=()=>tutorial();$("menu").onclick=()=>$("menu").setAttribute("aria-expanded",$("links").classList.toggle("open"));
-fit();
+fit();mark("replace");
 try{render()}catch(e){console.error(e.name);go("home")}   // damaged saved data that cannot be drawn
 </script>
 </body>
