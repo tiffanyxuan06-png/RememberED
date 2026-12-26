@@ -41,7 +41,7 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 ## Own notes
 | Page | Student does | Done when |
 |---|---|---|
-| `upload` | Confirms 18+, chooses a file, names the notes, picks an island look | Bob has read the file |
+| `upload` | Confirms 18+, chooses a file, names the notes, picks an island look. Or clicks "Try a sample file": the labelled sample opens and nothing is uploaded | Bob has read the file, or the sample is open |
 | `notes` | Picks a topic, then a way to study | - |
 | `nrecall` | Flashcards or typing, then rates how much was remembered | "Not yet" cards came back once |
 | `norder` | Puts the steps of the notes in order | order is right |

@@ -1,20 +1,23 @@
 # Handoff: read this first
 
-For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part.
+For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part. Updated on 26 Dec after the final check (prompt 08).
 
 - Live game: https://remembered-chi.vercel.app
 - Contest page: https://constructed-2026.devpost.com/
 - **Submit on the evening of 28 Dec.** The deadline is 29 Dec 2026, 1:45 pm Malaysia time.
 
-**Do this next:** finish Phase 07 (part 4), then prompt 08 and debugging (part 5).
+**Do this next:** the checks in part 6, done by a person: a real phone, one real upload, the video and Devpost.
 
 ## 1. Where we are
 
-The live game is commit `85cc681`, "Let students go on when Bob misses good words". Automatic tests passed on 26 Dec, on a computer and on the live site.
+The live game is commit `78fe3e4`, "Offer the sample file on the upload page". On 26 Dec, prompt 08 checked that the live site serves exactly this commit. Automatic tests passed that day, on a computer and on the live site.
 
 **Done**
 - Both cases: Mei (Data Wrangling) and Plants.
 - Island map, My Journal, review dates, and pages for uploaded notes with a sample file.
+- **Try a sample file** is on the upload page. It shows the notes pages with a labelled sample and uploads nothing.
+- `docs/WRITEUP.md` (for Devpost) and `docs/VIDEO_SCRIPT.md` are written and pushed.
+- The final check (prompt 08) ran on 26 Dec. The Gemini key is set in Vercel: this was checked without sending anything to Gemini.
 - The notes reader code. Its tests use fake replies, not real Gemini.
 - The game is online and opens without sign-in. A limit stops too many uploads: 20 requests in 10 minutes from one internet address.
 - "I explained it, continue": if the rule is right but Bob misses the student's words twice, the student can go on.
@@ -24,12 +27,11 @@ The live game is commit `85cc681`, "Let students go on when Bob misses good word
 - No real student has tested the game. The results table is empty.
 - Nobody has recorded a test with real Gemini: one typed PDF and one handwritten photo.
 - Nobody has recorded a check on a real phone.
-- `docs/WRITEUP.md` and `docs/VIDEO_SCRIPT.md` do not exist yet.
-- The demo video is not made, and nothing is submitted on Devpost.
+- The demo video is not recorded, and nothing is submitted on Devpost.
 - `docs/CHECK_MEI.md` and `docs/CHECK_PLANTS.md` still need a person who knows pandas and one who knows biology.
 - `testing/ANSWERS.md` is not on GitHub. We only need it if real students test the game. This repo is public, so add the file to `.gitignore` before you save it.
 - Saving progress online (prompt 01b) is not built. Leave it out.
-- Some boxes in `docs/IMPLEMENTATION_PLAN.md` are still empty, also for finished work. Prompt 08 checks them.
+- Prompt 08 ticked the boxes in `docs/IMPLEMENTATION_PLAN.md` that it could check. The empty boxes need a person (phone, real upload, experts, students, video, Devpost) or were left out on purpose (saved progress online). The rate limit was not tested, so that box is still empty.
 
 **Known problems**
 - **Bob looks for key words, so she can be wrong.** In the last check she judged 8 of 20 sample answers wrongly: 5 of 10 in Mei and 3 of 10 in Plants. Claude wrote those answers. They are not from students.
@@ -37,6 +39,7 @@ The live game is commit `85cc681`, "Let students go on when Bob misses good word
   - She accepted 3 wrong answers, all in Mei. Example: "Use an inner join, it keeps all the students as long as they have an id."
 - The upload limit counts everyone on the same Wi-Fi together, so a full classroom could reach it.
 - Bob understands only English.
+- The test `tests/test_flow.py` once stopped with a time-out at the button "Go to the islands" on 26 Dec. The next three runs passed. If it happens again, run the test again before you look for a bug.
 
 ## 2. Rules
 
@@ -63,7 +66,12 @@ If the new version is broken, tell yj. yj can put the version before it back in 
 
 ## 4. Phase 07: what is left
 
-We skip the real student test, because we have no time.
+We skip the real student test, because we have no time. The write-up and the video script are done. What is left needs a person:
+
+- Record the video with `docs/VIDEO_SCRIPT.md`. Check the video rules on the contest page first.
+- Submit on Devpost: the write-up, the video, the live link and the GitHub link.
+
+Rules that still hold:
 
 1. **Sample answers (optional).** Claude may write sample answers and run them through Bob's real judging code. Always label them **"AI-written sample answers, not real students"**.
    - Open the game, press F12, open **Console**, and type one of these with your own answer:
@@ -71,25 +79,16 @@ We skip the real student test, because we have no time.
    - Plants: `ppass(ppoints('your answer'))`
    - `true` means Bob accepts the words. `false` means she asks for more. The student must also pick the right rule in the game.
 2. **Never invent testers, scores, ratings or quotes.** Leave the results table in `testing/TEST_KIT.md` empty.
-3. **Check the contest rules** on https://constructed-2026.devpost.com/ before you write, also the rules for the video.
-4. **Write `docs/WRITEUP.md`.** Follow `prompts/07-testing-and-submission.md` and the judging points: educational problem 30%, originality 25%, solution and prototype 25%, evaluation and planning 20%. The write-up must:
-   - say honestly that we have not tested with students yet
-   - give a short plan for a future test (the test kit is ready)
-   - not claim that the game improves learning
-   - say that Bob looks for key words and can be wrong
-   - claim only what is built
-5. **Write `docs/VIDEO_SCRIPT.md`.** Follow the "Demo order" in `docs/PRD.md`.
+3. **If you change the write-up**, it must still say honestly that we have not tested with students, must not claim that the game improves learning, must say that Bob looks for key words and can be wrong, and must claim only what is built.
 
-Do one step, give the git commands, then stop and wait.
+## 5. Prompt 08 and debugging
 
-## 5. After Phase 07: prompt 08 and debugging
+Prompt 08 ran on 26 Dec. It found no new bugs in the game; the known problems are in part 1. If you find a bug:
 
-**Claude: when Phase 07 is finished, remind the team to do this. Teach the steps below one at a time, and wait for them after each step.**
-
-1. Start `prompts/08-final-integration.md`.
-2. Play the whole game and list the bugs.
-3. Fix the serious bugs first, one at a time. Test after each fix.
-4. After the push, say: "Please tell yj to deploy."
+1. Play the whole game and write the bug down (part C below).
+2. Fix the serious bugs first, one at a time. Test after each fix.
+3. After the push, say: "Please tell yj to deploy."
+4. Tell yj about the last change early on 28 Dec (part 7).
 
 ### HOW TO OPEN THE GAME
 
@@ -120,7 +119,7 @@ You need Node 22 or newer. To check, type `node -v`.
 7. To stop, click in the terminal and press **Ctrl + C**.
 
 Good to know:
-- **You do not need a Gemini key.** Do not ask yj for it. Without a key, everything works except reading your own uploaded notes. The page then says "Uploading is not switched on". Click **Try a sample file** to see the notes pages.
+- **You do not need a Gemini key.** Do not ask yj for it. Without a key, everything works except reading your own uploaded notes. An upload then says "Uploading is not switched on". To see the notes pages, click **Try a sample file** on the upload page. It uploads nothing.
 - If your computer has a `.env` file with a key, an upload here goes to real Gemini. Ask the team first.
 - If you see `EADDRINUSE`, the game is already running in another terminal. Use that one, or stop it first.
 
@@ -159,6 +158,9 @@ The first two must end with "All checks passed". The last one must say `fail 0`.
 
 - [ ] The live game on a real phone, held sideways, from start to finish.
 - [ ] One real notes upload on the live site. The person must be 18 or older, and the file must have no private notes, because it goes to Google. If it does not work, tell the team and say so in the write-up.
+- [ ] Open the contest page in a browser and read the rules for the video and the submission. It blocks automatic checks, so Claude could not open it.
+- [ ] Record the demo video with `docs/VIDEO_SCRIPT.md`.
+- [ ] Submit on Devpost, then open every link in the submission once.
 
 ## 7. Time
 

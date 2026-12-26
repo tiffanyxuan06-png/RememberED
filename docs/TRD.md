@@ -10,7 +10,7 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 | Judging the explanation | Keyword check, also for uploaded notes | AI model with follow-up questions |
 | Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved; a simulate button for demos | Reminders outside the app |
 | Progress | Browser localStorage | Accounts and database |
-| Upload own notes | Built, needs Vercel and a Gemini key | Accounts, sharing |
+| Upload own notes | Built and online, with the key in Vercel; not yet tried with real notes. A labelled sample file works without AI | Accounts, sharing |
 | My mix-ups | The student's own wrong answers, kept in the browser | Anonymous class totals |
 
 ## 2. Architecture

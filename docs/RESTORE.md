@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Prompt 08: final check, bring the docs up to date" | Video script uses "Try a sample file" instead of the Console. Handoff, plan ticks, README, `docs/APP_FLOW.md` and `docs/TRD.md` match the live game (`78fe3e4`). The game is not changed |
 | 26 Dec | "Offer the sample file on the upload page" | "Try a sample file" is on the board of Upload my notes, not only after an error (`V.upload`). Three tests in `tests/test_pages.py` |
 | 26 Dec | "Phase 7: demo video script" | New `docs/VIDEO_SCRIPT.md`. The game is not changed |
 | 26 Dec | "Phase 7: write-up for Devpost" | New `docs/WRITEUP.md`. The game is not changed |

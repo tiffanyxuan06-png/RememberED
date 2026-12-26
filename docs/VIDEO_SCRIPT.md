@@ -46,11 +46,8 @@ If you choose a wrong answer in the library, the two tables swap places and the 
   ```
   await merge("students","submissions","student_id","left")
   ```
-- [ ] Type this line and press Enter. It adds the labelled sample file and uploads nothing.
-  ```
-  openSample()
-  ```
-- [ ] Close the F12 panel. Click **RememberEd** at the top left. **Do not refresh the page after this**, or pandas has to load again.
+- [ ] Close the F12 panel. Click **Go to the islands**, then the **Upload my notes** island. On the left, click **Try a sample file**. It adds the labelled sample file "Statistics week 3" and uploads nothing. Do not tick the box. Leave the button that says **Tick the box first** alone.
+- [ ] Click **RememberEd** at the top left. **Do not refresh the page after this**, or pandas has to load again.
 - [ ] Copy the Mei answer, so you can paste it.
 - [ ] Practise once with the voice. Then open **Island Map**, press **Reset my progress**, then **Reset everything**, and click **RememberEd**. Do the same before every new take. The sample file stays.
 

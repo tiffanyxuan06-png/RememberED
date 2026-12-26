@@ -7,6 +7,8 @@ Deadline: **29 Dec 2026 13:45 Malaysia time**. Target: submit on 28 Dec evening.
 
 Order: everything is tested on localhost first (`node tools/dev.mjs`). Vercel comes last, but no later than the evening of 27 Dec: testers and judges need a link, and problems that only show online need time.
 
+The Phase 6 and 7 ticks on 26 Dec come from prompt 08: `tests/test_flow.py --url` on the public site (real pandas loaded), a new browser with no sign-in, and `docs/WRITEUP.md`. The key in Vercel answers, but the rate limit was not tested, so that box stays empty.
+
 Ticks on 25 Dec come from `tests/test_flow.py` and a browser check at 1280 x 800, 844 x 390 and 568 x 320.
 
 ## Phase 0: project setup (25 Dec) - prompt 00
@@ -56,15 +58,15 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 
 ## Phase 6: Vercel (27 Dec evening) - prompt 06
 - [ ] Rate limit rule on `/api/notes`, then the key in Vercel
-- [ ] Public URL opens for someone who is not signed in
-- [ ] Tests pass on the public URL, with real pandas
+- [x] Public URL opens for someone who is not signed in
+- [x] Tests pass on the public URL, with real pandas
 - [ ] One upload works there
 - [ ] Teammate opens it on a phone; progress survives a refresh
 
 ## Phase 7: testing and submission (27-28 Dec) - prompt 07
 - [ ] About 5 university students: consent, pre-test, play, post-test (in English)
 - [ ] Real results recorded
-- [ ] English write-up
+- [x] English write-up
 - [ ] Demo video
 - [ ] Submitted on Devpost and links checked
 

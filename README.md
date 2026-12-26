@@ -9,7 +9,7 @@ Uploading notes needs the server part. To run everything on your own computer (N
 ```
 node tools/dev.mjs
 ```
-Then open http://localhost:3000. For uploads, copy `.env.example` to `.env` and put your own Gemini key in it. `.env` is git-ignored: never commit it. Without a key, the page offers a labelled sample file.
+Then open http://localhost:3000. For uploads, copy `.env.example` to `.env` and put your own Gemini key in it. `.env` is git-ignored: never commit it. Without a key, uploads are switched off. The upload page always offers **Try a sample file**: a labelled sample that uploads nothing.
 
 To try it on a phone on the same Wi-Fi, run `node tools/dev.mjs --lan` and open the address it prints. Hold the phone sideways.
 
