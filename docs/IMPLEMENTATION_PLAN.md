@@ -57,7 +57,7 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [x] No API keys in the code
 
 ## Phase 6: Vercel (27 Dec evening) - prompt 06
-- [ ] Rate limit rule on `/api/notes`, then the key in Vercel
+- [ ] Rate limit rule on every path that starts with `/api/notes` (also `/api/notes-ask`), then the key in Vercel
 - [x] Public URL opens for someone who is not signed in
 - [x] Tests pass on the public URL, with real pandas
 - [ ] One upload works there

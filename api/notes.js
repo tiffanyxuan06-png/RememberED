@@ -1,9 +1,9 @@
 // Reads a student's notes with Google Gemini and returns topics and questions for the game.
 // The key (GEMINI_API_KEY) lives in .env on your own computer and in Vercel's settings. Notes are never saved or logged.
-const MODEL = "gemini-3.5-flash-lite";
+export const MODEL = "gemini-3.5-flash-lite";
 const MAX_BYTES = 4_300_000, MAX_PAGES = 1000;
 // Google's free plan can't be offered in the EEA, the UK or Switzerland.
-const BLOCKED = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
+export const BLOCKED = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
 
 const str = { type: "string" }, int = { type: "integer" };
 const list = (items) => ({ type: "array", items });
@@ -65,10 +65,10 @@ Before you finish, read each quote alone: if it does not answer its question, ch
 
 Write in the language of the notes.`;
 
-const reply = (status, body) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
-const norm = (s) => String(s ?? "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
-const COMMON = new Set("a an and are as at be because by can data do does each for from has have high how if in into is it its less more not of on one only or same so than that the them then they this to use used value values very what when which who why will with method answer choose pick select uses using creates cause causes instead makes provides works moves effect process decision during stems function".split(" "));
-const clean = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+export const reply = (status, body) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+export const norm = (s) => String(s ?? "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+export const COMMON = new Set("a an and are as at be because by can data do does each for from has have high how if in into is it its less more not of on one only or same so than that the them then they this to use used value values very what when which who why will with method answer choose pick select uses using creates cause causes instead makes provides works moves effect process decision during stems function".split(" "));
+export const clean = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 // The game uses this same test on what the student writes: "occlusion" counts for "occlude".
 export function says(text, word) {

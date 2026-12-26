@@ -53,7 +53,7 @@ Teaching a computer character is not a new idea. Our contribution is how we comb
 
 The game is one HTML page with plain JavaScript and no build step. Real pandas runs inside the browser through Pyodide. If it cannot load, the game uses a JavaScript imitation and says so. Progress stays in the student's browser, and there are no accounts.
 
-Only the notes upload uses AI. A small server function sends the pages to Google Gemini and asks for topics and questions. Our code then checks the reply. On pages with readable text, it rejects questions whose supporting words are not on the page. Photos have no text to compare, so the student is asked to check what Bob read. After that, studying needs no AI. The two demo cases never use it.
+Only the notes upload and Ask Bob use AI. A small server function sends the pages to Google Gemini and asks for topics and questions. Our code then checks the reply. On pages with readable text, it rejects questions whose supporting words are not on the page. Photos have no text to compare, so the student is asked to check what Bob read. After that, studying needs no AI. Ask Bob is optional: the student asks one question about a topic, and Google Gemini looks for the answer in those pages. Our code shows an answer only if its quote is really on the page. The two demo cases never use it.
 
 My Mind Map is drawn with [Mind Elixir](https://github.com/SSShooter/mind-elixir-core), an open-source library by DjZhou (MIT License).
 
@@ -78,7 +78,7 @@ Other limits:
 - There are only two demo cases. Experts in pandas and biology have not checked them yet.
 - In the demo cases, Bob understands English only.
 - The new situations have few versions, so a student could pass by guessing again.
-- Uploaded notes go to Google's free Gemini plan. [Google's terms](https://ai.google.dev/gemini-api/terms) say that people may read this content and that it can be used to improve Google's products. The game tells students this and asks them to confirm that they are 18 or older and that the file holds nothing private.
+- Uploaded notes, and questions to Ask Bob, go to Google's free Gemini plan. [Google's terms](https://ai.google.dev/gemini-api/terms) say that people may read this content and that it can be used to improve Google's products. The game tells students this and asks them to confirm that they are 18 or older and that the file holds nothing private.
 
 ## Next steps
 

@@ -4,6 +4,8 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 27 Dec | "Add Ask Bob" | New page `V.nask`, button “I don’t get this part” in `V.notes`, new `api/notes-ask.js` (also in `vercel.json` and `tools/dev.mjs`), shared parts of `api/notes.js` exported. New saved fields `pgText` and `ask` in each set of notes; older notes open as before. Tests: `ask_bob()` in `tests/test_pages.py`, `tests/notes-ask.test.mjs` |
+| 27 Dec | "New home page in a cream frame" | `V.home` and `HOW`: no box at the bottom (`nobox` in `desk()`), three steps and one button. Home CSS (`.home`, `.hsteps`), closer forest (`--hs2`, `--hx2`, `--hy2` in `fit()`) |
 | 26 Dec | "Add My Mind Map" | New page `V.nmap` with `mapLib()`, `mapOf()`, `printMap()`; button on the roadmap in `V.notes`; `tellLost()` taken out of `render()`. New saved field `map` in each set of notes; older notes open as before. One new library from jsDelivr. Tests in `mind_map()` in `tests/test_pages.py` |
 | 26 Dec | "Add my own cards to Recall" | New page `V.ncard`, `deckOf()`, `tidy()`; `V.nrecall` reads the mixed cards. New saved field `cards` in each set of notes; older notes open as before. Tests in `cards()` in `tests/test_pages.py` |
 | 26 Dec | "Answers typed in Recall are kept" | `keepRec()` in `V.nrecall`: saved as `rec` with the progress of the topic. Test in `rest()` in `tests/test_pages.py` |

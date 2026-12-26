@@ -115,7 +115,7 @@ You need Node 22 or newer. To check, type `node -v`.
    node tools/dev.mjs
    ```
 5. Open http://localhost:3000 in the browser. Only this computer can open it.
-6. After a change in `index.html`, refresh the page. After a change in `api/notes.js`, stop the game and start it again.
+6. After a change in `index.html`, refresh the page. After a change in a file in `api/`, stop the game and start it again.
 7. To stop, click in the terminal and press **Ctrl + C**.
 
 Good to know:

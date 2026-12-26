@@ -1,1 +1,1 @@
-{"functions":{"api/notes.js":{"maxDuration":180}}}
+{"functions":{"api/notes.js":{"maxDuration":180},"api/notes-ask.js":{"maxDuration":60}}}

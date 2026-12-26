@@ -6,6 +6,7 @@ Matches the app in `index.html` as designed and pushed by yj on 25 Dec 2026 (com
 ```
 home -> map -> Upload my notes -> upload -> notes -> nrecall (<-> ncard) / norder / nteach -> notes
                                                notes (roadmap) <-> nmap
+                                               notes (ways to study) <-> nask -> ncard
             -> Data Wrangling  -> pre -> guess -> case -> diag -> read -> teach -> apply -> card
             -> Plants          -> ppre -> pguess -> pcase -> pdiag -> pread -> pteach -> papply -> card
             -> Bob's Home      -> house
@@ -47,10 +48,11 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 | `nrecall` | Flashcards or typing, then rates how much was remembered | "Not yet" cards came back once |
 | `ncard` | Adds, changes or deletes a card in Recall. Opened from `notes` after Recall is chosen, or from `nrecall`; Back leads to where the student came from | The card is saved, or the question waits for its answer |
 | `nmap` | Optional: makes a mind map in their own words, asks for Bob’s suggestion, hides branches to practise, saves it as a PDF. Opened from the roadmap; Back leads there | - |
+| `nask` | Optional: asks one question about the topic. Opened with “I don’t get this part” from `notes`, after a topic is picked; Back leads there. “Make it a card” opens `ncard` | - |
 | `norder` | Puts the steps of the notes in order | order is right |
 | `nteach` | Explains from memory; the last question is a new situation | key points found; this repairs the roof |
 
-Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` drops anything without a real quote -> saved in `S.notes`. After that no AI is used.
+Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` drops anything without a real quote -> saved in `S.notes`. After that AI is used only by Ask Bob: the question, the topic's page text and Bob's questions -> `POST /api/notes-ask` -> Gemini -> `judge()` keeps an answer only if its quote is on a page.
 
 ## Branches and errors
 - The top bar is always there: home, Island Map, My Journal, Bob's Home, Tutorial.

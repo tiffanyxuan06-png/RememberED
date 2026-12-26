@@ -65,6 +65,7 @@ The sections below follow the order of the flow. The current prototype implement
    - **Recall:** use flashcards (the default) or type the answer. With flashcards, the student thinks of the answer, then turns the card over: a short answer, the page number and the words from the page. With typing, they write what they remember, then open the page. Both ways, they say how much they remembered. “Not yet” brings the question back once at the end. A topic has about 8 to 10 cards, fewer for short notes.
    - **My own cards (optional, in Recall):** the student writes a question and an answer, page number optional, up to 20 cards for each topic. These cards are mixed with Bob’s, one of each in turn, in flashcards and in typing. A card without an answer waits in a “No answer yet” list and is not counted. Any card can be changed or deleted after it is turned over. Bob does not check these cards and says so; after a change, the old quote is not shown as proof. No AI is used.
    - **My Mind Map (optional, from the roadmap):** one map for each set of notes. It starts with the notes’ name and the topic names only. The student adds branches in their own words, and can edit, delete, undo, and drag on a computer. “Ask for Bob’s suggestion” offers Bob’s saved Recall questions and answers for that topic, labelled “Bob” with the page number; it never shows Teach Bob answers. “Hide my branches” turns branches into “?” for practice. “Save as PDF” prints the map on one A4 page. No new AI request is made, and the map does not repair the roof.
+   - **Ask Bob (optional, “I don’t get this part” on the page “How do you want to study?”):** one question at a time, at most 200 letters, 5 for each topic. It is not an AI tutor chat box. Gemini looks only in this topic’s pages. Bob gives one of three replies: a short answer with the page and the exact quote; a small hint, if it is one of her own questions (only the page for the new situation); or “I can’t find this in your notes”. After an answer the student can make a card, and the answer box is empty. Tested with fake replies only; no real Gemini test yet.
    - **Put in order:** put the steps from the notes in the right order. If the topic has no steps, this mode is switched off and Bob does not make any up.
    - **Teach Bob:** Bob asks questions, each with the page it came from. Then the page opens, and the student can correct what Bob heard.
 6. **Use it somewhere new:** the last question in Teach Bob is always a **new situation** that is not in the notes. For example, if the notes say why plants need light: “A plant is moved into a dark cupboard for two weeks. What happens to it, and why?”
@@ -85,7 +86,7 @@ Recall and Put in order are practice. In Teach Bob, the normal questions show �
 
 ### 3 Teach Bob
 
-**One character:** Bob is the only one. Bob is female (she, her). She is the study partner: she asks why, points out missing steps, gives hints and sometimes says something wrong on purpose for the student to correct. There is no separate AI tutor chat box.
+**One character:** Bob is the only one. Bob is female (she, her). She is the study partner: she asks why, points out missing steps, gives hints and sometimes says something wrong on purpose for the student to correct. There is no separate AI tutor chat box: Ask Bob takes one question at a time, keeps no conversation and answers only from the student’s own pages.
 
 **How students answer:** the guess is typed; clues and diagnosis are multiple choice. Teaching Bob has two parts: type an explanation in your own words, then pick the merge rule from drop-downs (which column to match, which rows to keep), and Bob carries it out.
 
@@ -150,7 +151,7 @@ The clues and answers for the Mei case are written in advance, so the demo does 
 
 ## Technical approach and DeepTutor
 
-**Current prototype (built):** a single HTML page with JavaScript, plus one small server function, `/api/notes`, that sends uploaded notes to Google Gemini. pandas runs in the browser through Pyodide (online loading not yet tested); if it fails to load, a clearly labelled JavaScript imitation of the merge is used. Progress is stored only in the local browser.
+**Current prototype (built):** a single HTML page with JavaScript, plus two small server functions that use Google Gemini: `/api/notes` reads uploaded notes, and `/api/notes-ask` answers one question about them. pandas runs in the browser through Pyodide (online loading not yet tested); if it fails to load, a clearly labelled JavaScript imitation of the merge is used. Progress is stored only in the local browser.
 
 **Everything below about DeepTutor, a backend and models is a future plan and has not been built.** DeepTutor is licensed under Apache-2.0 and is a candidate backend for the material library.
 

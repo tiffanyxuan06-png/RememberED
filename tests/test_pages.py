@@ -533,6 +533,81 @@ def cards(browser, size):
     step('a card deleted in another tab', tabs)
     step('no page errors', lambda: not errors or errors); pg.close()
 
+def ask_bob(browser, size):
+    """Ask Bob with fake replies. The page's fetch is replaced, so nothing is ever sent to Google."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); sent = []; fake = [None]
+    def reply(src, body): sent.append(body); return fake[0]
+    pg.expose_binding('fakeAsk', reply); pg.route(re.compile('^https?://'), lambda r: r.abort())
+    pg.add_init_script("""window.fetch=async(url,o)=>{if(url!=='api/notes-ask')throw new TypeError('no');const f=await fakeAsk(JSON.parse(o.body));if(f==='cut')throw new TypeError('no');
+      if(f==='wait')return new Promise((_,no)=>o.signal.addEventListener('abort',()=>no(new DOMException('x','AbortError'))));return new Response(JSON.stringify(f[1]),{status:f[0]})}""")
+    pg.goto(URL); ev = pg.evaluate
+    def step(name, f):
+        try: r = f(); ok = r is True
+        except Exception as e: r = f'{type(e).__name__} {str(e)[:300]}'; ok = False
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] ask bob: ' + name + ('' if ok else f' {r}'))
+        if not ok: failed.append(name)
+    def fresh(text="{1:'The mean page. Add all the values, then divide.',2:'The <b>median</b> page. Put them in order.'}", sample=False):
+        ev("([x,sample])=>{S=fresh();N={};mapAt=0;job=null;lost=0;openSample();const s=S.notes[0];s.sample=sample;const T=eval('('+x+')');if(T!==undefined)s.pgText=T;S.nt=0;S.step='notes';N={study:true,m:0};save();again()}", [text, sample])
+    A = lambda: ev("S.notes[0].ask&&S.notes[0].ask[0]"); paper = lambda: pg.inner_text('.in'); box = lambda: pg.inner_text('.box')
+    fits = lambda main='.go': ev(ON_SCREEN, main) and ev("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.paper .in').scrollWidth<=document.querySelector('.paper .in').clientWidth+1")
+    def ask(q, status=200, **body): fake[0] = (status, body); pg.fill('#t', q); pg.click('#askgo'); pg.wait_for_function('()=>!N.wait')
+    good = dict(result='answer', answer='Put them in a line <i>first</i>.', quote='Put them in order.', page=2)
+
+    def button():
+        fresh(); a = fits('#dont'); pg.click('#dont'); b = fits('#askgo'); no = pg.inner_text('#askgo') == 'Write a question first'; pg.click('#askgo'); quiet = not sent and ev('document.activeElement.id') == 't'
+        t = paper(); pg.fill('#t', 'x' * 250); long = ev('S.notes[0].ask[0].q.length'); pg.click('#other'); back = ev('S.step') == 'notes' and pg.locator('#dont').count() == 1
+        return [a, b, no, quiet, 'pages 1 and 2' in t, 'Google' in t, 'page 3' in t, long, back] == [True] * 7 + [200, True] or [a, b, no, quiet, t, long, back]
+    step('the button, the empty question, what is sent, 200 letters, Back', button)
+    def answer():
+        fresh(); pg.click('#dont'); ask('What is a line?', **good); t = paper(); b = sent[-1]; ok = 'Put them in a line <i>first</i>.' in t and 'page 2' in t and '4 questions left' in box() and pg.locator('.in i').count() == 0
+        shape = sorted(b) == ['own', 'pages', 'question'] and [p['n'] for p in b['pages']] == [1, 2] and len(b['own']) == 6 and all(sorted(o) == ['new_situation', 'question'] for o in b['own'])
+        f = fits('#card'); pg.reload(); kept = 'What is a line?' in paper(); pg.click('#card'); card = [pg.input_value('#t'), pg.input_value('#a'), pg.input_value('#pg')]
+        return [ok, shape, f, kept, A()['n'], card] == [True] * 4 + [1, ['What is a line?', '', '2']] or [t, shape, f, kept, A(), card]
+    step('an answer, only the right things are sent, a refresh, Make it a card with an empty answer', answer)
+    def draft():
+        fresh(); ev("S.notes[0].prog[0]={got:{},order:false,at:0,done:0,form:{d:{new:{q:'<b>Old</b> card',a:'half',pg:''}}}}"); pg.click('#dont'); ask('What is a line?', **good); pg.click('#card'); a = '<b>Old</b> card' in pg.inner_text('#pop'); pg.click('#popno'); b = pg.input_value('#t') == '<b>Old</b> card' and pg.input_value('#a') == 'half'
+        return a and b or [a, b]
+    step('a half-written card is not lost', draft)
+    def hint():
+        fresh(); pg.click('#dont'); ask('Tell me the mean?', result='hint', about=0); t = paper(); h = ev('S.notes[0].topics[0].recall[0].hints[0]'); an = ev('S.notes[0].topics[0].recall[0].answer'); a = h in t and an not in t and fits('#rec') and pg.locator('#card').count() == 0
+        pg.click('#more'); ask('The shoe shop?', result='hint', about=5); t = paper(); hs = ev('S.notes[0].topics[0].questions[2].hints'); b = not any(x in t for x in hs) and 'page 3' in t and pg.locator('#tea').count() == 1; pg.click('#tea')
+        return [a, b, ev('S.step'), A()['n']] == [True, True, 'nteach', 2] or [a, b, t, A()]
+    step('one of Bob\'s questions: a small hint, and only the page for the new situation', hint)
+    def leak():
+        fresh(); pg.click('#dont'); ask('How do I do both?', **{**good, 'answer': 'For the mean add them and divide. For the median sort them and take the middle.'}); t = paper()
+        return 'one of my questions' in t and 'sort them' not in t or t
+    step('an answer that gives a Teach Bob question away is not shown', leak)
+    def none():
+        fresh(); pg.click('#dont'); ask('Who found it?', result='none'); a = 'can’t find this' in paper() and pg.locator('#card').count() == 0 and fits('#more'); ev("S.notes[0].ask[0].n=4"); pg.click('#more'); one = '1 more question about' in box(); ask('Again?', result='none'); b = 'last question' in box() and pg.locator('#more').count() == 0
+        pg.click('#other'); pg.click('#dont'); c = 'You asked 5 questions' in paper() and pg.locator('#t').count() == 0; ev("nav('map')"); ev("()=>{S.notes.forEach(s=>s.prog={})}"); left = A()['n']
+        return [a, one, b, c, left] == [True] * 4 + [5] or [a, one, b, c, left]
+    step('not in the notes, the fifth question, and no sixth', none)
+    def trouble():
+        fresh(); pg.click('#dont'); out = []
+        for st, body, w in [(429, {'error': 'busy'}, 'Too many people'), (503, {'error': 'busy'}, 'Too many people'), (504, {'error': 'slow'}, 'too long'), (502, {'error': 'ai'}, 'went wrong'), (413, {}, 'went wrong'), (200, {'odd': 1}, 'went wrong')]:
+            ask('Keep me?', st, **body); out.append(w in box() and 'does not count' in box() and pg.input_value('#t') == 'Keep me?' and A()['n'] == 0 and fits('#askgo'))
+        fake[0] = 'cut'; pg.click('#askgo'); pg.wait_for_function('()=>!N.wait'); out.append('could not reach' in box() and A()['n'] == 0)
+        for st, e, w in [(503, 'setup', 'not switched on'), (403, 'region', 'your country')]: ask('Keep me?', st, error=e); out.append(w in paper() and A()['n'] == 0); pg.click('#back2'); pg.click('#dont')
+        return all(out) or out
+    step('busy, slow, broken, no internet, no key, region: the question stays and does not count', trouble)
+    def away():
+        fresh(); pg.click('#dont'); fake[0] = 'wait'; pg.fill('#t', 'Slow one?'); pg.click('#askgo'); w = pg.is_disabled('#askgo') and 'looking' in box(); pg.click('#other'); pg.wait_for_timeout(100); a = [ev('S.step'), A()['n'], ev('asking')]; pg.click('#dont'); return [w, a, pg.input_value('#t'), pg.inner_text('#askgo')] == [True, ['notes', 0, None], 'Slow one?', 'Ask Bob'] or [w, a]
+    step('leaving while Bob looks does not count', away)
+    def cannot():
+        out = []; n = len(sent)
+        for args, w in [(('undefined', True), 'your own notes'), (('undefined',), 'Upload these notes again'), (('1',), 'no room'), (('({})',), 'can’t look inside')]: fresh(*args); pg.click('#dont'); out.append(w in paper() and pg.locator('#t').count() == 0 and fits('.go'))
+        fresh("{1:'Only this page has words.'}"); pg.click('#dont'); t = paper(); out.append('page 1 of' in t and 'no words from pages 2 and 3' in t); return all(out) and len(sent) == n or [out, t]
+    step('sample file, older notes, full browser, photos', cannot)
+    def upload():
+        ev("()=>{S=fresh();N={};S.step='upload';openSample();const t=S.notes[0].topics;S.notes=[];S.step='upload';job={name:'New',thumbs:[1,2,3,4].map(n=>({n})),topics:t.slice(0,1),pages:[{n:1,text:'One   page with real words on it'},{n:2,text:''},{n:3,text:'y'.repeat(9000)},{n:4,text:'This page is in no topic at all.'}]};keepNotes(job)}")
+        T = ev('S.notes[0].pgText'); a = sorted(T) == ['1', '3'] and T['1'] == 'One page with real words on it' and len(T['3']) == 8000
+        ev("()=>{const real=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(v.includes('real words'))throw new Error('full');real.call(this,k,v)};lost=0;save();window.L=lost;Storage.prototype.setItem=real}"); b = ev('L') == 0 and ev("JSON.parse(localStorage.getItem('remembered-v1')).notes[0].pgText") == 1
+        return a and b or [a, b, sorted(T)]
+    step('upload keeps the words of the topic pages; a full browser drops only them', upload)
+    step('no page errors', lambda: not errors or errors); pg.close()
+
+
 # every line from the middle of the map ends at its topic's box
 JOINED = """()=>{const P=[...document.querySelectorAll('#mm svg.lines path')],B=[...document.querySelectorAll('#mm .me-main>.me-wrapper>.me-parent>.me-tpc')].map(e=>e.getBoundingClientRect());return P.length>0&&P.length===B.length&&P.every((p,i)=>{const e=p.getPointAtLength(p.getTotalLength()).matrixTransform(p.getScreenCTM()),r=B[i];return Math.min(Math.abs(e.x-r.left),Math.abs(e.x-r.right))<4&&e.y>r.top&&e.y<r.bottom})}"""
 
@@ -658,6 +733,7 @@ with sync_playwright() as p:
         rest(browser, size)
         cards(browser, size)
         mind_map(browser, size)
+        ask_bob(browser, size)
         for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
 

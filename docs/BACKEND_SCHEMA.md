@@ -25,6 +25,11 @@ A reply without JSON comes from the server itself, for example a rate limit rule
 
 On localhost the key comes from `.env`; on the public site, from Vercel's settings.
 
+## Ask Bob
+`POST /api/notes-ask` with `{pages:[{n, text}], question, own:[{question, new_situation}]}`. The question has at most 200 letters, the pages at most 130,000 in all. It returns `{result:"answer", answer, quote, page}`, `{result:"hint", about}` (the place in `own`) or `{result:"none"}`. The errors are the same as above; `slow` is over 50 s. Each request costs at most 2 Gemini calls. Every status is tested with a fake Gemini in `tests/notes-ask.test.mjs`; no real Gemini test yet.
+
+The rate limit rule must cover every path that starts with `/api/notes`, so also `/api/notes-ask`.
+
 Known gaps: no limit per visitor yet, and the `sec-fetch-site` check does not stop a script that leaves the header out. So a stranger could use up the free quota. Each request can cost up to 3 Gemini calls.
 
 ## Saved progress (planned)

@@ -22,7 +22,7 @@ test("page and pictures", async () => {
   assert.equal((await ask("/art/none.svg")).status, 404);
 });
 test("private files are not served", async () => {
-  for (const p of ["/.env", "/.env.example", "/.git/config", "/AGENTS.md", "/api/notes.js", "/art/../.env.example", "/art/..%2f.env.example", "/art/..%5c.env.example", "/../index.html/../.env.example"])
+  for (const p of ["/.env", "/.env.example", "/.git/config", "/AGENTS.md", "/api/notes.js", "/api/notes-ask.js", "/art/../.env.example", "/art/..%2f.env.example", "/art/..%5c.env.example", "/../index.html/../.env.example"])
     assert.equal((await ask(p)).status, 404, p);
 });
 test("notes reader answers", async () => {
@@ -31,4 +31,10 @@ test("notes reader answers", async () => {
   assert.equal(none.status, 503); assert.deepEqual(JSON.parse(none.text), { error: "setup" });
   assert.equal((await ask("/api/notes", "POST", "{}", { "sec-fetch-site": "cross-site" })).status, 403);
   assert.equal((await ask("/api/notes", "POST", "x".repeat(4_500_001))).status, 413);
+});
+test("Ask Bob answers", async () => {
+  assert.equal((await ask("/api/notes-ask")).status, 405);
+  const none = await ask("/api/notes-ask", "POST", "{}"); assert.equal(none.status, 503); assert.deepEqual(JSON.parse(none.text), { error: "setup" });
+  assert.equal((await ask("/api/notes-ask", "POST", "{}", { "sec-fetch-site": "cross-site" })).status, 403);
+  assert.equal((await ask("/api/constructor", "POST", "{}")).status, 404);
 });
