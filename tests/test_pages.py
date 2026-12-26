@@ -444,6 +444,95 @@ def rest(browser, size):
     step('sample removed and opened again: no old mix-ups', marks)
     check('medium and small bugs: no page errors ' + '; '.join(errors), not errors); pg.close()
 
+def cards(browser, size):
+    """My own cards in Recall: add, no answer yet, edit, delete, and the marks stay on the right card."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route(re.compile('^https://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
+    def step(name, f):
+        try: r = f(); ok = r is True
+        except Exception as e: r = f'{type(e).__name__} {str(e)[:200]}'; ok = False
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] my cards: ' + name + ('' if ok else f' {r}'))
+        if not ok: failed.append(name)
+    def fresh(typing=False): ev("t=>{S=fresh();N={};mapAt=0;S.typing=t;openSample();nav('nrecall',{nt:0})}", typing)
+    def write(q, a='', page=''):
+        pg.fill('#t', q); pg.fill('#a', a); pg.fill('#pg', page); pg.click('#save')
+    def add(q, a='', page=''): pg.click('#add'); write(q, a, page)
+    def rate(i=0):
+        pg.click('#card' if pg.locator('button#card').count() else '#open'); pg.click(f'[data-r="{i}"]'); pg.click('#next')
+    deck = lambda: ev('deckOf(S.notes[0],0).map(q=>q.question)'); app = lambda: pg.inner_text('#app'); say = lambda: pg.inner_text('.say')
+    B = ['What is the mean?', 'What is the median?', 'What is the mode?']
+    fits = lambda: ev("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.box .go').getBoundingClientRect().bottom<=innerHeight")
+
+    def button():
+        ev("()=>{S=fresh();N={};openSample();nav('notes',{nt:0});study()}"); a = pg.locator('#add').count(); pg.click('[data-m="1"]' if pg.is_enabled('[data-m="1"]') else '[data-m="2"]'); b = pg.locator('#add').count()
+        pg.click('[data-m="0"]'); c = ev(ON_SCREEN, '#add'); pg.click('#add'); d = 'Check it with your notes first' in say() and fits() and 'Back to the ways to study' in app(); pg.click('#other'); return [a, b, c, d, pg.locator('#add').count()] == [0, 0, True, True, 1]
+    step('the button comes only after Recall is chosen', button)
+    def mixed():
+        fresh(); rate(0); seen = ev(ON_SCREEN, '#add'); add('My first?', 'One', '4'); at = pg.inner_text('#count'), pg.inner_text('.fq'); add('My second?', 'Two')
+        d = deck(); pg.reload(); return [seen, at, d, deck() == d] == [True, ('Card 3 of 4, 1 remembered', B[1]), [B[0], 'My first?', B[1], 'My second?', B[2]], True] or [seen, at, d]
+    step('mixed with the cards of Bob, and back to the same card', mixed)
+    def whole():
+        fresh(); add('My first?', 'One', '4'); add('My second?', 'Two'); order = []
+        while pg.locator('#card').count():
+            order.append(pg.inner_text('.fq')); tag = pg.locator('.ownc').count(); pg.click('#card'); t = app()
+            if tag: order[-1] += '|My card' if 'My card' in t else ''; order[-1] += '|page' if 'Page 4 of your notes' in t else ''; order[-1] += '|BAD' if '“”' in t or 'undefined' in t or 'Page  ' in t else ''
+            pg.click('[data-r="0"]'); pg.click('#next')
+        end = 'You remembered 5 of 5' in app(); pg.click('#other'); return end and 'Done 5 of 5' in app() and order == [B[0], 'My first?|My card|page', B[1], 'My second?|My card', B[2]] or order
+    step('a whole round: every card once, no empty page or quote', whole)
+    def typed():
+        fresh(True); on = ev(ON_SCREEN, '#add'); add('My first?', 'One'); pg.fill('#t', 'some words here'); rate(0); tag = pg.inner_text('.ownc'); none = pg.locator('#hint').count(); pg.fill('#t', 'my own answer'); pg.reload(); kept = pg.input_value('#t'); pg.click('#add'); pg.click('#other'); kept2 = pg.input_value('#t')
+        pg.click('#ans'); pg.click('#popyes'); shown = pg.inner_text('#pop'); pg.click('#popno'); pg.click('#open'); t = app(); return [on, tag, none, kept, kept2, 'One' in shown and 'Page' not in shown, 'The answer on your card' in t and 'One' in t and '“”' not in t and 'undefined' not in t] == [True, 'My card', 0, 'my own answer', 'my own answer', True, True]
+    step('Type it: the same cards, no invented hint, words are kept', typed)
+    def waiting():
+        fresh(); pg.click('#add'); pg.fill('#t', 'Why?'); b = pg.inner_text('#save'); pg.click('#save'); d = len(deck()), 'No answer yet' in say(), pg.inner_text('#count'); pg.reload(); pg.click('#add'); l = 'No answer yet: 1' in app()
+        pg.click('[data-n="0"]'); pg.fill('#a', 'Because'); pg.click('#save'); return [b, d, l, len(deck())] == ['Save only the question', (3, True, 'Card 1 of 3'), True, 4]
+    step('only a question: it waits, and is not counted', waiting)
+    def edit():
+        fresh(); hidden = pg.locator('#edit').count(); pg.click('#card'); had = '“' in app(); seen = ev(ON_SCREEN, '#edit'); pg.click('#edit'); same = pg.input_value('#t'), pg.input_value('#pg'); pg.click('#other'); back = pg.locator('#edit').count(), pg.locator('.ownc').count()
+        pg.click('#edit'); pg.click('#save'); none = pg.locator('.ownc').count(); pg.click('#edit'); pg.fill('#a', ''); off = pg.inner_text('#save'); pg.fill('#a', 'My words'); pg.click('#save'); t = app(); pg.reload(); pg.click('#card') if pg.locator('button#card').count() else None; t2 = app()
+        ok = all('Edited by me' in x and 'My words' in x and 'Page 1 of your notes' in x and '“' not in pg.inner_text('#card') for x in (t, t2)); return [hidden, had, seen, same, back, none, off, ok, ev("SAMPLE[0].recall[0].answer!=='My words'")] == [0, True, True, (B[0], '1'), (1, 0), 0, 'Write the answer first', True, True] or [hidden, had, seen, same, back, none, off, ok]
+    step('edit: only after turning over, no old quote, the sample itself is not changed', edit)
+    def marks():
+        fresh(); add('My first?', 'One'); [rate(i) for i in (0, 1, 2)]   # Bob 0: all, mine: some, Bob 1: not yet
+        ev("nav('nrecall',{nt:0})"); pg.click('#card'); pg.click('#edit'); pg.click('#del'); asks = pg.locator('#pop').count(); pg.click('#popno'); still = len(deck()); pg.click('#del'); pg.click('#popyes')
+        g = ev('S.notes[0].prog[0].got'); m = ev("mixups().filter(x=>x.set).map(x=>x.q)"); add('My new?', 'Two'); return [asks, still, deck(), g, m, ev('S.notes[0].cards[0].own.map(x=>x.id)')] == [1, 4, ['What is the median?', 'My first?', 'What is the mode?', 'My new?'], {'m1': 1, '1': 2}, [B[1]], ['m1', 'm2']] or [asks, still, deck(), g, m]
+    step('delete asks first, and the marks stay on the right cards', marks)
+    def one():
+        fresh()
+        for _ in range(2): pg.click('#card') if pg.locator('button#card').count() else None; pg.click('#edit'); pg.click('#del'); pg.click('#popyes')
+        pg.click('#card'); pg.click('#edit'); return len(deck()) == 1 and pg.locator('#del').count() == 0 and 'the only one with an answer' in app()
+    step('the last card with an answer stays', one)
+    def reuse():
+        fresh(); add('A?', 'One'); rate(0); rate(2); ev("nav('nrecall',{nt:0})"); rate(0); pg.click('#card'); pg.click('#edit'); pg.click('#del'); pg.click('#popyes'); add('B?', 'Two'); return ev("[S.notes[0].cards[0].own[0].id,S.notes[0].prog[0].got.m2===undefined&&S.notes[0].prog[0].got.m1===undefined,mixups().some(x=>x.q==='B?')].join()") == 'm2,true,false'
+    step('a new card never takes the marks of a deleted one', reuse)
+    def limits():
+        fresh(); pg.click('#add'); pg.fill('#t', 'q' * 300); a = len(pg.input_value('#t')); n = pg.inner_text('#nt'); ev("document.querySelector('#a').focus()"); pg.keyboard.insert_text('a' * 300); b = len(pg.input_value('#a')); pg.fill('#pg', '99'); pg.click('#save'); err = 'from 1 to 8' in pg.inner_text('#pgerr') and ev(ON_SCREEN, '#pgerr') and len(deck()) == 3
+        pg.fill('#pg', ''); ev("()=>{const s=S.notes[0];s.cards={0:{own:Array.from({length:20},(_,i)=>({id:'m'+(i+1),q:'Q'+i,a:'A',pg:0})),next:21}};delete s.prog[0].form;save();nav('nrecall',{nt:0})}"); row = fits(); pg.click('#add'); full = pg.locator('#save').count() == 0 and '20 cards' in app() and pg.locator('#other').count() == 1
+        return [a, n, b, err, row, full] == [200, '200 of 200', 160, True, True, True] or [a, n, b, err, row, full]
+    step('limits: letters, page number, 20 cards', limits)
+    def draft():
+        fresh(); pg.click('#add'); pg.fill('#t', 'Half a question'); pg.reload(); a = pg.input_value('#t'); pg.click('#other'); pg.click('#add'); return a == pg.input_value('#t') == 'Half a question'
+    step('a half-written card is kept after a refresh', draft)
+    def safe():
+        fresh(); x = '<img src=x onerror="window.bad=1">'; add(x, x); add(x); ev("nav('nrecall',{nt:0})"); rate(0); pg.click('#card'); a = x in pg.inner_text('#card'); pg.click('#edit'); pg.click('#del'); b = x in pg.inner_text('#pop'); pg.click('#popno'); pg.click('#other'); pg.click('[data-r="2"]'); pg.click('#next'); ev("go('stuck')"); pg.click('#app [data-k] >> nth=0'); c = x in app(); return a and b and c and ev('window.bad===undefined')
+    step('text from the student is shown as text', safe)
+    def old():
+        ev("()=>{S=fresh();N={};S.notes=JSON.parse(JSON.stringify([{id:'n1',name:'Old',theme:'',pages:[{n:1},{n:2}],topics:SAMPLE.slice(0,1),prog:{0:{got:{0:0,2:1},order:false,at:0,done:0}}}]));S.nid='n1';S.nt=0;save()}"); pg.reload(); ev("nav('notes',{nid:'n1',nt:0});study()"); a = 'Done 2 of 3' in app(); ev("nav('nrecall')"); ev('t=>{const q=S.notes[0].topics[0].recall[0];delete q.answer;render()}'); pg.click('#card'); return a and 'Mean: add all the values' in app() and '“' not in pg.inner_text('#card')
+    step('old saved notes still open, with their marks', old)
+    def reset():
+        fresh(); add('A?', 'One'); rate(0); ev("go('map')"); pg.click('#reset'); pg.locator('#pop button').last.click(); return ev("deckOf(S.notes[0],0).length===4&&!Object.keys(S.notes[0].prog).length")
+    step('Reset clears the marks and keeps the cards', reset)
+    def no_room():
+        fresh(); ev("()=>{const p=Storage.prototype;window.put=p.setItem;p.setItem=()=>{throw new Error('full')}}"); pg.click('#add'); told = "can’t be saved" in pg.inner_text('#pop'); pg.click('#popno'); write('A?', 'One'); ok = len(deck()) == 4; ev('()=>{Storage.prototype.setItem=window.put;lost=0}'); return told and ok
+    step('browser full: the message shows and the card stays', no_room)
+    def back():
+        fresh(); pg.click('#add'); pg.go_back(); a = ev('S.step'); pg.go_forward(); b = ev('S.step'); ev("go('map')"); pg.go_back(); return [a, b, ev('S.step')] == ['nrecall', 'ncard', 'ncard']
+    step('Back and Forward of the browser', back)
+    def tabs():
+        fresh(); add('A?', 'One'); rate(0); ev("()=>{const s=JSON.parse(localStorage.getItem(KEY));s.notes[0].cards[0].own=[];localStorage.setItem(KEY,JSON.stringify(s));sync()}"); return pg.inner_text('.fq') == B[1] and pg.inner_text('#count') == 'Card 2 of 3, 1 remembered'
+    step('a card deleted in another tab', tabs)
+    step('no page errors', lambda: not errors or errors); pg.close()
+
 def map_moves(browser, size, motion):
     """The island map has two layers, background and islands. Opened from another page it stands still at once; on the map both layers slide together."""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion=motion); pg.set_default_timeout(10000)
@@ -472,6 +561,7 @@ with sync_playwright() as p:
         run(browser, size)
         serious(browser, size)
         rest(browser, size)
+        cards(browser, size)
         for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
 
