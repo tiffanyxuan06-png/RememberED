@@ -46,6 +46,42 @@ def run(browser, size):
     if ev('phone()'):
         ev("go('home')"); pg.click('#tut'); check('phone tutorial speaks of the menu, not tabs', 'tabs' not in pg.inner_text('.tl')); pg.click('#popno')
 
+    # the question is the biggest text on its card: bigger than the page title and the other text around it
+    small = []
+    for step in ['pre', 'guess', 'case', 'teach', 'apply', 'remember', 'ppre', 'pguess', 'pcase', 'pteach', 'papply', 'premember', 'nrecall', 'norder', 'nteach', 'stuck']:
+        start(**CASE, last='plants' if re.match('p[^r]|ppre|prem', step) else 'case', pl=PLANTS); ev('openSample()'); ev("s=>{S.typing=true;nav(s,{nt:s==='norder'?S.notes[0].topics.findIndex(t=>t.steps):0})}", step)
+        if step == 'stuck': pg.click('#app [data-k] >> nth=0')
+        if not ev("""()=>{const z=e=>parseFloat(getComputedStyle(e).fontSize),q=[...document.querySelectorAll('.in .ask')],o=[...document.querySelectorAll('.in :is(h1,p:not(.ask),label:not(.ask))')];
+            return q.length>0&&q.every(e=>z(e)>=Math.max(...o.map(z))&&+getComputedStyle(e).fontWeight>=700)}"""): small.append(step)
+    check('the question is the biggest text on its card ' + ', '.join(small), not small)
+
+    # My Journal: behind the card is the island of the tab, with the look the student chose for the notes
+    start(step='map'); ev("openSample();S.notes[0].theme='snow';nav('card')"); got = []
+    behind = "[document.querySelector('main').className,...[...document.querySelectorAll('.isles img')].map(i=>i.src.split('/').pop())].join(' ')"
+    for i in [0, 1, 2]: pg.click(f'[data-w="{i}"]'); got.append(ev(behind))
+    a, z = ev("""()=>{const e=S.explain,l=S.last,o=[false,true].map(x=>{S.explain=x;S.last='case';render();return document.querySelector('#app .board').innerText.replace(/\\s+/g,' ')});S.explain=e;S.last=l;render();return o}""")
+    check('My Journal: Mei is back on the board only after Bob was taught', 'Mei?' in a and '4 in the report' in a and 'NaN' not in a and 'Mei S03 NaN' in z and '5 in the report' in z)
+    check('My Journal: each tab shows its own island ' + str(got), got == ['sc-class', 'sc-icy', 'sc-isle isl-t-snow.webp'])
+    ev("S.notes[0].theme='lab';render()"); check('My Journal: a new look for the notes shows at once', ev(behind) == 'sc-isle isl-t-lab.webp')
+    pg.wait_for_function("()=>[...document.querySelectorAll('.isles img')].every(i=>i.complete&&i.naturalWidth)")
+    check('My Journal: the island is not behind the card or Bob', ev("(()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),i=r('.isles img'),p=r('.paper'),b=r('.box');return i.width>100&&i.left>=0&&i.right<=p.left+1&&i.bottom<=b.top+1})()"))
+    # What happened: the way back to the clues does not look like one of the causes, and still works
+    for name, st, to, saved in [('Mei', 'diag', 'case', {**CASE, 'diag': None}), ('Plants', 'pdiag', 'pcase', dict(last='plants', pl=PLANTS))]:
+        start(step=st, **saved)
+        check(f'{name}: Look at the clues again does not look like a choice', ev("(()=>{const e=document.querySelector('#clues'),u=getComputedStyle(e),c=getComputedStyle(document.querySelector('#o button'));return u.borderTopWidth==='0px'&&c.borderTopWidth!=='0px'&&u.backgroundColor!==c.backgroundColor&&e.offsetHeight>=44})()"))
+        pg.click('#clues'); check(f'{name}: Look at the clues again opens the clues', ev('S.step') == to)
+    # own notes: the helper buttons do not look like the choices above them
+    for name, step, js, sel in [('Recall: Choose another way to study', 'nrecall', 'N.open=true;render()', '#other'), ('Teach Bob: Choose another way to study', 'nteach', '', '#other'),
+                                ('Back to my roadmap', 'notes', 'N={study:true};render()', '#road'), ('Remove these notes', 'notes', '', '#del')]:
+        sample(step); ev('j=>(0,eval)(j)', js)
+        check(name + ' does not look like a choice', ev("s=>{const e=document.querySelector(s),u=getComputedStyle(e);return u.borderTopWidth==='0px'&&u.backgroundColor==='rgba(0, 0, 0, 0)'&&e.offsetHeight>=44&&!!e.onclick}", sel))
+    sample('nrecall'); pg.click('#other'); pg.click('#road'); check('own notes: the helper buttons still lead back to the roadmap', pg.locator('.road').count() == 1)
+    pg.click('#del'); check('Remove these notes still asks first', pg.locator('#popyes').count() == 1 and ev('S.notes.length') == 1); pg.click('#popno')
+    # Put in order: taking a step back does not look like one of the choices
+    sample('norder', ev('SAMPLE.findIndex(t=>t.steps)')); n = pg.locator('#app [data-s]').count(); pg.click('#app [data-s] >> nth=0')
+    check('Put in order: the undo button does not look like a choice', ev("(()=>{const u=getComputedStyle(document.querySelector('#undo')),c=getComputedStyle(document.querySelector('#app [data-s]'));return u.borderTopWidth==='0px'&&c.borderTopWidth!=='0px'&&u.backgroundColor!==c.backgroundColor&&document.querySelector('#undo').offsetHeight>=44})()"))
+    pg.click('#undo'); check('Put in order: undo gives the step back', pg.locator('#app [data-s]').count() == n and not pg.locator('#undo').count())
+
     # the result of a click must be on screen, also on a phone
     start(step='pre'); pg.click('#q1 button >> nth=0'); seen('basics check, note for question 2', '#f1')
     start(**{**CASE, 'clues': []}, step='case')
@@ -120,6 +156,48 @@ def run(browser, size):
     start(step='upload'); sent = []; pg.on('request', lambda r: sent.append(r.url)); seen('upload: Try a sample file', '#sample'); pg.click('#sample')
     check('upload: the sample opens, labelled, nothing is sent', ev('S.step') == 'notes' and 'Sample file' in pg.inner_text('#app') and not [u for u in sent if '/api/' in u or u.startswith('http')])
     ev("go('upload')"); pg.click('#sample'); check('upload: the sample is added only once', ev('S.notes.filter(x=>x.sample).length') == 1)
+
+    # the file button is on the board, the sample is below it, and a real file still needs the tick box
+    ev("()=>{job=null;nav('upload')}"); seen('upload: the file button', '#choose')
+    check('upload: file on the board, sample below it', ev("document.querySelector('.board #sample').getBoundingClientRect().top>=document.querySelector('.board #choose').getBoundingClientRect().bottom") and pg.locator('.box .go').count() == 0)
+    picked = []; pg.on('filechooser', lambda c: picked.append(1)); pg.click('#choose'); pg.wait_for_timeout(200)
+    check('upload: no file without the tick box, which gets the focus', not picked and ev('document.activeElement.id') == 'ok18')
+    pg.check('#ok18')
+    with pg.expect_file_chooser(): pg.click('#choose')
+    check('upload: the file button opens the file window after the tick', pg.inner_text('#choose') == 'Choose a file')
+    ev("()=>{job={err:'size',file:'a.pdf'};nav('upload')}"); check('upload: an error keeps both buttons, once', pg.inner_text('.board #choose') == 'Choose a smaller file' and pg.locator('#sample').count() == 1); ev('job=null')
+    ev("()=>{job={file:'a.pdf',stage:'',pc:5,name:'a',theme:'',thumbs:[],ctl:new AbortController()};nav('upload')}")
+    check('reading: the island button is a picture with a name', pg.inner_text('#isle') == '' and pg.get_attribute('#isle', 'aria-label') == 'Choose your island')
+    pg.click('#isle'); pg.click('#pop [data-l="3"]'); pg.click('#popno'); check('reading: the picture shows the new island', 'snow' in pg.get_attribute('#isle img', 'src'))
+    check('reading: Stop does not look like the other buttons', ev("getComputedStyle(document.querySelector('#stop')).borderTopWidth") == '0px'); pg.click('#stop'); check('reading: Stop goes back to the file button', pg.locator('#choose').count() == 1 and ev('job') is None)
+
+    # upload other notes from the roadmap: keep, stay, or remove (asked twice)
+    names = lambda: ev("S.notes.map(x=>x.name).join()"); start(step='map'); ev("()=>{job=null;S.notes=[];openSample();S.notes.push({...S.notes[0],id:'n2',sample:false,name:'<b>Week 4</b>',prog:{}});nav('notes',{nid:'n2',nt:-1})}")
+    seen('roadmap: Upload other notes', '#more'); check('roadmap: says Saved', pg.inner_text('.saved') == 'Saved')
+    check('notes: Change island is a picture with a name', pg.inner_text('#isle') == '' and pg.get_attribute('#isle', 'aria-label') == 'Change island')
+    pg.click('#more'); check('other notes: the question shows the name as text', 'Keep “<b>Week 4</b>”?' in pg.inner_text('#pop')); check('other notes: remove does not look like a choice', ev("getComputedStyle(document.querySelector('#popdel')).borderTopWidth") == '0px')
+    pg.click('#popno'); check('other notes: stay changes nothing', ev('S.step') == 'notes' and ev('document.activeElement.id') == 'more')
+    pg.click('#more'); pg.click('#popdel'); check('other notes: remove asks again', 'be undone' in pg.inner_text('#pop') and ev('S.notes.length') == 2); pg.click('#popno'); check('other notes: no keeps them', ev('S.notes.length') == 2 and ev('S.step') == 'notes')
+    ev("job={err:'net',file:'old.pdf'}"); pg.click('#more'); pg.click('#popyes'); check('other notes: keep goes to a clean upload page', ev('S.step') == 'upload' and ev('S.notes.length') == 2 and 'Upload my notes' in pg.inner_text('.in'))
+    pg.reload(); check('other notes: both sets are there after a reload', names() == 'Statistics week 3,<b>Week 4</b>')
+    ev("nav('notes',{nid:'n2',nt:-1})"); pg.click('#more'); pg.click('#popdel'); pg.click('#popyes'); check('other notes: remove takes only this set', ev('S.step') == 'upload' and names() == 'Statistics week 3')
+    ev("()=>{lost=2;openSample()}"); check('roadmap: no Saved when the browser cannot save', pg.locator('.saved').count() == 0); ev('lost=0')
+
+    # the 18+ question: box 2 is asked once, and the choice counts only when pages go to Google (here: to nobody)
+    boxes = lambda: ev("['ok18','keep18','ask18'].filter(x=>document.getElementById(x)).join()"); ready = lambda: pg.inner_text('#choose') == 'Choose a file'
+    send = "e=>{window.sent=0;window.fetch=()=>{sent++;return e?Promise.reject(new TypeError('x')):new Promise(()=>{})};const c=document.createElement('canvas');c.width=c.height=9;c.toBlob(b=>{const d=new DataTransfer();d.items.add(new File([b],'a.png',{type:'image/png'}));document.querySelector('#file').files=d.files;document.querySelector('#file').dispatchEvent(new Event('change'))})}"
+    def upload(err=False): ev(send, err); pg.wait_for_function('()=>window.sent>0'); err and pg.wait_for_selector('#retry')
+    def new18(**s): ev('()=>{if(job)job.ctl.abort();job=null;agree=[false,false]}'); start(step='upload', **s)
+    new18(); check('18+: two boxes the first time, none ticked', boxes() == 'ok18,keep18' and not pg.is_checked('#ok18') and not pg.is_checked('#keep18') and not ready())
+    pg.check('#keep18'); check('18+: box 2 alone is not enough', not ready()); pg.uncheck('#keep18'); pg.check('#ok18'); check('18+: box 1 alone is enough', ready())
+    ev("nav('map');nav('upload')"); check('18+: looking at the page decides nothing', boxes() == 'ok18,keep18' and ev('S.keep18===undefined'))
+    upload(); pg.click('#stop'); check('18+: only box 1 ticked: box 2 is gone, box 1 is asked again', boxes() == 'ok18' and not pg.is_checked('#ok18') and not ready())
+    pg.check('#ok18'); upload(); pg.click('#stop'); check('18+: asked again for every upload', boxes() == 'ok18' and not ready())
+    pg.check('#ok18'); upload(True); check('18+: the same file can be sent again without a new tick', not pg.is_checked('#ok18')); n18 = ev('sent'); pg.click('#retry'); pg.wait_for_function('n=>window.sent>n', arg=n18); pg.wait_for_selector('#retry')
+    new18(); pg.check('#ok18'); pg.check('#keep18'); upload(); pg.click('#stop'); check('18+: both ticked: no boxes, a reminder, ready', boxes() == 'ask18' and ready() and 'nothing private' in pg.inner_text('.in'))
+    pg.reload(); ev("nav('upload')"); check('18+: remembered after a reload', boxes() == 'ask18' and ready())
+    pg.click('#ask18'); check('18+: the student can get the boxes back', boxes() == 'ok18,keep18' and not ready())
+    new18(ok18=True); check('18+: a tick from before this change is asked once more', boxes() == 'ok18,keep18' and not ready()); ev('job=null')
 
     # Recall, both ways: "Not yet" comes back once, and Bob only promises that when it is true
     for way, name in enumerate(['flashcards', 'typing']):

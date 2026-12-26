@@ -21,6 +21,7 @@ Never use colour alone: a kept, missing or wrong row also says so in words or wi
 
 ### Fonts
 - Headings and logo: IM Fell DW Pica, 34 px. Never put numbers in it, they are hard to read.
+- The question a student must answer: Averia Sans Libre bold, 27 px (22 px when it is long or the card has two; 19 and 17 px on phones). It is the biggest text on its card, so the page title above it is small (21 px, 17 px on phones).
 - Bob and body text: Averia Serif Libre, 18 px.
 - Labels, answers, buttons: Averia Sans Libre, 15 to 19 px.
 - Tables and code: Courier Prime, 17 px (13 px in phone tables).
