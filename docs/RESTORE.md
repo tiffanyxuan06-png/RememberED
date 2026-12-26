@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Phase 7: demo video script" | New `docs/VIDEO_SCRIPT.md`. The game is not changed |
 | 26 Dec | "Phase 7: write-up for Devpost" | New `docs/WRITEUP.md`. The game is not changed |
 | 26 Dec | "Let students go on when Bob misses good words" | After two tries with the right rule, Teach Bob shows "I explained it, continue" in Mei and Plants (`ownBtn`). The log says so. Tests in `tests/test_pages.py`, one line in the test kit |
 | 26 Dec | "Bob hears that plants can't make enough" | `PPTS`: "can't make enough" (also "cant" and "cannot") counts as used faster than made. Four tests in `tests/test_flow.py` |
