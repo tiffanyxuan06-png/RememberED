@@ -63,6 +63,12 @@ def run(browser, size):
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg textarea'); seen('copying blocked: the log as text', '#msg textarea')
 
+    # "The answer" for Say why: the bold text alone gets all three ticks from Bob's own judging, and does not give away the rule
+    for name, st, judge, saved in [('Mei', 'teach', 'points', {**CASE, 'text': ''}), ('Plants', 'pteach', 'ppoints', dict(last='plants', pl={**PLANTS, 'text': ''}))]:
+        start(step=st, **saved); pg.click('#ans'); pg.click('#popyes'); told = pg.inner_text('#pop .code'); whole = pg.inner_text('#pop')
+        check(f'{name}: The answer gets 3 of 3 from Bob', ev(f't=>{judge}(t).filter(x=>x.ok).length', told) == 3)
+        check(f'{name}: The answer does not show the rule yet', not re.search(r'how ?=|student_id|sugar made:', whole, re.I)); seen(f'{name}: button under The answer', '#popno'); pg.click('#popno')
+
     # a good answer in words Bob does not know: after two tries with the right rule the student can go on, and the log says so
     for name, st, what, saved in [('Mei', 'teach', '', {**CASE, 'text': 'Start from the class list and leave her score empty.'}),
                                   ('Plants', 'pteach', 'plants-', dict(last='plants', pl={**PLANTS, 'text': 'They spent more than they earned.'}))]:
@@ -84,6 +90,22 @@ def run(browser, size):
     start(step='pteach', last='plants', pl=PLANTS); pg.click('#run'); pg.click('[data-f=a][data-v=less]'); pg.click('[data-f=b][data-v=more]'); pg.click('#run'); seen('plants: why the rule is wrong', '.note.no')
     start(step='apply', explain=True); pg.click('[data-f=how][data-v=outer]'); pg.click('#run'); pg.wait_for_selector('#out pre'); seen('library: why the rule is wrong', '.note.no')
     if not ev('phone()'): check('library: the imitation label is not cut off', ev("(()=>{const b=document.querySelector('.board');return b.scrollHeight<=b.clientHeight})()"))
+    # the library: the first table in the line of code is the picture on the left, and only one choice is right in each order
+    line = lambda: re.match(r'(\w+)\.merge\((\w+)', pg.inner_text('#app .in p.c')).groups()
+    pics = lambda: tuple(ev("[...document.querySelectorAll('.tabs .sheet')].map(e=>[e.getBoundingClientRect().left,e.querySelector('.l').textContent]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])"))
+    ROWS = {'inner': ['B1', 'B2'], 'left': ['B1', 'B2', 'B3'], 'right': ['B1', 'B2', 'B9'], 'outer': ['B1', 'B2', 'B3', 'B9']}   # with books first
+    for step in ('apply', 'remember'):
+        for n in (0, 1):
+            order = ('books', 'loans') if (n + (step == 'remember')) % 2 else ('loans', 'books'); want = 'left' if order[0] == 'books' else 'right'; good = True
+            for how in ('inner', 'left', 'right', 'outer'):
+                start(**CASE, step=step, explain=True, apply=step == 'remember', tries=dict(teach=1, apply=n, remember=n))
+                good &= line() == pics() == order; pg.click(f'[data-f=how][data-v={how}]')
+                if step == 'remember': pg.fill('#why', 'every book must stay')
+                pg.click('#run'); pg.wait_for_selector('#out pre'); same = how if order[0] == 'books' else {'left': 'right', 'right': 'left'}.get(how, how)
+                good &= sorted({x['book_id'] for x in ev('N.res.rows')}) == ROWS[same] and (pg.locator('#next').count() == 1) == (how == want) and pics() == order
+            check(f'library, {step}, {order[0]} first: pictures match the line, only {want} is right', good)
+    start(**CASE, step='apply', explain=True); pg.click('[data-f=how][data-v=left]'); pg.click('#run'); pg.click('#again')
+    check('library: Try again swaps the line and the pictures', line() == pics() == ('books', 'loans')); seen('library: the swapped tables', '.tabs .sheet .l')
     start(step='house', explain=True, apply=True, due=True); seen('Bob\'s Home: the state of the roof now', '.st.on span')
     ev("()=>{S.ok18=true;job={file:'a.pdf',bad:[2],topics:SAMPLE,pages:[1,2],thumbs:[1,2].map(n=>({n,img:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}))};go('upload')}")
     check('the page Bob cannot read stays inside its card', ev("(()=>{const c=document.querySelector('.pg.no');return c.scrollHeight<=c.clientHeight+1})()")); ev('job=null')
@@ -195,9 +217,33 @@ def run(browser, size):
     check('pandas is asked for again after a failure', ev('n') == 2)
     check('no page errors', not errors); pg.close()
 
+def map_moves(browser, size, motion):
+    """The island map has two layers, background and islands. Opened from another page it stands still at once; on the map both layers slide together."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion=motion); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.route(re.compile('^https://'), lambda r: r.abort()); pg.goto(URL)
+    def press(setup, sel):   # press the button like a person does (it has the focus), then look at once: how many layers slide, and are they in the same place
+        pg.evaluate("s=>{S=fresh();N={};mapAt=0;openSample();(0,eval)(s);document.getAnimations().forEach(a=>{try{a.finish()}catch{}})}", setup)
+        if sel == '#navMap' and not pg.is_visible(sel): pg.click('#menu')
+        return pg.evaluate("""s=>{const b=document.querySelector(s);b.focus();b.click();const T=[...document.querySelectorAll('main .track')],x=T.map(t=>Math.round(new DOMMatrix(getComputedStyle(t).transform).m41));
+            return{step:S.step,at:mapAt,slides:document.getAnimations().filter(a=>a.transitionProperty==='transform'&&T.includes(a.effect.target)).length,together:x.length===2&&x[0]===x[1],moved:x[0]<0}}""", sel)
+    name = lambda t: f'[{size[0]}{", less motion" if motion == "reduce" else ""}] map: {t}'
+    def check(t, ok):
+        print(('PASS ' if ok else 'FAIL ') + name(t))
+        if not ok: failed.append(name(t))
+    for t, setup, sel in [('Go to my notes in the journal', "S.last='notes';go('card')", '#go'), ('Go to the islands on Home', "mapAt=1;go('home')", '#explore'), ('Back from My mix-ups', "mapAt=1;nav('stuck',{back:'map'})", '#back'),
+                          ('Island Map tab', "mapAt=1;go('card')", '#navMap'), ('Island Map tab from the notes', "mapAt=1;openSet(S.notes[0])", '#navMap')]:
+        check(t + ': the notes islands are there at once', press(setup, sel) == dict(step='map', at=1, slides=0, together=True, moved=True))
+    for t, at, sel in [('My notes island', 0, '#mynotes'), ('right arrow', 0, '#sr'), ('left arrow', 1, '#sl')]:
+        r = press(f"mapAt={at};go('map')", sel)
+        check(t + (': no slide' if motion == 'reduce' else ': both layers slide together'), r['together'] and r['at'] == 1 - at and r['slides'] == (0 if motion == 'reduce' else 2))
+    check('no page errors', not errors); pg.close()
+
 with sync_playwright() as p:
     browser = getattr(p, args.browser).launch()
-    for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]: run(browser, size)
+    for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
+        run(browser, size)
+        for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
 
 print(f'\n{len(failed)} failed' if failed else '\nAll checks passed')

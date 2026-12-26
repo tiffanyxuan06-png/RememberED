@@ -4,6 +4,9 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Bug 3: The library pictures swap with the line of code" | `transfer()`: the first table in the line is the picture on the left, also in the review. The answers are not changed. Tests in `tests/test_pages.py` |
+| 26 Dec | "Bug 2: The island map opens in the right place at once" | `slide(v,jump)` in `V.map`: a map opened from another page does not slide any more, so the background and the islands never overlap. The arrows and My notes on the map still slide. Tests in `tests/test_pages.py` (`map_moves`) |
+| 26 Dec | "Bug 1: The answer covers all three ideas for Mei" | The bold text of The answer in Teach Bob, step 1 (`V.teach`) now says why Mei vanished, to keep every student, and to match on the unique student ID. Bob's judging is not changed. Tests in `tests/test_pages.py` |
 | 26 Dec | "Prompt 08: final check, bring the docs up to date" | Video script uses "Try a sample file" instead of the Console. Handoff, plan ticks, README, `docs/APP_FLOW.md` and `docs/TRD.md` match the live game (`78fe3e4`). The game is not changed |
 | 26 Dec | "Offer the sample file on the upload page" | "Try a sample file" is on the board of Upload my notes, not only after an error (`V.upload`). Three tests in `tests/test_pages.py` |
 | 26 Dec | "Phase 7: demo video script" | New `docs/VIDEO_SCRIPT.md`. The game is not changed |
