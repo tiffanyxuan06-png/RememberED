@@ -726,14 +726,73 @@ def palace(browser, size):
             out.append(ev(ON_SCREEN, '#inside') and a[2] <= p[0] + 1 and a[3] <= b[1] + 4 and a[2] - a[0] >= 44 and a[3] - a[1] >= 38 and pg.locator('#inside').count() == 1 and fits())
         c('#inside'); return out + [h1()] == [True] * 3 + ['Memory palace'] or out
     step('Go inside is beside the house, between the island and the paper, and opens the hall', inside)
+    def press2(sel): bx = pg.locator(sel).bounding_box(); pg.mouse.dblclick(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2)
+    MANY = "for(let i=1;i<9;i++)S.notes.push({...JSON.parse(JSON.stringify(S.notes[0])),id:'n'+i,name:i===4?'<img src=x onerror=alert(1)> a very long name of a set of notes':'Notes '+i})"
+    names = lambda: pg.locator('.hdoor').all_inner_texts()
     def empty():
-        ev("()=>{S=fresh();N={};go('nhall')}"); a = 'no door' in paper() and pg.locator('.hdoor').count() == 0 and fits(); c('#tomap'); b = ev('S.step'); ev("go('nhall')"); c('#out'); return [a, b, ev('S.step')] == [True, 'map', 'house']
-    step('no notes: a kind hall, and the way to the map', empty)
+        ev("()=>{S=fresh();N={};go('nhall')}"); a = [names(), pg.locator('.hdoor.shut').count(), 'Closed' in paper(), fits()]; c('#next'); b = ev('S.step'); ev("go('nhall')"); c('[data-o="1"]'); d = ev('S.step'); ev("go('nhall')"); c('#tomap'); e = ev('S.step'); ev("go('nhall')"); c('#out')
+        return [a, b, d, e, ev('S.step')] == [[['Data Wrangling', 'Plants'], 2, True, True], 'pre', 'ppre', 'map', 'house'] or [a, b, d, e]
+    step('no notes: two closed demo doors that lead to the cases', empty)
     def hall():
-        ev("()=>{S=fresh();N={};openSample();const s=S.notes[0];for(let i=1;i<5;i++)S.notes.push({...JSON.parse(JSON.stringify(s)),id:'n'+i,name:i===4?'<img src=x onerror=alert(1)> a very long name of a set of notes':'Notes '+i});S.nid='';go('nhall')}")
-        a = [pg.locator('.hdoor').count(), pg.locator('.in .q').count(), fits(), ev(ON_SCREEN, '.hdoor')]; c('[data-s="4"]'); b = [pg.locator('.hdoor').count(), pg.locator('.hdoor.on').inner_text().startswith('<img src=x'), fits()]; c('#next'); d = [ev('S.nid'), h1()]
-        ev("go('nhall')"); c('[data-s="0"]'); c('[data-o="2"]'); return a + b + d + [ev('S.nid')] == [3, 5, True, True, 2, True, True, 'n4', 'Bedroom', 'n2'] or [a, b, d]
-    step('one door for each set of notes, three at a time, and long or strange names stay text', hall)
+        room(0, MANY); ev("go('nhall')"); a = [len(names()), names()[4].startswith('<img src=x'), fits(), pg.is_visible('#hr'), pg.is_visible('#hl'), ev(ON_SCREEN, '#hr'), 'more doors' in pg.inner_text('#hr')]
+        for _ in range(9):
+            if not pg.is_visible('#hr'): break
+            c('#hr'); pg.wait_for_timeout(60)
+        b = [ev(ON_SCREEN, '[data-o="10"]'), pg.is_visible('#hr'), pg.is_visible('#hl')]; c('[data-s="8"]'); d = [ev(ON_SCREEN, '[data-o="8"]'), pg.locator('.hdoor.on').inner_text()]; c('#next'); e = ev('S.nid'); ev("go('nhall')"); g = ev(ON_SCREEN, '.hdoor.on'); c('.hdoor.on')
+        return [a, b, d, e, g, ev('S.nid')] == [[11, True, True, True, False, True, True], [True, False, True], [True, 'Notes 8'], 'n8', True, 'n8'] or [a, b, d, e, g]
+    step('many notes: the wall slides with the arrows, and every door can be reached', hall)
+    def slide():
+        room(0, MANY); ev("go('nhall')"); bx = pg.locator('#wall').bounding_box(); x, y = bx['x'] + bx['width'] * .7, bx['y'] + bx['height'] * .6; at = lambda: ev("$('wall').scrollLeft")
+        pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x - 60, y, steps=4); pg.mouse.move(x - 120, y, steps=4); pg.mouse.up(); a = [at() > 100, ev('S.step')]; pg.mouse.wheel(0, 300); pg.wait_for_timeout(120); b = at() > 350
+        pg.locator('[data-o="10"]').focus(); d = ev(ON_SCREEN, '[data-o="10"]'); pg.keyboard.press('Enter'); e = ev('S.step'); return [a, b, d, e] == [[True, 'nhall'], True, True, 'ppre'] or [a, b, d, e, at()]
+    step('the wall slides with the mouse, the wheel and the keyboard, and a drag opens no door', slide)
+    def few():
+        room(); ev("go('nhall')"); return [len(names()), pg.is_visible('#hr'), pg.is_visible('#hl')] == [3, False, False]
+    step('three doors fit on the wall: no arrows', few)
+    def removed():
+        room(0, "S.notes[0].pal={0:{0:{c:0,w:'secret story'}}};S.notes.push({...JSON.parse(JSON.stringify(S.notes[0])),id:'b',name:'Second'})"); ev("go('nhall')"); a = names(); ev("openSet(S.notes[0])"); c('#del'); c('#popyes'); ev("go('nhall')"); b = names(); d = ev("JSON.stringify(S).split('secret story').length-1"); pg.reload(); e = names()
+        ev("openSet(S.notes[0])"); c('#del'); c('#popyes'); ev("go('nhall')"); f = names(); pg.go_back(); pg.go_back(); pg.go_back(); return [a[1], b, d, e, f, 'secret' in ev("localStorage.getItem(KEY)")] == ['Second', ['Second', 'Data Wrangling', 'Plants'], 1, ['Second', 'Data Wrangling', 'Plants'], ['Data Wrangling', 'Plants'], False] or [a, b, d, e, f]
+    step('remove notes: the door, its rooms and its stories are gone', removed)
+    def demo(id, solve, titles):
+        def f():
+            ev("([id,x])=>{S=fresh();N={};(0,eval)(x);save();go('nhall')}", [id, solve]); roof = ev('hz()'); before = ev("JSON.stringify([S.pre,S.log,S.pl||0,S.explain])"); pg.locator('.hdoor', has_text=titles[0]).click(); out = []
+            for n in range(3):
+                cards = ev('noteSet().topics[S.nt].recall.length'); ok = ev("noteSet().topics[S.nt].recall.every(x=>x.question&&x.answer&&!/undefined/.test(x.question+x.answer))")
+                for k in range(cards): c('#addc' if k else '#next'); ok = ok and pg.locator('#own').count() == 0 and fits(); put()
+                ok = ok and pg.locator('#addc').count() == 0; c('#next'); [(c('#next'), c('#yes')) for _ in range(cards)]; ok = ok and h1() == f'You remembered {cards} of {cards}!' and fits(); out.append(ok); c('#door')
+            total = ev("DEMOS[%r].topics.reduce((a,x)=>a+x.recall.length,0)" % id); a = f'3 rooms, {total} of {total} cards remembered' in paper(); pg.reload(); b = f'{total} of {total}' in paper(); raw = ev("JSON.stringify(JSON.parse(localStorage.getItem(KEY)).demos)")
+            pg.locator('.hdoor', has_text=titles[0]).click(); c('[data-p="4"]'); d = 'have a place' in paper() and fits(); c('#next'); e = h1()
+            same = before == ev("JSON.stringify([S.pre,S.log,S.pl||0,S.explain])") and roof == ev('hz()') and ev('S.notes||[]').__len__() == 0
+            ev("go('map')"); c('#reset'); c('#popyes'); ev("go('nhall')"); shut = pg.locator('.hdoor.shut').count(); g = ev("Object.values(S.demos[%r].pal).flatMap(m=>Object.values(m)).every(x=>x.w&&!x.g)" % id)
+            return out + [a, b, 'recall' not in raw, d, e, same, shut, g] == [True] * 3 + [True, True, True, True, 'Living room', True, 2, True] or out + [a, b, raw[:80], d, e, same, shut, g]
+        return f
+    step('Data Wrangling has a door and 3 rooms, with cards from the case', demo('case', 'S.diag=1', ['Data Wrangling']))
+    step('Plants has a door and 3 rooms, with cards from the case', demo('plants', 'P().explain=true', ['Plants']))
+    def twice():
+        room(0, TWO); press2('#next'); a = 'The question' in paper(); press2('#next'); b = ['The answer' in paper(), pal()['0'].get('g')]; pg.wait_for_timeout(600); press2('#notyet'); d = 'Place 2 of 2' in paper()
+        room(); press2('#door'); e = h1(); room(); c('#next'); press2('[data-c="0"]'); pg.fill('#t', 'x'); press2('#next'); return [a, b, d, e, h1()] == [True, [True, None], True, 'Kitchen', 'Bedroom'] or [a, b, d, e, h1()]
+    step('a double click is one press', twice)
+    def fresh_tick():
+        room(0, TWO); c('#next'); [(c('#next'), c('#yes')) for _ in range(2)]; a = pg.locator('.mk.ok').count(); ev("()=>{S.notes[0].cards={0:{own:[],next:1,edit:{0:{q:'What is the mean?',a:'A new answer'}},gone:[]}};save();nav('nroom')}"); b = [pg.locator('.mk.ok').count(), 'pal-next' in pg.get_attribute('.pdoor img', 'src')]; c('#next'); c('#next'); c('#yes'); return [a, b, ev("placesOf(S.notes[0],0)[0].g")] == [2, [1, True], True] or [a, b]
+    step('change an answer in Recall: the old tick goes', fresh_tick)
+    def place():
+        room(0, TWO); c('[data-p="4"]'); c('#own'); pg.fill('#t', 'Q'); pg.fill('#a', 'A'); c('#save'); a = h1(); c('#other'); c('[data-p="3"]'); c('#own'); c('#other'); return [a, h1()] == ['Put a card in the slippers', 'Put a card in the wardrobe'] or [a, h1()]
+    step('my own card comes back to the place I clicked', place)
+    def drafts():
+        room(); c('[data-p="0"]'); c('[data-c="0"]'); pg.fill('#t', 'bed story'); c('#other'); c('[data-p="1"]'); c('[data-c="1"]'); pg.fill('#t', 'lamp story'); c('#other'); c('[data-p="0"]'); a = pg.input_value('#t'); c('#next'); c('[data-p="1"]'); return [a, pg.input_value('#t')] == ['bed story', 'lamp story']
+    step('two stories that are not finished both stay', drafts)
+    def tabs():
+        room(0, "S.notes[0].pal={0:{0:{c:0,w:'1'},1:{c:1,w:'2'},2:{c:2,w:'3'}}}"); c('#next'); c('#next'); c('#yes'); ev("()=>{const x=JSON.parse(localStorage.getItem(KEY));delete x.notes[0].pal[0][0];localStorage.setItem(KEY,JSON.stringify(x));sync()}"); a = 'Place 1 of 2' in paper(); [(c('#next'), c('#yes')) for _ in range(2)]; return [a, h1()] == [True, 'You remembered 2 of 2!'] or [a, h1()]
+    step('another tab takes a card out during the walk: the score is right', tabs)
+    def goon():
+        room(0, TWO); c('#next'); c('#next'); c('#yes'); a = h1(); pg.reload(); b = [h1(), 'Place 2 of 2' in paper()]; ev("go('map')"); pg.go_back(); d = h1(); c('#next'); c('#yes'); e = h1(); pg.reload(); f = h1(); c('#next'); c('#other'); pg.reload(); return [a, b, d, e, f, h1()] == ['What is at the window?', ['What is at the window?', True], 'What is at the window?', 'You remembered 2 of 2!', 'Bedroom', 'Bedroom'] or [a, b, d, e, f, h1()]
+    step('refresh or Back during a walk: it goes on at the same card', goon)
+    def longword():
+        room(0, "S.notes[0].topics=JSON.parse(JSON.stringify(S.notes[0].topics));S.notes[0].name='N'.repeat(40);S.notes[0].topics[0].name='T'.repeat(90);" + TWO); a = fits(); c('#next'); [(c('#next'), c('#yes')) for _ in range(2)]; return [a, fits()] == [True, True]
+    step('a very long word stays on the paper', longword)
+    def backlink():
+        ev("()=>{S=fresh();N={};openSample();S.nt=0;study()}"); c('#toroom'); a = pg.locator('#ways').count(); ev("go('map')"); pg.go_back(); return [a, h1(), pg.locator('#ways').count(), pg.locator('#hall').count()] == [1, 'Bedroom', 0, 1]
+    step('leave the room and come back: the link goes to the hall', backlink)
     def doors():
         room(); L = []
         for n in range(3): L.append([h1(), pg.locator('.pdoor .sign').inner_text().split('\n')[-1].strip(), ev(ON_SCREEN, '#door'), fits()]); c('#door')
@@ -776,7 +835,7 @@ def palace(browser, size):
         ev("()=>{S=fresh();N={};openSample();S.nt=1;study()}"); a = pg.locator('[data-m]').count(); c('#toroom'); b = h1(); c('#ways'); d = [h1(), ev('S.nt')]; pg.go_back(); return [a, b, d, h1()] == [3, 'Kitchen', ['How do you want to study?', 1], 'Kitchen'] or [a, b, d]
     step('from “How do you want to study?” straight to the room, and back', ways)
     def reset():
-        room(0, "S.notes[0].pal={0:{0:{c:0,w:'keep',g:1}}};S.explain=S.apply=true"); a = ev('hz()'); ev("go('map')"); c('#reset'); c('#popyes'); return [a, pal()] == ['f', {'0': {'c': 0, 'w': 'keep'}}] or [a, pal()]
+        room(0, "S.notes[0].pal={0:{0:{c:0,w:'keep',g:wordsKey(deckOf(S.notes[0],0)[0])}}};S.explain=S.apply=true"); a = ev('hz()'); ev("go('map')"); c('#reset'); c('#popyes'); return [a, pal()] == ['f', {'0': {'c': 0, 'w': 'keep'}}] or [a, pal()]
     step('Reset keeps the cards and stories, and takes the ticks away', reset)
     def roof():
         room(0, TWO); a = ev('hz()'); c('#next'); [(c('#next'), c('#yes')) for _ in range(2)]; return [a, ev('hz()'), ev('!!progOf(S.notes[0],0).done')] == ['b', 'b', False]
