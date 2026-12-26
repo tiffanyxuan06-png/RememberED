@@ -48,7 +48,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 
 ## 4. State
 `pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
-Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teach, apply, remember, simulate-3-days, catch`, `plants-*` for the Plants case and `notes-*` for own notes. The log contains the student's own text.
+Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teach, apply, remember, simulate-3-days, catch, own-words`, `plants-*` for the Plants case and `notes-*` for own notes. The log contains the student's own text.
 
 ## 5. Core logic
 **Merge:** load Pyodide on first use and run `left.merge(right, on=key, how=how)`. After 25 s or on error use `jsMerge()` and say so on the page. The 25 s wait happens once per visit; after an error the next try asks for pandas again.

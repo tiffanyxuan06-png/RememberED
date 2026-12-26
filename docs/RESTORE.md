@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 26 Dec | "Let students go on when Bob misses good words" | After two tries with the right rule, Teach Bob shows "I explained it, continue" in Mei and Plants (`ownBtn`). The log says so. Tests in `tests/test_pages.py`, one line in the test kit |
 | 26 Dec | "Bob hears that plants can't make enough" | `PPTS`: "can't make enough" (also "cant" and "cannot") counts as used faster than made. Four tests in `tests/test_flow.py` |
 | 26 Dec | "Fix 3: Bob hears that the sugar made is not enough" | `PPTS`: "make … is not enough" counts as used faster than made, and "not a lot of light" as dim light. Three tests in `tests/test_flow.py`, one line in `docs/APP_FLOW.md` |
 | 26 Dec | "Fix 2: Plants needs the heat idea" | `ppass()`: the student must say that heat makes respiration or sugar use go up, plus one more idea. Bob also hears "not much light" and "ligth". Tests in `tests/test_flow.py`, one line each in `docs/TRD.md` and `docs/CHECK_PLANTS.md` |

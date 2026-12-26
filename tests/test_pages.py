@@ -63,6 +63,23 @@ def run(browser, size):
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg textarea'); seen('copying blocked: the log as text', '#msg textarea')
 
+    # a good answer in words Bob does not know: after two tries with the right rule the student can go on, and the log says so
+    for name, st, what, saved in [('Mei', 'teach', '', {**CASE, 'text': 'Start from the class list and leave her score empty.'}),
+                                  ('Plants', 'pteach', 'plants-', dict(last='plants', pl={**PLANTS, 'text': 'They spent more than they earned.'}))]:
+        start(step=st, **saved); pg.click('#run'); offered = []
+        for a, b in [('how=left', 'key=name'), ('key=student_id',) * 2] if st == 'teach' else [('a=less', 'b=more'), ('a=same',) * 2]:
+            for x in (a, b): pg.click('[data-f={}][data-v={}]'.format(*x.split('=')))
+            pg.click('#run'); pg.wait_for_function("()=>N.res||N.ran"); offered.append(pg.locator('#mine').count())
+            if len(offered) == 1: pg.click('#run')
+        pg.click('#run'); pg.click('#run')
+        if st == 'pteach': pg.click('#run')
+        pg.wait_for_function("()=>N.res||N.ran"); offered.append(pg.locator('#mine').count())
+        check(f'{name}: "I explained it" only after Bob missed the words twice', offered == [0, 0, 1]); seen(f'{name}: "I explained it"', '#mine')
+        pg.click('#mine'); check(f'{name}: then Bob says it back, and the log tells', pg.locator('#cat').count() == 1 and ev('S.log.at(-1).what') == what + 'own-words')
+        for i in range(3):
+            if pg.is_disabled('#next'): pg.click(f'#cat button >> nth={i}')
+        pg.click('#next'); check(f'{name}: the new situation opens', ev('S.step') == {'teach': 'apply', 'pteach': 'papply'}[st])
+
     start(**CASE, step='teach'); pg.click('#run'); rule('name', 'left'); seen('teach: why the rule is wrong', '.note.no')
     start(step='pteach', last='plants', pl=PLANTS); pg.click('#run'); pg.click('[data-f=a][data-v=less]'); pg.click('[data-f=b][data-v=more]'); pg.click('#run'); seen('plants: why the rule is wrong', '.note.no')
     start(step='apply', explain=True); pg.click('[data-f=how][data-v=outer]'); pg.click('#run'); pg.wait_for_selector('#out pre'); seen('library: why the rule is wrong', '.note.no')

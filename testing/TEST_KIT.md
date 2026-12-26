@@ -107,6 +107,7 @@ Answer:
 - Before each tester, open the island map and press **Reset my progress**. On a tester's own phone this is not needed the first time.
 - Give Part 2 before the tester sees the game, and Part 4 only after they close it. Do not show the answers or say whether an answer is right until Part 5 is done.
 - Do not help during the game. If you have to, write down the step and what you said.
+- If the tester presses **I explained it, continue**, write "continued without Bob" and the case under Help given. Bob missed their words twice, so read what they wrote before you decide if it was right.
 - If the tester agreed to share the log, open **My Journal**, press **Copy my log** and save the text under the tester's code.
 - Write down exact words for quotes. Leave the quote empty if the tester did not tick the quote box.
 - Mark with [ANSWERS.md](ANSWERS.md). Do not show that file to testers.
