@@ -970,6 +970,31 @@ def demo_order(browser, size):
     ev("go('home')"); pg.click('#switch') if pg.locator('#switch').count() else None; pg.fill('#user', 'Kim'); pg.click('#begin'); check('a nickname keeps its own progress', ev('JSON.stringify(S.notes)') == mine and not ev('!!S.demo'))
     check('no page errors', not errors); errors and print(errors); pg.close()
 
+def first_fixes(browser, size):
+    """Five bugs from the check of 28 December: what you can pick is on the screen, the red threads join the two tables, the warm-up keeps its tick, true words about the demo"""
+    w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(10000); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); ev = pg.evaluate; pg.goto(URL)
+    def check(name, ok): print(('PASS ' if ok else 'FAIL ') + f'[{w}] first fixes: {name}'); ok or failed.append(name)
+    # every button that can be picked is inside its page of the book, without scrolling
+    SEEN = """s=>{const L=[...document.querySelectorAll('#app '+s)].filter(b=>b.offsetParent);return L.length>1&&L.every(b=>{const r=b.getBoundingClientRect(),y=r.top+r.height/2,x=r.left+r.width/2;for(let p=b.parentElement;p;p=p.parentElement){if(!/auto|scroll|hidden/.test(getComputedStyle(p).overflow))continue;const q=p.getBoundingClientRect();if(y<q.top||y>q.bottom||x<q.left||r.right>q.right+2)return false}return b.contains(document.elementFromPoint(x,y))})}"""
+    pg.fill('#user', 'Lina'); pg.click('#begin'); pg.click('#skip'); ev("()=>{openSample();save();nav('notes',{nid:'sample',nt:1})}")
+    pg.click('#next'); check('Put in order shows all the steps', ev("S.step==='norder'") and ev(SEEN, '[data-s]'))
+    for t in ev('topicNow().steps.items'): pg.locator('#app button', has_text=t).first.click()
+    pg.click('#chk'); pg.click('#exit'); check('Put in order is finished: Back keeps the tick', ev("S.step==='notes'") and pg.inner_text('#next') == 'Teach Bob'); pg.reload(); check('the tick stays after a refresh', pg.inner_text('#next') == 'Teach Bob')
+    ev("nav('notes',{nid:'sample',nt:2})"); check('a new topic starts with the warm-up', pg.inner_text('#next') == 'Start the warm-up'); pg.click('#next'); pg.click('#open'); pg.click('[data-r="0"]'); pg.click('#exit')
+    check('a warm-up that is not finished gets no tick', pg.inner_text('#next') == 'Start the warm-up'); pg.click('#next')
+    while ev("S.step==='nrecall'"): pg.click('#open'); pg.click('[data-r="0"]')
+    pg.click('#exit'); check('the cards are finished: Back keeps the tick', ev("S.step==='notes'") and pg.inner_text('#next') == 'Teach Bob'); pg.click('#next'); check('the button opens Teach Bob', ev("S.step==='nteach'"))
+    ev("()=>{S.clues=[0,1];S.diag=1;S.conf=3;go('diag')}")
+    if w >= 960:
+        gap = ev("""()=>{const [a,b]=[...document.querySelectorAll('#app .tabs .sheet')].map(x=>x.getBoundingClientRect()),L=[...document.querySelectorAll('#app .tabs>svg path')].map(x=>x.getBoundingClientRect());return [L.length,L.every(r=>r.left>a.right-20&&r.right<b.left+20),L.filter(r=>r.left<a.right&&r.right>b.left).length]}""")
+        check(f'five red threads between the two tables, four of them join {gap}', gap == [5, True, 4])
+    ev("go('teach')"); pg.fill('#t', 'The default merge drops rows that have no match'); pg.click('#run'); check('Mei: every part of the rule can be picked', ev(SEEN, '.csp .k'))
+    ev("()=>{S.explain=true;go('apply')}"); check('Mei, new situation: every setting can be picked', ev(SEEN, '.csp .k'))
+    ev("go('pteach')"); pg.fill('#t', 'The dim lamp keeps sugar low, and the heat uses more'); pg.click('#run'); check('Plants: every part of the rule can be picked', ev(SEEN, '.csp .k'))
+    ev("go('papply')"); check('Plants, new situation: every answer can be picked, and the story is there', ev(SEEN, '.csp .k') and 'Bright winter sun' in pg.inner_text('#app'))
+    ev("go('home')"); pg.click('#tut'); words = pg.inner_text('#pop'); pg.keyboard.press('Escape'); check('Help tells the truth about the demo', 'each time' not in words and 'plays with a nickname' in words)
+    check('no page errors', not errors); errors and print(errors); pg.close()
+
 def film(browser, size):
     """The film on the third page of Bob's story: once for each nickname, sounds and texts at the times in NOTES.md, still pictures when it can't move"""
     w, h = size; notes = (pathlib.Path(__file__).resolve().parent.parent / 'prompts/tutorial-animation/files/NOTES.md').read_text(encoding='utf8')
@@ -1141,7 +1166,7 @@ with sync_playwright() as p:
     # Memory Palace has had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Its old checks run only by name. The ones that refresh the page or use the old buttons fail until the page is opened again
     if args.only == 'palace': GROUPS = [palace]
-    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order]
+    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order, first_fixes]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue

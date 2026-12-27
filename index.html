@@ -421,6 +421,12 @@ header{padding:0 14px 0 18px}.nvs,#links{align-self:stretch;align-items:stretch;
 .pl .board{padding:0;display:flex;flex-direction:column}.pl .pb{padding:16px 6px 10px 2px}.pl .band{display:block;flex:none;position:relative;height:var(--ch);overflow:hidden;border:3px solid var(--ink)}.pl .band>div{position:absolute;left:0;top:var(--ct);width:1280px;height:736px;transform:scale(var(--cz));transform-origin:0 0}.pl .band>div>img{position:absolute;left:0;top:0;width:1280px;height:736px;max-width:none}
 @media(min-width:960px) and (min-height:560px){.pl{--cz:.74;--ch:272px;--ct:-22px}.sc-icy .pl,.sc-warm .pl,.sc-night .pl{--ct:-30px}}
 @media(max-width:959px),(max-height:559px){.nb.cs .jp.l{left:8%;width:40%;top:8%;bottom:6.500%}.nb.cs .jp.r{left:52.500%;width:40%;top:8%;bottom:6.500%}.cs .board{padding:2px 6px 6px 2px}.cs .board .tabs{zoom:.93}.cs .pins{gap:27px 5px}.pl{--ch:var(--bh);--ct:var(--bt);--cz:var(--bs)}.pl .band{border-width:2px}.csp:first-child .in>:first-child{width:calc(100% - 46px)}.nb.cs .csp .in:has(.ask) h1{font-size:15px;line-height:19px}.csp .in .ask{font-size:18px;line-height:23px}.csp .in .ask.long{font-size:17px;line-height:21px}.cs .jft .hint{flex:none;width:78px}.cs .jft .go{min-width:110px}.csb{gap:9px;min-height:0;margin:0 42px 5px 0}.csb .face{width:38px;height:26px}.csb .face img{width:46px;margin:-1px 0 0 -5px}.csb .say{padding:3px 8px;border-width:2px}.csb .say:before{left:-7px;width:10px;height:10px;margin-top:-5px;border-width:0 0 2px 2px}.csb .say .p,.csb .say .p.long{font-size:14px;line-height:17px}.csb .say .l{font-size:14px;line-height:17px}}
+/* Put in order: all the steps can be seen at once. On a phone they stand in two columns */
+@media(min-width:960px) and (min-height:560px){.od.nb .jp h1{font-size:27px;line-height:32px}.od .strips{gap:9px;padding:6px 14px 9px}.od .strips .q{min-height:50px;padding:6px 16px}}
+@media(max-width:959px),(max-height:559px){.od.nb .jp h1{font-size:17px;line-height:20px}.od .strips{grid-template-columns:1fr 1fr;gap:7px 8px;padding:4px 5px 6px 2px;margin-right:-5px}.od .strips .q{padding:2px 7px;font-size:14px;line-height:17px;transform:none}
+/* the mysteries on a phone: what you can pick comes first */
+.csp.rule .in{display:flex;flex-direction:column}.csp.rule :is(.hdr,.stp){display:none}.csp.rule .note{order:9;margin-top:10px}.csp.rule .in>.ask{margin:0!important;font-size:15px;line-height:19px}.csp.rule .ks{margin:3px 0 6px;flex:none}.csp.rule .cr{flex:none}
+.csp.newsit :is(h1,.ask small){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.csp.newsit .in>p{margin-top:0!important;font-size:15px!important;line-height:20px!important}.csp.newsit .in>.ask{margin-top:5px!important;font-size:16px!important}.csp.newsit .in>.c{margin-top:3px!important}.csp.newsit .ks{flex-wrap:nowrap;gap:5px;margin:0}.csp.newsit .ks .k{min-width:0;padding:0 5px;font-size:14px}.board>.told{margin:8px 4px 0;font-size:15px;line-height:20px}}
 @media(max-width:700px){.cs .board .tabs{zoom:.84}.cs .jft .hint{width:62px;font-size:14px}}
 </style>
 </head>
@@ -1547,7 +1553,7 @@ V.nrecall=need((s,t,p)=>{const all=deckOf(s,S.nt);
   else{const c=N.todo[N.i];Object.assign(N,tidy(N.todo,N.i,D));if(N.todo[N.i]!==c)Object.assign(N,{open:false,r:undefined,txt:""})}   // another tab can change the cards
   const keepRec=()=>{if(S.typing&&N.i<N.todo.length)p.rec={todo:[...N.todo],i:N.i,got:N.got,txt:N.txt,only:N.only};else delete p.rec};
   const c=N.todo[N.i],no=D.findIndex(x=>x.id===c),q=D[no],end=c===undefined,cards=!S.typing,total=D.length,G=["remembered","partly","to try again"],n=G.map((_,g)=>D.filter(x=>N.got[x.id]===g).length);
-  if(end){delete p.rec;return nav("nres",{lw:0})}
+  if(end){delete p.rec;p.warm=true;save();return nav("nres",{lw:0})}
   const count=[`${cards?"Card":"Question"} ${no+1} of ${total}`,...G.flatMap((x,g)=>n[g]?[n[g]+" "+x]:[])].join(", ");
   const row=`<div class="nums${total>12?" many":""}" aria-hidden="true">${D.map((x,k)=>`<span class="${x.id===c?"now":["ok","part","bad"][N.got[x.id]]||""}">${k+1}</span>`).join("")}</div><p style="margin-top:8px"><span class=tagl id=count>${count}</span>${markOf(q)}</p>`;
   const other=link("other","Choose another way to study"),add=N.open?link("edit","Edit this card","M4 16L5 12L14 3L18 7L9 16Z"):`<p class=addp><button class=addb id=add><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3V17M3 10H17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>Add my own card</button></p>`;
@@ -1601,7 +1607,7 @@ ${good?`<p>That is the order in your notes. Can you also say why each step has t
 ${N.a.length&&!N.told?link("undo","Take the last one back","M8 2L3 7L8 12M3 7H13A5.5 5.5 0 0 1 13 18H8"):""}`,
    good?"see how it went":bad?"fix the order":full?"check the order":"find step "+(N.a.length+1),good?"Now I can follow every step!":bad?"I tried it in this order and got stuck.":full?"Shall I try it in this order?":N.a.length?"And then?":"The steps fell out of my shell. Which one comes first?",
    good?["See my results","res"]:bad?["Fix it from step "+(w+1),"fix"]:[full?"Check the order":"Place all the steps first","chk",full],{mood:good?"happy":bad?"worry":"look",hints:good?null:st.hints,answer:good?null:[st.items.map((x,i)=>`${i+1}. ${esc(x)}`).join("<br>"),`This comes from ${onPages(st.pages).toLowerCase()} of your notes.`]});
-  pick("s",x=>{N.a.push(x);N.used=(N.used||0)+(N.hint||0);N.hint=0;render();(document.querySelector("#app [data-s]")||$("chk")).focus({preventScroll:true})});on("undo",()=>{N.a.pop();re("#undo,[data-s]")});on("chk",()=>{N.told=true;N.ord=N.ord||N.a.map((x,i)=>st.items[x]===st.items[i]?0:1);N.peek=N.peek||!!N.seen;const right=N.a.every((x,i)=>st.items[x]===st.items[i]);if(right)Object.assign(p,{order:true,ord:N.ord,peek:N.peek});log("notes-order",{set:s.id,topic:S.nt,correct:right,hints:(N.used||0)+(N.hint||0),answer:!!N.seen});N.hint=N.used=0;save();again()});
+  pick("s",x=>{N.a.push(x);N.used=(N.used||0)+(N.hint||0);N.hint=0;render();(document.querySelector("#app [data-s]")||$("chk")).focus({preventScroll:true})});on("undo",()=>{N.a.pop();re("#undo,[data-s]")});on("chk",()=>{N.told=true;N.ord=N.ord||N.a.map((x,i)=>st.items[x]===st.items[i]?0:1);N.peek=N.peek||!!N.seen;const right=N.a.every((x,i)=>st.items[x]===st.items[i]);if(right)Object.assign(p,{order:true,warm:true,ord:N.ord,peek:N.peek});log("notes-order",{set:s.id,topic:S.nt,correct:right,hints:(N.used||0)+(N.hint||0),answer:!!N.seen});N.hint=N.used=0;save();again()});
   on("fix",()=>{N.a=N.a.slice(0,w);N.told=false;N.hint=0;again()});on("other",study);on("res",()=>nav("nres",{lw:1}))});
 
 V.nteach=need((s,t,p)=>{
@@ -1994,7 +2000,7 @@ settings = function (at = 0, said = "") {
         <div class=sh><h3>Study sounds</h3>${vol("noise", "Study sounds")}</div>${tiles("noise", NOISES, f => SCN[f])}
         <div class=duo2>${row("Button and answer sounds", seg("fx", "Button and answer sounds", snd().fx))}${row("Moving pictures", reduceOS.matches ? `<span class=s>Off on this device</span>` : seg("mv", "Moving pictures", !S.set.calm))}</div>`,
       () => `<div class=myp><img src="art/th-${h}.webp" alt=""><div><h3>${n ? `Bob knows ${n} thing${n > 1 ? "s" : ""}` : "Bob’s room is still empty"}</h3><p>${{ b: "Her roof still has a hole.", f: "Her roof is whole.", d: "It is time to teach her once more." }[h]}</p>${S.demo ? `<span class=spill>Sample progress</span>` : lost ? `<span class="spill no">Can’t be saved</span>` : `<span class=spill><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 8L7 13L16 3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved in this browser</span>`}</div></div>`
-        + row(S.demo ? "This is the demo<small>It starts fresh each time somebody opens it.</small>" : S.name ? `You play as ${esc(S.name)}` : "No nickname yet", `<button class=btn id=swp>${S.demo ? "Leave the demo" : "Switch player"}</button>`) + `<div id=smsg role=status></div>`
+        + row(S.demo ? "This is the demo<small>It keeps your steps until somebody plays with a nickname.</small>" : S.name ? `You play as ${esc(S.name)}` : "No nickname yet", `<button class=btn id=swp>${S.demo ? "Leave the demo" : "Switch player"}</button>`) + `<div id=smsg role=status></div>`
         + (S.demo ? "" : row(`Start again from zero<small>Your notes, cards and settings stay.</small>`, `<button class="btn quiet" id=reset>Reset</button>`)),
       () => `${row("How to play", `<span class=duo><button class=btn id=stut>Read it</button>${S.step === "home" || S.step === "story" ? "" : `<button class=btn id=stour>Show me around</button>`}</span>`)}<h3 style="margin-top:16px">Credits</h3><dl class=cred>${CREDITS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><p>Made for ConstructEd 2026.</p>`][t]();
     if (t === 0) {
@@ -2052,7 +2058,7 @@ V.home = () => {
   on("begin", () => { if (inside) return toMap(); const n = nameOf($("user").value); if (n) return enter(false, n); $("usay").textContent = "Type a nickname first. Bob wants to know what to call you."; $("usay").classList.add("no"); $("user").focus(); });
   if ($("user")) $("user").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("begin").click(); } };
 };
-TUT.home = ["Welcome", ["Type a nickname and press Start. Bob’s house is empty, and you fill it.", "Come back with the same nickname to go on. On a shared computer, other people can open it too if they know the nickname.", "The demo is only for looking. It has sample notes and two mysteries, and it starts fresh each time."]];
+TUT.home = ["Welcome", ["Type a nickname and press Start. Bob’s house is empty, and you fill it.", "Come back with the same nickname to go on. On a shared computer, other people can open it too if they know the nickname.", "The demo is only for looking. It has sample notes and two mysteries. It keeps your steps until somebody plays with a nickname. Then it starts fresh."]];
 
 /* ---------- the demo: three sample sets, each at another point, and everything in them can be played ---------- */
 const SQ = (question, page, quote, answer, hints, pts, isNew) => ({ question, pages: [page], quote, checked: true, answer, hints, ...(pts ? { new_situation: !!isNew, key_points: pts.map(([point, ...words]) => ({ point, words })) } : {}) });
@@ -2270,7 +2276,7 @@ TUT.card = ["My journey", ["The first page lists your notes. Pick one to open it
 TUT.pre = TUT.pre && [TUT.pre[0], ["Two quick questions, one at a time.", "A green tick is right. A red cross is not yet, and you can pick again."]];
 
 /* ---------- the demo and an account are two different things ----------
-   Demo: sample notes and two mysteries, starts fresh each time it is opened, is never kept, takes no notes of your own.
+   Demo: sample notes and two mysteries, starts fresh after somebody played with a nickname, is never put away, takes no notes of your own.
    Account: a nickname, an empty house, only your own notes, kept in this browser. */
 $("navHome").insertAdjacentHTML("afterend", "<span id=whoami></span>");
 const mapOld = V.map;
@@ -2684,6 +2690,15 @@ V.norder = () => {
 };
 TUT.norder = ["Warm-up", ["Your notes are closed. Pick the step that comes first, then the next one.", "When all the steps are placed, check the order. It is short, and nobody marks it.", "Ready now? Press “Skip to Teach Bob”."]];
 
+/* the red threads go from each student to the same ID in the second table. They are measured, so they fit at every size. Mei's thread ends loose */
+const threads = () => {
+  const tabs = document.querySelector("#app .tabs"), svg = tabs?.querySelector(":scope>svg"); if (!svg) return;
+  const T = tabs.getBoundingClientRect(), z = T.width / tabs.offsetWidth || 1, [A, B] = [...tabs.querySelectorAll(".sheet")].map(s => ({ r: s.getBoundingClientRect(), rows: [...s.querySelectorAll("tbody tr")] }));
+  const y = tr => { const r = tr.getBoundingClientRect(); return (r.top + r.height / 2 - T.top) / z; }, id = tr => tr.cells[0].textContent, x1 = (A.r.right - T.left) / z - 9, x2 = (B.r.left - T.left) / z + 9, m = (x1 + x2) / 2;
+  let d = "", dot = ""; A.rows.forEach(a => { const y1 = y(a), b = B.rows.find(b => id(b) === id(a)); if (b) d += `<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y(b)} ${x2} ${y(b)}"/>`; else { d += `<path d="M${x1} ${y1}Q${m} ${y1} ${m} ${y1 - 12}"/>`; dot = `<circle cx="${m}" cy="${y1 - 14}" r="5" fill="#A9483A" stroke="#17130F" stroke-width="2"/>`; } });
+  svg.setAttribute("viewBox", `0 0 ${tabs.offsetWidth} ${tabs.offsetHeight}`); svg.setAttribute("width", tabs.offsetWidth); svg.setAttribute("height", tabs.offsetHeight); svg.style.cssText = "left:0;top:0;overflow:visible;pointer-events:none";
+  svg.innerHTML = `<g fill="none" stroke="#A9483A" stroke-width="4" stroke-linecap="round">${d}</g>${dot}`;
+};
 /* ---------- the two mysteries in the open book: clues on the left page, your part on the right ---------- */
 for (const k of ["case", "diag", "teach", "apply", "remember", "pcase", "pdiag", "pteach", "papply", "premember"]) {
   const old = V[k]; V[k] = () => {
@@ -2692,7 +2707,11 @@ for (const k of ["case", "diag", "teach", "apply", "remember", "pcase", "pdiag",
     let bob = null;   // on the pages with clues she only speaks when you ask for a hint
     if (!look || hint) { bob = box1("csb" + (hint ? " tip" : ""), box.querySelector(".face"), say); l.classList.toggle("vh", plain); if (phone()) l.textContent = l.textContent.replace(/^(Not yet):.*/, "$1"); }
     const sheet = box1("csp", paper), go = box.querySelector(".go"), foot = [$("hint"), $("ans"), go];
+    if (sheet.querySelector("#words")) sheet.classList.add("rule"); else if (/apply|remember/.test(k)) sheet.classList.add("newsit");
+    const none = phone() && /^p(apply|remember)$/.test(k) && board.querySelector(".blank"), told = none && paper.querySelector("p:not([class])");   // three rows to pick need the whole page, so the story stands under its picture
+    if (told) { told.className = "told"; none.replaceWith(told); }
     openBook("cs" + (k[0] === "p" ? " pl" : ""), "The mystery", [board], [], [bob, sheet].filter(Boolean), foot);
+    threads();
   };
 }
 }
