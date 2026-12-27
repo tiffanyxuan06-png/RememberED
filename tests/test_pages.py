@@ -66,7 +66,9 @@ def run(browser, size):
     for step in ['pre', 'guess', 'case', 'teach', 'apply', 'remember', 'ppre', 'pguess', 'pcase', 'pteach', 'papply', 'premember', 'nrecall', 'norder', 'nteach', 'stuck']:
         start(**CASE, last='plants' if re.match('p[^r]|ppre|prem', step) else 'case', pl=PLANTS); ev('openSample()'); ev("s=>{S.typing=true;nav(s,{nt:s==='norder'?S.notes[0].topics.findIndex(t=>t.steps):0})}", step)
         if step == 'stuck': pg.click('#app [data-k] >> nth=0')
-        if not ev("""()=>{const z=e=>parseFloat(getComputedStyle(e).fontSize),A=':is(.in,.fc,.jp) ',see=e=>e.offsetParent&&!e.closest('.vh,.jp.l'),q=[...document.querySelectorAll(A+'.ask,.fc .fq')].filter(see),o=[...document.querySelectorAll(A+':is(h1,p:not(.ask),label:not(.ask))')].filter(see);
+        if step == 'norder':   # in the open book the question is the title of the left page
+            if not ev("()=>{const z=e=>parseFloat(getComputedStyle(e).fontSize),h=document.querySelector('.nb.od h1');return h.textContent.includes(topicNow().steps.question)&&[...document.querySelectorAll('.nb.od :is(p,.q,.slot>div)')].every(e=>z(e)<z(h))}"): small.append(step)
+        elif not ev("""()=>{const z=e=>parseFloat(getComputedStyle(e).fontSize),A=':is(.in,.fc,.jp) ',see=e=>e.offsetParent&&!e.closest('.vh,.jp.l'),q=[...document.querySelectorAll(A+'.ask,.fc .fq')].filter(see),o=[...document.querySelectorAll(A+':is(h1,p:not(.ask),label:not(.ask))')].filter(see);
             return q.length>0&&q.every(e=>z(e)>=Math.max(...o.map(z))&&+getComputedStyle(e).fontWeight>=700)}"""): small.append(step)
     check('the question is the biggest text on its card ' + ', '.join(small), not small)
 
@@ -211,7 +213,7 @@ def run(browser, size):
             pg.click('#open')
             if not asked: seen(f'{name}: how much did you remember', '#app [data-r="2"]')
             pg.click(f'#app [data-r="{2 if asked in (0, 3) else 0}"]'); asked += 1
-        check(f'{name}: Not yet comes back once', asked == 4 and ev('S.step') == 'nres' and 'You got 2 of 3' in pg.inner_text('.in'))
+        check(f'{name}: Not yet comes back once', asked == 4 and ev('S.step') == 'nres' and 'You got 2 of 3' in pg.inner_text('.nb'))
 
     # Teach Bob from notes, in words she does not know
     sample('nteach'); odd = 'zzz qqq www xxx yyy zzz qqq'
@@ -1056,7 +1058,7 @@ def results(browser, size):
     def check(name, ok):
         print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] results: {name}')
         if not ok: failed.append(name)
-    paper = lambda: pg.inner_text('.paper'); board = lambda: pg.inner_text('.board'); T = ev('SAMPLE.findIndex(t=>t.steps)'); t = ev('SAMPLE')[T]; R = t['recall']; Q = t['questions']; S = t['steps']['items']
+    paper = lambda: ev("document.querySelector('.nb,.paper').innerText"); board = lambda: pg.inner_text('.rlist'); T = ev('SAMPLE.findIndex(t=>t.steps)'); t = ev('SAMPLE')[T]; R = t['recall']; Q = t['questions']; S = t['steps']['items']
     tags = lambda: pg.eval_on_selector_all('.rlist em', 'x=>x.map(e=>e.textContent)'); step = lambda: ev('S.step')
     def go(p): ev("([p,T])=>nav(p,{nt:T})", [p, T])
     warm = lambda: pg.inner_text('.fc')
@@ -1071,9 +1073,9 @@ def results(browser, size):
     check('not finished: no results yet', step() == 'notes' and pg.locator('#lookb').count() == 0)
     ev("()=>nav('nres',{lw:0})"); check('not finished: the page cannot be opened', step() == 'notes')
     go('nrecall'); [rate(2 if k == 0 else 0) for k in range(len(R) - 1)]; rate(2)
-    want = ['Almost', 'Not yet'] + ['Got it'] * (len(R) - 2)
+    want = ['Not yet', 'Almost'] + ['Got it'] * (len(R) - 2)
     check('Recall ends on the list: every question, how it went', step() == 'nres' and tags() == want and all(q['question'] in board() for q in R) and f'You got {len(R) - 2} of {len(R)}' in paper())
-    check('on screen: the score, the main button, the hard cards button', all(ev(ON_SCREEN, x) for x in ('.in h1', '#teach', '#retry')) and 'hard cards' in pg.inner_text('#retry'))
+    check('on screen: the score, the main button, the hard cards button', all(ev(ON_SCREEN, x) for x in ('.nb h1', '.stw svg', '#teach', '#retry')) and 'hard cards' in pg.inner_text('#retry'))
     pg.click('[data-k="0"]'); check('a question shows my words, the answer and the page', all(x in paper() for x in (R[0]['question'], 'my <b>typed</b> words', R[0]['answer'], R[0]['quote'])) and pg.locator('[data-k="0"][aria-pressed=true]').count() == 1)
     pg.click('#score'); check('back to the score', 'your results' in paper()); pg.reload(); check('a refresh stays on the results', step() == 'nres' and tags() == want)
     pg.click('#retry'); check('the hard cards only', 'Card 1 of 2' in pg.inner_text('#count') and R[0]['question'] in warm())
@@ -1102,15 +1104,15 @@ def results(browser, size):
     check('Teach Bob: the last page leads to the roof', 'roof' in pg.inner_text('#next') and ev(ON_SCREEN, '#next')); pg.click('#next'); check('and the roof is fixed', step() == 'house' and 'You fixed my roof' in paper())
     go('notes'); pg.click('#lookb')
     check('tries, and an answer that was opened', tags() == ['2 tries'] + ['First try'] * (len(Q) - 2) + ['Saw the answer'])
-    pg.click(f'[data-k="{len(Q) - 1}"]'); check('the new situation: my words and the answer', 'New situation' in paper() and 'What you told Bob' in paper() and pg.inner_text('.in .y p') == Q[-1]['answer'])
+    pg.click(f'[data-k="{len(Q) - 1}"]'); check('the new situation: my words and the answer', 'New situation' in paper() and 'What you told Bob' in paper() and Q[-1]['answer'] in pg.inner_text('.rlist li:last-child .ra'))
     check('nothing is changed by looking', ev("T=>{const p=S.notes[0].prog[T];return p.done>0&&!p.draft&&Object.keys(p.words).length}", T) == len(Q))
     pg.click('#exit'); check('Back opens the topics, and the topic says Bob knows it', step() == 'notes' and pg.locator('.top3.t').count() == 1)
     pg.click('#lookb'); pg.click('#retry'); check('Teach Bob again starts the questions', step() == 'nteach')
     journal(pg, 'Statistics'); pg.click('[data-look]'); a = step(); pg.click('#exit'); check('Look back in the journal, and Back to the same page', a == 'nres' and step() == 'card')
 
     # topics finished before this page existed: no first try is made up
-    ev("T=>{const p=S.notes[0].prog[T];delete p.tries;delete p.words;delete p.ord;delete p.peek;save()}", T); ev("()=>nav('nres',{lw:2})"); a = tags(); b = paper(); pg.click('[data-k="0"]'); c = paper(); ev("()=>nav('nres',{lw:1})")
-    check('older notes: Taught and In order, nothing more', a == ['Taught'] * len(Q) and 'first' not in b.lower() and 'What you told Bob' not in c and tags() == ['In order'] * n and 'first' not in paper().lower())
+    ev("T=>{const p=S.notes[0].prog[T];delete p.tries;delete p.words;delete p.ord;delete p.peek;save()}", T); ev("()=>nav('nres',{lw:2})"); a = tags(); left = pg.inner_text('.nb .jp.l'); pg.click('[data-k="0"]'); c = paper(); ev("()=>nav('nres',{lw:1})")
+    check('older notes: Taught and In order, nothing more', a == ['Taught'] * len(Q) and 'first' not in left.lower() and 'What you told Bob' not in c and tags() == ['In order'] * n and 'first' not in pg.inner_text('.nb .jp.l').lower())
     ev("T=>{S.notes[0].prog[T].first=S.notes[0].prog[T].done=Date.now()-40*864e5;save()}", T); go('notes'); check('time to teach again: no Look back, and the button starts the review', pg.locator('#lookb').count() == 0 and 'Review with Bob' in pg.inner_text('#next')); pg.click('#next'); check('the review is the new situation', step() == 'nteach' and ev('topicNow().questions[N.at].new_situation'))
     check('no page errors ' + '; '.join(errors), not errors); pg.close()
 
