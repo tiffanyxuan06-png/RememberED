@@ -563,7 +563,7 @@ const reduceOS=matchMedia("(prefers-reduced-motion:reduce)"),calm=()=>!!S.set.ca
 const CREDITS=[["Fonts","IM Fell DW Pica by Igino Marini. Averia Serif Libre and Averia Sans Libre by Dan Sayers. Courier Prime by the Courier Prime Project Authors. All SIL Open Font License 1.1."],
  ["PDF files","PDF.js by Mozilla, Apache License 2.0."],["Python","Pyodide, Mozilla Public License 2.0, with pandas, BSD 3-Clause License."],
  ["Mind maps","Mind Elixir 6.0.4 by DjZhou, MIT License."],["Your notes","Read by Google Gemini, through Google’s Gemini API."],
- ["Team","(names to add)"],["Art","(who made it: to add)"]];
+ ["Team","Tan Yuen Jin, Bernice Tan Jiawen and Lo Xin Ling"],["Art","(who made it: to add)"]];
 function settings(at=0,said=""){const tabs=["My progress","Comfort","About"],row=(l,r)=>`<div class=srow><span>${l}</span>${r}</div>`;
   pop("setp",`<div class=hdr><h2 id=poph>Settings</h2><button class=btn id=popx>Close</button></div><div class=sgrid><div class=stabs id=stabs role=tablist aria-label="Settings pages" aria-orientation=vertical>${tabs.map((x,i)=>`<button role=tab id=st${i} aria-controls=spane${i===at?" data-first":""}>${x}</button>`).join("")}</div><div id=spane role=tabpanel tabindex=0></div></div><p class=keys aria-hidden=true>Esc close · ← → change page</p>`);
   const show=t=>{tabs.forEach((_,i)=>{$("st"+i).setAttribute("aria-selected",i===t);$("st"+i).tabIndex=i===t?0:-1});$("spane").setAttribute("aria-labelledby","st"+t);

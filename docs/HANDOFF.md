@@ -20,7 +20,7 @@ Tiffany (group leader) decided a new flow. **It is in the code, but not on the l
 - My Mind Map and Memory Palace are **closed, not deleted**: no button opens them, their code and saved data stay. Tiffany has not decided if they come back.
 - `docs/APP_FLOW.md` has all pages. `docs/RESTORE.md` says how to go back.
 
-**Still needs a person:** a real phone, listening to the sounds, the animation for “How you help Bob” (`prompts/tutorial-animation/SCRIPT.md`), the team names in the credits, and everything in part 6.
+**Still needs a person:** a real phone, listening to the sounds, the animation for “How you help Bob” (`prompts/tutorial-animation/SCRIPT.md`), and everything in part 6.
 
 Part 1 below is the state of 26 Dec.
 
