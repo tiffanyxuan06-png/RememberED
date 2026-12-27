@@ -4,7 +4,7 @@ Matches the app in `index.html` as designed and pushed by yj on 25 Dec 2026 (com
 
 ## Overview
 ```
-home -> map -> Upload my notes -> upload -> notes -> nrecall (<-> ncard) / norder / nteach -> notes
+home -> map -> Upload my notes -> upload -> notes -> nrecall (<-> ncard) / norder / nteach -> nres -> notes
                                                notes (roadmap) <-> nmap
                                                notes (ways to study) <-> nask -> ncard
             -> Data Wrangling  -> pre -> guess -> case -> diag -> read -> teach -> apply -> card
@@ -48,6 +48,7 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 | `upload` | Confirms 18+ (for every upload, or once with "don't ask me again"), chooses a file, names the notes, picks an island look. Or clicks "Try a sample file": the labelled sample opens and nothing is uploaded | Bob has read the file, or the sample is open |
 | `notes` | Picks a topic, then a way to study | - |
 | `nrecall` | Flashcards or typing, then rates how much was remembered | "Not yet" cards came back once |
+| `nres` | Results of one way to study: every question in one list, right the first time or not | Opens only when all questions of that way are finished |
 | `ncard` | Adds, changes or deletes a card in Recall. Opened from `notes` after Recall is chosen, or from `nrecall`; Back leads to where the student came from | The card is saved, or the question waits for its answer |
 | `nmap` | Optional: makes a mind map in their own words, asks for Bob’s suggestion, hides branches to practise, saves it as a PDF. Opened from the roadmap; Back leads there | - |
 | `nask` | Optional: asks one question about the topic. Opened with “I don’t get this part” from `notes`, after a topic is picked; Back leads there. “Make it a card” opens `ncard` | - |

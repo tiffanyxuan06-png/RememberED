@@ -214,13 +214,13 @@ def run(browser, size):
             pg.click('#open')
             if not asked: seen(f'{name}: how much did you remember', '#app [data-r="2"]')
             pg.click(f'#app [data-r="{2 if asked in (0, 3) else 0}"]'); says.append((pg.inner_text('#next'), 'again at the end' in pg.inner_text('.say'))); pg.click('#next'); asked += 1
-        check(f'{name}: Not yet comes back once', asked == 4 and 'All 3 done, 2 remembered, 1 to try again' in pg.inner_text('#count'))
+        check(f'{name}: Not yet comes back once', asked == 4 and ev('S.step') == 'nres' and 'You got 2 of 3' in pg.inner_text('.in'))
         check(f'{name}: no empty promise on the last card', says[0][1] and says[3] == ('Finish', False))
 
     # Teach Bob from notes, in words she does not know
     sample('nteach'); odd = 'zzz qqq www xxx yyy zzz qqq'
     pg.fill('#t', odd); pg.click('#tell'); seen('what Bob heard', '#app [data-own]'); pg.click('#app [data-own] >> nth=0'); check('own words are accepted', pg.locator('#next').count() == 1)
-    while 'roadmap' not in pg.inner_text('#next'):
+    while 'results' not in pg.inner_text('#next'):
         pg.click('#next'); pg.fill('#t', odd); pg.click('#tell')
         while not pg.locator('#next').count(): pg.click('#app [data-own] >> nth=0')
     check('own words: topic taught, and no mix-up mark', ev('S.notes[0].prog[0].done>0&&!mixups().some(x=>x.set)'))
@@ -444,7 +444,7 @@ def rest(browser, size):
         start(step='map'); ev("S.typing=true;openSample();nav('nrecall',{nt:0})"); pg.fill('#t', 'my first answer'); pg.reload(); a = pg.input_value('#t'); pg.click('#open'); pg.click('[data-r="0"]'); pg.click('#next')
         b = pg.input_value('#t'); pg.fill('#t', 'my second answer'); pg.click('#other'); pg.click('[data-m="0"]'); pg.click('#next'); c = pg.input_value('#t'); count = pg.inner_text('#count')
         while pg.locator('#open').count(): pg.fill('#t', 'some words here'); pg.click('#open'); pg.click('[data-r="0"]'); pg.click('#next')
-        end = 'You remembered 3 of 3' in pg.inner_text('#app'); ev("nav('nrecall',{nt:0})"); return [a, b, c, count, end, pg.input_value('#t'), ev('N.i')] == ['my first answer', '', 'my second answer', 'Question 2 of 3, 1 remembered', True, '', 0]
+        end = 'You got 3 of 3' in pg.inner_text('#app'); ev("nav('nrecall',{nt:0})"); return [a, b, c, count, end, pg.input_value('#t'), ev('N.i')] == ['my first answer', '', 'my second answer', 'Question 2 of 3, 1 remembered', True, '', 0]
     step('Recall: typed answers stay after a refresh and another page', recall_typed)
 
     # 10: the simulated review does not use up a real one
@@ -495,7 +495,7 @@ def cards(browser, size):
             order.append(pg.inner_text('.fq')); tag = pg.locator('.ownc').count(); pg.click('#card'); t = app()
             if tag: order[-1] += '|My card' if 'My card' in t else ''; order[-1] += '|page' if 'Page 4 of your notes' in t else ''; order[-1] += '|BAD' if '“”' in t or 'undefined' in t or 'Page  ' in t else ''
             pg.click('[data-r="0"]'); pg.click('#next')
-        end = 'You remembered 5 of 5' in app(); pg.click('#other'); return end and 'Done 5 of 5' in app() and order == [B[0], 'My first?|My card|page', B[1], 'My second?|My card', B[2]] or order
+        end = 'You got 5 of 5' in app(); pg.click('#other'); return end and 'Done 5 of 5' in app() and order == [B[0], 'My first?|My card|page', B[1], 'My second?|My card', B[2]] or order
     step('a whole round: every card once, no empty page or quote', whole)
     def typed():
         fresh(True); on = ev(ON_SCREEN, '#add'); add('My first?', 'One'); pg.fill('#t', 'some words here'); rate(0); tag = pg.inner_text('.ownc'); none = pg.locator('#hint').count(); pg.fill('#t', 'my own answer'); pg.reload(); kept = pg.input_value('#t'); pg.click('#add'); pg.click('#other'); kept2 = pg.input_value('#t')
@@ -929,58 +929,68 @@ def skipped(browser, size):
     t = line(60, 'S.notes[0].topics[2].pages=Array.from({length:30},(_,i)=>i*2+2)'); check('a long list stays short', t.endswith('29 and 15 more. Check these yourself.'), True)
     check('the main button is on screen', ev(ON_SCREEN, '#next'), True); pg.close()
 
-def look_again(browser, size):
-    """Teach Bob from notes: a taught question opens again, and the open question stays as it was."""
+def results(browser, size):
+    """Own notes: the list of results after every question of a way to study, the hard cards again, and finished topics on the roadmap."""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
     errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route(re.compile('^https?://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
     def check(name, ok):
-        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] look again: {name}')
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] results: {name}')
         if not ok: failed.append(name)
-    def tell(): pg.fill('#t', ev('topicNow().questions[N.at].answer')); pg.click('#tell')
-    paper = lambda: pg.inner_text('.paper'); board = lambda: pg.inner_text('.board'); Q = ev('SAMPLE[1].questions')
-    ev("()=>{S=fresh();N={};openSample();nav('nteach',{nt:1})}")
-    check('nothing to open at the start', pg.locator('[data-k]').count() == 0)
-    said = 'The mean uses every value, so <b>one million</b> pulls it up.'; pg.fill('#t', said); pg.click('#tell'); pg.click('#next')
-    check('question 1 is a button, the later ones are not', pg.locator('[data-k]').count() == 1)
-    pg.fill('#t', 'zzz qqq www xxx yyy zzz qqq'); pg.click('#tell'); pg.click('#hint'); pg.click('[data-k="0"]')
-    check('it shows the question, my words, the answer and the page', all(x in paper() for x in (Q[0]['question'], said, Q[0]['answer'])) and Q[0]['quote'] in board() and pg.locator('.paper textarea').count() == 0)
-    check('the way back is on screen', ev(ON_SCREEN, '#next') and 'question 2' in pg.inner_text('#next'))
-    pg.click('#next'); check('my text, the result and the hint are still there', pg.input_value('#t').startswith('zzz') and pg.locator('[data-own]').count() == 2 and ev('N.hint') == 1 and ev('S.notes[0].prog[1].at') == 1)
-    tell(); pg.click('#next'); pg.fill('#t', 'half an answer that I am typing'); pg.click('[data-k="1"]')
-    check('new situation: my words, but no page and no answer', Q[1]['answer'] in paper() and 'The answer' not in paper() and Q[1]['quote'] not in board() and 'new situation' in pg.inner_text('#next'))
-    pg.click('[data-k="0"]'); check('from one old question to another', said in paper() and Q[0]['quote'] not in board())
-    pg.reload(); check('a refresh keeps the text of the new situation', pg.input_value('#t') == 'half an answer that I am typing')
-    ev("()=>{delete S.notes[0].prog[1].words;save();render()}"); pg.click('[data-k="0"]'); check('older notes without my words', 'were not saved' in paper() and Q[0]['key_points'][0]['point'] in paper())
-    pg.click('#next'); tell(); pg.click('[data-k="0"]'); check('after the new situation the page is open', Q[0]['quote'] in board() and 'The answer' in paper())
-    pg.click('#next'); check('back to the finished topic', 'roadmap' in pg.inner_text('#next') and ev('S.notes[0].prog[1].done>0')); check('no page errors', not errors); pg.close()
+    paper = lambda: pg.inner_text('.paper'); board = lambda: pg.inner_text('.board'); T = ev('SAMPLE.findIndex(t=>t.steps)'); t = ev('SAMPLE')[T]; R = t['recall']; Q = t['questions']; S = t['steps']['items']
+    tags = lambda: pg.eval_on_selector_all('.rlist em', 'x=>x.map(e=>e.textContent)'); step = lambda: ev('S.step')
+    def go(p): ev("([p,T])=>nav(p,{nt:T})", [p, T])
+    def study(): go('notes'); ev("()=>{N={study:true};render()}")
+    def rate(i, words='some words I typed'):
+        if pg.locator('#t').count(): pg.fill('#t', words); pg.click('#open')
+        else: pg.click('#card')
+        pg.click(f'[data-r="{i}"]'); pg.click('#next')
+    ev("()=>{S=fresh();N={};openSample()}")
 
-def look_back(browser, size):
-    """Look back after finishing: Recall, Put in order and Teach Bob, and finished topics on the roadmap."""
-    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
-    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route(re.compile('^https?://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
-    def check(name, ok):
-        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] look back: {name}')
-        if not ok: failed.append(name)
-    paper = lambda: pg.inner_text('.paper'); board = lambda: pg.inner_text('.board'); T = ev('SAMPLE.findIndex(t=>t.steps)'); t = ev('SAMPLE')[T]; n = len(t['questions'])
-    study = lambda: ev("T=>{nav('notes',{nt:T});N={study:true};render()}", T)
-    ev("()=>{S=fresh();N={};openSample()}"); study(); pg.click('[data-m="0"]'); check('no button before the first answer', pg.locator('#lookb').count() == 0 and pg.locator('.q.fin').count() == 0)
-    ev("T=>{S.typing=true;nav('nrecall',{nt:T})}", T); pg.fill('#t', 'my <b>typed</b> words'); pg.click('#open'); pg.click('[data-r="1"]'); pg.click('#next')
-    ev("nav('notes',{nt:-1})"); check('roadmap: progress, not green yet', f"Recall 1 of {len(t['recall'])}" in paper() and pg.locator('.road .dn').count() == 0)
-    study(); pg.click('[data-m="0"]'); pg.click('#lookb'); check('Recall: my words, the answer, the page', all(x in paper() for x in (t['recall'][0]['question'], 'my <b>typed</b> words', t['recall'][0]['answer'], 'some of it')) and t['recall'][0]['quote'] in board())
-    pg.reload(); check('a refresh stays on the page', 'my <b>typed</b> words' in paper() and ev(ON_SCREEN, '#done')); pg.click('#done'); check('back to the ways to study', pg.locator('[data-m="0"].on').count() == 1)
-    ev("T=>nav('norder',{nt:T})", T); [pg.click(f'[data-s="{i}"]') for i in range(len(t['steps']['items']))]; pg.click('#chk'); study(); pg.click('[data-m="1"]'); pg.click('#lookb')
-    check('Put in order: the steps in the right order', [x for x in board().split('\n') if x in t['steps']['items']] == t['steps']['items'])
-    ev("T=>nav('nteach',{nt:T})", T)
-    for i in range(n):
-        if i == n - 1:
-            study(); pg.click('[data-m="2"]'); pg.click('#lookb'); check('Teach Bob, before the new situation: the page stays closed', t['questions'][0]['quote'] not in board() and 'The answer' not in paper()); pg.click('#retry')
-        pg.fill('#t', t['questions'][i]['answer']); pg.click('#tell'); i < n - 1 and pg.click('#next')
-    pg.click('#lookb'); check('Teach Bob: from the last page to the first question', t['questions'][0]['question'] in paper() and 'What you told Bob' in paper() and t['questions'][0]['quote'] in board())
-    pg.click(f'[data-k="{n-1}"]'); check('a number opens that question, the last one ends', t['questions'][-1]['question'] in paper() and pg.locator('#done').count() == 1)
-    check('nothing is changed by looking', ev("T=>{const p=S.notes[0].prog[T];return p.done>0&&!p.draft&&Object.keys(p.words).length}", T) == n)
-    pg.click('#done'); check('finished ways are green', pg.locator('.q.fin').count() == 2); ev("nav('notes',{nt:-1})"); check('roadmap: finished topic has a tick', pg.locator('.road .dn svg').count() == 1 and 'Order done. Bob taught' in paper())
-    ev("T=>{S.notes[0].prog[T].first=S.notes[0].prog[T].done=Date.now()-40*864e5;save();render()}", T); check('roadmap: time to teach again is not green', pg.locator('.road .dn').count() == 0 and 'Time to teach Bob again' in paper())
-    ev("nav('nlook',{nt:T0,lw:0})".replace('T0', str((T + 1) % 3))); check('nothing to look at: back to the ways to study', ev('S.step') == 'notes'); check('no page errors', not errors); pg.close()
+    # Recall
+    ev('S.typing=true'); go('nrecall'); rate(1, 'my <b>typed</b> words'); study(); pg.click('[data-m="0"]')
+    check('not finished: no results yet, the card is not green', step() == 'notes' and pg.locator('.q.fin').count() == 0 and 'recall' in pg.inner_text('#next'))
+    ev("()=>nav('nres',{lw:0})"); check('not finished: the page cannot be opened', step() == 'notes')
+    go('nrecall'); [rate(2 if k == 0 else 0) for k in range(len(R) - 1)]; rate(2)
+    want = ['Partly', 'Not yet'] + ['Got it'] * (len(R) - 2)
+    check('Recall ends on the list: every question, how it went', step() == 'nres' and tags() == want and all(q['question'] in board() for q in R) and f'You got {len(R) - 2} of {len(R)}' in paper())
+    check('on screen: the score, the main button, the hard cards button', all(ev(ON_SCREEN, x) for x in ('.in h1', '#teach', '#retry')) and 'hard cards' in pg.inner_text('#retry'))
+    pg.click('[data-k="0"]'); check('a question shows my words, the answer and the page', all(x in paper() for x in (R[0]['question'], 'my <b>typed</b> words', R[0]['answer'], R[0]['quote'])) and pg.locator('[data-k="0"][aria-pressed=true]').count() == 1)
+    pg.click('#score'); check('back to the score', 'your results' in paper()); pg.reload(); check('a refresh stays on the results', step() == 'nres' and tags() == want)
+    pg.click('#retry'); check('the hard cards only', 'Question 1 of 2' in pg.inner_text('#count') and R[0]['question'] in paper())
+    pg.fill('#t', 'half an answer'); pg.reload(); check('a refresh keeps the short round and my text', 'Question 1 of 2' in pg.inner_text('#count') and pg.input_value('#t') == 'half an answer')
+    rate(0); rate(0); check('then the full list again, all right', step() == 'nres' and tags() == ['Got it'] * len(R) and pg.inner_text('#retry') == 'Practise again')
+    pg.click('#retry'); check('Practise again asks every card', f'Question 1 of {len(R)}' in pg.inner_text('#count')); ev('S.typing=false')
+    study(); check('a finished way is green, without a Look back button', pg.locator('.q.fin').count() == 1 and 'Look back' not in pg.inner_text('#app')); pg.click('[data-m="0"]'); check('and it opens the results', step() == 'nres')
+    pg.click('#add'); pg.fill('#t', 'My new card?'); pg.fill('#a', 'Yes'); pg.click('#save'); check('a new card opens Recall again', step() == 'notes' and pg.locator('.q.fin').count() == 0)
+    ev("T=>{delete S.notes[0].cards;S.notes[0].prog[T].got={...S.notes[0].prog[T].got,0:2};save()}", T); ev("()=>nav('nres',{lw:0})"); pg.click('#retry'); pg.click('#add'); pg.fill('#t', 'My new card?'); pg.fill('#a', 'Yes'); pg.click('#save')
+    check('a card made in the short round joins it', 'of 2' in pg.inner_text('#count')); rate(0); rate(0); check('and is in the list', step() == 'nres' and len(tags()) == len(R) + 1 and 'My new card?' in board())
+    pg.click('.rlist button:has-text("My new card?")'); check('my own card has no quote from the notes', 'undefined' not in paper() and 'of your notes:' not in paper() and 'Yes' in paper()); ev("()=>{delete S.notes[0].cards;save()}")
+
+    # Put in order: the first try counts
+    go('norder'); n = len(S); [pg.click(f'[data-s="{i}"]') for i in [1, 0] + list(range(2, n))]; pg.click('#chk'); pg.click('#fix'); [pg.click(f'[data-s="{i}"]') for i in range(n)]; pg.click('#chk')
+    check('Put in order: the last page leads to the results', 'results' in pg.inner_text('#res')); pg.click('#res')
+    check('the right order, and what was fixed', tags() == ['Fixed'] * 2 + ['Right first time'] * (n - 2) and [x for x in board().split('\n') if x[3:] in S] == [f'{i + 1}. {x}' for i, x in enumerate(S)])
+    pg.click('#retry'); [pg.click(f'[data-s="{i}"]') for i in range(n)]; pg.click('#ans'); pg.click('#popyes'); pg.click('#popno'); pg.click('#chk'); pg.click('#res')
+    check('a new round has its own result, and says that the answer was opened', tags() == ['Right first time'] * n and 'opened the answer' in paper())
+
+    # Teach Bob: tries are counted, also after a refresh
+    go('nteach'); odd = 'zzz qqq www xxx yyy zzz qqq'; pg.fill('#t', odd); pg.click('#tell'); pg.reload(); pg.fill('#t', Q[0]['answer']); pg.click('#tell')
+    check('while teaching, old questions are not buttons', pg.locator('.qs button').count() == 0 and pg.locator('.qs .ok').count() == 1); pg.click('#next')
+    for i in range(1, len(Q)):
+        if i == len(Q) - 1: pg.click('#ans'); pg.click('#popyes'); pg.click('#popno')
+        pg.fill('#t', Q[i]['answer']); pg.click('#tell'); i < len(Q) - 1 and pg.click('#next')
+    check('Teach Bob: the last page leads to the results', 'results' in pg.inner_text('#next') and ev(ON_SCREEN, '#next')); pg.click('#next')
+    check('tries, and an answer that was opened', tags() == ['2 tries'] + ['First try'] * (len(Q) - 2) + ['Saw the answer'])
+    pg.click(f'[data-k="{len(Q) - 1}"]'); check('the new situation: my words and the answer', 'New situation' in paper() and 'What you told Bob' in paper() and pg.inner_text('.in .y p') == Q[-1]['answer'])
+    check('nothing is changed by looking', ev("T=>{const p=S.notes[0].prog[T];return p.done>0&&!p.draft&&Object.keys(p.words).length}", T) == len(Q))
+    pg.click('#road'); check('roadmap: the finished topic has a tick', pg.locator('.road .dn svg').count() == 1 and 'Order done. Bob taught' in paper())
+    study(); check('all three ways are green', pg.locator('.q.fin').count() == 3)
+
+    # topics finished before this page existed: no first try is made up
+    ev("T=>{const p=S.notes[0].prog[T];delete p.tries;delete p.words;delete p.ord;delete p.peek;save()}", T); ev("()=>nav('nres',{lw:2})"); a = tags(); b = paper(); pg.click('[data-k="0"]'); c = paper(); ev("()=>nav('nres',{lw:1})")
+    check('older notes: Taught and In order, nothing more', a == ['Taught'] * len(Q) and 'first' not in b.lower() and 'What you told Bob' not in c and tags() == ['In order'] * n and 'first' not in paper().lower())
+    ev("T=>{S.notes[0].prog[T].first=S.notes[0].prog[T].done=Date.now()-40*864e5;save()}", T); go('notes'); ev('()=>{N={};render()}'); a = pg.locator('.road .dn').count() == 0 and 'Time to teach Bob again' in paper(); study(); pg.click('[data-m="2"]'); check('time to teach again: not green, and it starts the review', a and step() == 'notes' and 'teach Bob' in pg.inner_text('#next'))
+    check('no page errors ' + '; '.join(errors), not errors); pg.close()
 
 with sync_playwright() as p:
     browser = getattr(p, args.browser).launch()
@@ -993,8 +1003,7 @@ with sync_playwright() as p:
         ask_bob(browser, size)
         symbols(browser, size)
         skipped(browser, size)
-        look_again(browser, size)
-        look_back(browser, size)
+        results(browser, size)
         palace(browser, size)
         for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
