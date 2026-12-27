@@ -954,6 +954,34 @@ def look_again(browser, size):
     pg.click('#next'); tell(); pg.click('[data-k="0"]'); check('after the new situation the page is open', Q[0]['quote'] in board() and 'The answer' in paper())
     pg.click('#next'); check('back to the finished topic', 'roadmap' in pg.inner_text('#next') and ev('S.notes[0].prog[1].done>0')); check('no page errors', not errors); pg.close()
 
+def look_back(browser, size):
+    """Look back after finishing: Recall, Put in order and Teach Bob, and finished topics on the roadmap."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route(re.compile('^https?://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
+    def check(name, ok):
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] look back: {name}')
+        if not ok: failed.append(name)
+    paper = lambda: pg.inner_text('.paper'); board = lambda: pg.inner_text('.board'); T = ev('SAMPLE.findIndex(t=>t.steps)'); t = ev('SAMPLE')[T]; n = len(t['questions'])
+    study = lambda: ev("T=>{nav('notes',{nt:T});N={study:true};render()}", T)
+    ev("()=>{S=fresh();N={};openSample()}"); study(); pg.click('[data-m="0"]'); check('no button before the first answer', pg.locator('#lookb').count() == 0 and pg.locator('.q.fin').count() == 0)
+    ev("T=>{S.typing=true;nav('nrecall',{nt:T})}", T); pg.fill('#t', 'my <b>typed</b> words'); pg.click('#open'); pg.click('[data-r="1"]'); pg.click('#next')
+    ev("nav('notes',{nt:-1})"); check('roadmap: progress, not green yet', f"Recall 1 of {len(t['recall'])}" in paper() and pg.locator('.road .dn').count() == 0)
+    study(); pg.click('[data-m="0"]'); pg.click('#lookb'); check('Recall: my words, the answer, the page', all(x in paper() for x in (t['recall'][0]['question'], 'my <b>typed</b> words', t['recall'][0]['answer'], 'some of it')) and t['recall'][0]['quote'] in board())
+    pg.reload(); check('a refresh stays on the page', 'my <b>typed</b> words' in paper() and ev(ON_SCREEN, '#done')); pg.click('#done'); check('back to the ways to study', pg.locator('[data-m="0"].on').count() == 1)
+    ev("T=>nav('norder',{nt:T})", T); [pg.click(f'[data-s="{i}"]') for i in range(len(t['steps']['items']))]; pg.click('#chk'); study(); pg.click('[data-m="1"]'); pg.click('#lookb')
+    check('Put in order: the steps in the right order', [x for x in board().split('\n') if x in t['steps']['items']] == t['steps']['items'])
+    ev("T=>nav('nteach',{nt:T})", T)
+    for i in range(n):
+        if i == n - 1:
+            study(); pg.click('[data-m="2"]'); pg.click('#lookb'); check('Teach Bob, before the new situation: the page stays closed', t['questions'][0]['quote'] not in board() and 'The answer' not in paper()); pg.click('#retry')
+        pg.fill('#t', t['questions'][i]['answer']); pg.click('#tell'); i < n - 1 and pg.click('#next')
+    pg.click('#lookb'); check('Teach Bob: from the last page to the first question', t['questions'][0]['question'] in paper() and 'What you told Bob' in paper() and t['questions'][0]['quote'] in board())
+    pg.click(f'[data-k="{n-1}"]'); check('a number opens that question, the last one ends', t['questions'][-1]['question'] in paper() and pg.locator('#done').count() == 1)
+    check('nothing is changed by looking', ev("T=>{const p=S.notes[0].prog[T];return p.done>0&&!p.draft&&Object.keys(p.words).length}", T) == n)
+    pg.click('#done'); check('finished ways are green', pg.locator('.q.fin').count() == 2); ev("nav('notes',{nt:-1})"); check('roadmap: finished topic has a tick', pg.locator('.road .dn svg').count() == 1 and 'Order done. Bob taught' in paper())
+    ev("T=>{S.notes[0].prog[T].first=S.notes[0].prog[T].done=Date.now()-40*864e5;save();render()}", T); check('roadmap: time to teach again is not green', pg.locator('.road .dn').count() == 0 and 'Time to teach Bob again' in paper())
+    ev("nav('nlook',{nt:T0,lw:0})".replace('T0', str((T + 1) % 3))); check('nothing to look at: back to the ways to study', ev('S.step') == 'notes'); check('no page errors', not errors); pg.close()
+
 with sync_playwright() as p:
     browser = getattr(p, args.browser).launch()
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
@@ -966,6 +994,7 @@ with sync_playwright() as p:
         symbols(browser, size)
         skipped(browser, size)
         look_again(browser, size)
+        look_back(browser, size)
         palace(browser, size)
         for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
