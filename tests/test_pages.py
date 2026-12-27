@@ -875,6 +875,67 @@ def map_moves(browser, size, motion):
         check(t + (': no slide' if motion == 'reduce' else ': both layers slide together'), r['together'] and r['at'] == 1 - at and r['slides'] == (0 if motion == 'reduce' else 2))
     check('no page errors', not errors); pg.close()
 
+def symbols(browser, size):
+    """Signs from the Symbol and Wingdings fonts of a PDF: the real sign, not an empty box. Also in notes that were saved before."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    pg.route(re.compile('^https?://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
+    def check(name, got, want):
+        ok = got == want; print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] signs: {name}' + ('' if ok else f' {got!r}'))
+        if not ok: failed.append(name)
+    p = lambda text, font=None: ev('([t,f])=>plain(t,f)', [text, font])
+    check('the table has every place', ev('[SYMBOL.length,SYMBOL[0x3D-32],SYMBOL[0x70-32],SYMBOL[0xA3-32],SYMBOL[0xCE-32],SYMBOL[0xE5-32],SYMBOL[0xF2-32]]'), [211, '=', 'π', '≤', '∈', '∑', '∫'])
+    check('Symbol', p('S \uf03d set, \uf070, \uf0e0', 'ABCDEF+SymbolMT'), 'S = set, π, ◊')
+    check('Wingdings', p('state \uf0e0 action \uf0fc', 'ABCDEF+Wingdings-Regular'), 'state → action ✓')
+    check('another font: no guess', p('a\uf03db', 'MT-Extra'), 'a b')
+    check('normal words stay the same', p('Größe ≥ 5, π, 学习\nnext'), 'Größe ≥ 5, π, 学习\nnext')
+    page = """async names=>{const p={getTextContent:async()=>({items:[{str:'S ',fontName:'a'},{str:'\uf03d',fontName:'b'},{str:' set',fontName:'a',hasEOL:true},{str:'\uf0e0',fontName:'c'}]}),getOperatorList:async()=>{},commonObjs:{get(id,f){if(!names)throw 0;f({name:{b:'X+Symbol',c:'X+Wingdings'}[id]})}}};return pageText(p)}"""
+    check('a page with both fonts', ev(page, True), 'S = set\n→'); check('a page without font names', ev(page, False), 'S = set\n→')
+    ev("()=>{S=fresh();N={};openSample();const q=S.notes[0].topics[0].recall[0];q.quote='S \uf03d set of possible states.';S.notes[0].pgText={1:'S \uf03d set'};S.nt=0;S.typing=false;S.step='nrecall';save()}")
+    pg.reload(); check('saved notes are repaired', ev('[S.notes[0].topics[0].recall[0].quote,S.notes[0].pgText[1]]'), ['S = set of possible states.', 'S = set']); pg.close()
+
+def skipped(browser, size):
+    """The roadmap names the pages that gave no card or question."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    pg.route(re.compile('^https?://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
+    def check(name, got, want):
+        ok = got == want; print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] skipped pages: {name}' + ('' if ok else f' {got!r}'))
+        if not ok: failed.append(name)
+    def line(n, js=''):
+        ev("([n,js])=>{S=fresh();N={};openSample();const s=S.notes[0];s.topics=structuredClone(s.topics);s.pages=Array.from({length:n},(_,i)=>({n:i+1}));(0,eval)(js);S.step='notes';S.nt=-1;save();render()}", [n, js])
+        return pg.inner_text('#nopages') if pg.locator('#nopages').count() else ''
+    check('every page used: no line', line(6), '')
+    check('one page', line(7), 'No questions from page 7. Check this one yourself.')
+    check('a row of pages', line(9), 'No questions from pages 7 to 9. Check these yourself.')
+    check('single pages and a row', line(12, 'S.notes[0].topics[2].pages=[6,8]'), 'No questions from pages 7 and 9 to 12. Check these yourself.')
+    check('my own card and steps count', line(9, "S.notes[0].cards={0:{own:[{id:'m1',q:'a',a:'b',pg:8}],next:2}};S.notes[0].topics[0].steps.pages=[9]"), 'No questions from page 7. Check this one yourself.')
+    t = line(60, 'S.notes[0].topics[2].pages=Array.from({length:30},(_,i)=>i*2+2)'); check('a long list stays short', t.endswith('29 and 15 more. Check these yourself.'), True)
+    check('the main button is on screen', ev(ON_SCREEN, '#next'), True); pg.close()
+
+def look_again(browser, size):
+    """Teach Bob from notes: a taught question opens again, and the open question stays as it was."""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.set_default_timeout(10000)
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route(re.compile('^https?://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
+    def check(name, ok):
+        print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] look again: {name}')
+        if not ok: failed.append(name)
+    def tell(): pg.fill('#t', ev('topicNow().questions[N.at].answer')); pg.click('#tell')
+    paper = lambda: pg.inner_text('.paper'); board = lambda: pg.inner_text('.board'); Q = ev('SAMPLE[1].questions')
+    ev("()=>{S=fresh();N={};openSample();nav('nteach',{nt:1})}")
+    check('nothing to open at the start', pg.locator('[data-k]').count() == 0)
+    said = 'The mean uses every value, so <b>one million</b> pulls it up.'; pg.fill('#t', said); pg.click('#tell'); pg.click('#next')
+    check('question 1 is a button, the later ones are not', pg.locator('[data-k]').count() == 1)
+    pg.fill('#t', 'zzz qqq www xxx yyy zzz qqq'); pg.click('#tell'); pg.click('#hint'); pg.click('[data-k="0"]')
+    check('it shows the question, my words, the answer and the page', all(x in paper() for x in (Q[0]['question'], said, Q[0]['answer'])) and Q[0]['quote'] in board() and pg.locator('.paper textarea').count() == 0)
+    check('the way back is on screen', ev(ON_SCREEN, '#next') and 'question 2' in pg.inner_text('#next'))
+    pg.click('#next'); check('my text, the result and the hint are still there', pg.input_value('#t').startswith('zzz') and pg.locator('[data-own]').count() == 2 and ev('N.hint') == 1 and ev('S.notes[0].prog[1].at') == 1)
+    tell(); pg.click('#next'); pg.fill('#t', 'half an answer that I am typing'); pg.click('[data-k="1"]')
+    check('new situation: my words, but no page and no answer', Q[1]['answer'] in paper() and 'The answer' not in paper() and Q[1]['quote'] not in board() and 'new situation' in pg.inner_text('#next'))
+    pg.click('[data-k="0"]'); check('from one old question to another', said in paper() and Q[0]['quote'] not in board())
+    pg.reload(); check('a refresh keeps the text of the new situation', pg.input_value('#t') == 'half an answer that I am typing')
+    ev("()=>{delete S.notes[0].prog[1].words;save();render()}"); pg.click('[data-k="0"]'); check('older notes without my words', 'were not saved' in paper() and Q[0]['key_points'][0]['point'] in paper())
+    pg.click('#next'); tell(); pg.click('[data-k="0"]'); check('after the new situation the page is open', Q[0]['quote'] in board() and 'The answer' in paper())
+    pg.click('#next'); check('back to the finished topic', 'roadmap' in pg.inner_text('#next') and ev('S.notes[0].prog[1].done>0')); check('no page errors', not errors); pg.close()
+
 with sync_playwright() as p:
     browser = getattr(p, args.browser).launch()
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
@@ -884,6 +945,9 @@ with sync_playwright() as p:
         cards(browser, size)
         mind_map(browser, size)
         ask_bob(browser, size)
+        symbols(browser, size)
+        skipped(browser, size)
+        look_again(browser, size)
         palace(browser, size)
         for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
     browser.close()
