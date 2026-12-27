@@ -80,6 +80,8 @@ def run(browser, w, h):
     check('the notes are online, the page pictures and words are not', 'My notes' in body and 'PICTURE' not in everything and 'SECRET' not in everything)
     pg.reload(); check('a refresh keeps the login', ev("S.acct&&S.notes.length===1")); ev('settings(1)'); check('Settings says who is logged in, and that it is online', 'logged in as Kim' in pg.inner_text('#spane') and 'Saved online' in pg.inner_text('#spane')); shot(pg, 'settings')
     pg.click('#popx')
+    def journal(): ev("go('card')"); pg.locator('#app button:visible', has_text='My notes').first.click(); pg.wait_for_timeout(300); return pg.inner_text('#app')
+    a = journal(); shot(pg, 'journal'); check('My journal tells a logged-in student what is saved online', 'saved online' in a and 'this browser only' not in a and 'keeps no copy' not in a); ev("go('map')"); saved(pg)
 
     # a second computer
     two = computer(fake); login(two, 'kim@example.com', 'wrongpass'); two.wait_for_function("/fit together/.test($('lsay').textContent)"); check('wrong password: a clear message', True)

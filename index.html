@@ -2357,7 +2357,7 @@ const jArrow = (id, r, off) => `<button class="btn jar" id=${id} aria-label="${r
 const jBob = (mood, t) => `<div class=jbob><img src="art/bob-${mood}.svg" alt="Bob the turtle"><p>${t}</p></div>`;
 const jNotes = x => {
   const again1 = x.T.find(y => y.due), i = again1 ? again1.i : nextTopic(x.s), t = x.s.topics[i];
-  return { mood: x.due ? "worry" : x.all ? "happy" : "smile", say: again1 ? `I’m starting to forget ${esc(t.name)}.` : x.all ? "You taught me all of it. Thank you!" : `Next, teach me ${esc(t.name)}.`, extra: `<p class=s>Progress stays in this browser only. Google’s AI reads the notes you upload; RememberEd keeps no copy.</p>`,
+  return { mood: x.due ? "worry" : x.all ? "happy" : "smile", say: again1 ? `I’m starting to forget ${esc(t.name)}.` : x.all ? "You taught me all of it. Thank you!" : `Next, teach me ${esc(t.name)}.`, extra: `<p class=s>${S.acct ? "Your progress is saved online, with the questions and quotes from your notes. Your file is not. Google’s AI reads the notes you upload." : "Progress stays in this browser only. Google’s AI reads the notes you upload; RememberEd keeps no copy."}</p>`,
     body: `<h2>Topics</h2>${x.T.map(y => `<div class="jtop${y.done ? " ok" : ""}"><i role=img aria-label="${y.done ? "Taught" : "Not taught yet"}">${TICK}</i><span>${esc(y.t.name)}</span>${y.done && !y.due ? `<button class=btn data-look=${y.i} aria-label="Look back: ${esc(y.t.name)}">Look back</button>` : ""}${jTag({ due: y.due, d: y.d, any: y.done })}</div>`).join("")}<p class=s>A tick means you taught Bob and used it in a new situation.</p>`,
     main: again1 ? "Review now" : x.all ? "Open these notes" : "Teach Bob", go: () => again1 || !x.all ? openTopic(x.s, i) : nav("notes", { nid: x.s.id }) };
 };
