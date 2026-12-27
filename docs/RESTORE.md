@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 28 Dec | "Add login" | Accounts with email and password: block “accounts” in `index.html`, `CLOUD` (empty = off), saved field `acct`, key `remembered-v1-auth`, `supabase/accounts.sql`, `tests/test_login.py`. To switch it off again, empty `CLOUD` |
 | 28 Dec | "Fix five problems from the full check" | Put in order shows all its steps. On phones the answer buttons of Teach Bob and New situation can be seen without scrolling. The red threads in Mei join the two tables. A finished warm-up keeps its tick after Back (`warm` is now set when the warm-up ends). True words about the demo in Help and Settings. Tests: `first_fixes()` in `tests/test_pages.py` |
 | 28 Dec | "Show Put in order in the demo" | Only the starting data of the demo (`demoData()`): Outliers is not started, and its two sample mistakes are now in “Mean, median and mode”. Nicknames are not changed. Tests: `demo_order()` in `tests/test_pages.py` |
 | 28 Dec | "Open book for the Mei and Plants pages" | One wrap at the end of the script (comment “the two mysteries in the open book”) for `case`, `diag`, `teach`, `apply`, `remember` and the same pages of Plants, and CSS at the end of the style block (`.nb.cs`). Clues on the left page, your part and Bob on the right page. Words, buttons, IDs, answers and judging are the same |

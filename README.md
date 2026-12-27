@@ -55,7 +55,7 @@ python tools/graph.py
 Needs [graphify](https://pypi.org/project/graphifyy/). It links pages, functions, pictures, docs, prompts and commits, and writes `graphify-out/graph.html`. Then ask, for example, `graphify explain "V.teach"`. To undo a change, see `docs/RESTORE.md`.
 
 ## Status
-Built: a nickname start, a demo with sample notes and two cases (Data Wrangling and Plants), studying your own uploaded notes, review dates, My Mind Map, and sound. Not built: accounts with a password, class data. Closed for now: Memory Palace. No real users have tested it yet.
+Built: a nickname start, a demo with sample notes and two cases (Data Wrangling and Plants), studying your own uploaded notes, review dates, My Mind Map, and sound. Also built: optional accounts with email and password (Supabase). Not built: password reset, class data. Closed for now: Memory Palace. No real users have tested it yet.
 
 Fonts: IM Fell DW Pica, Averia Serif Libre, Averia Sans Libre and Courier Prime, SIL Open Font License 1.1.
 

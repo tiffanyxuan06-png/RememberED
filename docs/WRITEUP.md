@@ -53,7 +53,7 @@ Teaching a computer character is not a new idea. Our contribution is how we comb
 
 ## How we made it
 
-The game is one HTML page with plain JavaScript and no build step. Real pandas runs inside the browser through Pyodide. If it cannot load, the game uses a JavaScript imitation and says so. Progress stays in the student's browser under a nickname. There are no passwords and no online accounts.
+The game is one HTML page with plain JavaScript and no build step. Real pandas runs inside the browser through Pyodide. If it cannot load, the game uses a JavaScript imitation and says so. With a nickname, progress stays in the student's browser and there is no password. A student can also create an account with an email and a password. Then Supabase, an online database, keeps their progress, cards, and the questions and quotes from their notes, so they can go on from another computer. The uploaded file and its page pictures are not saved there. A forgotten password can't be reset yet.
 
 Only the notes upload and Ask Bob use AI. A small server function sends the pages to Google Gemini and asks for topics and questions. Our code then checks the reply. On pages with readable text, it rejects questions whose supporting words are not on the page. Photos have no text to compare, so the student is asked to check what Bob read. After that, studying needs no AI. Ask Bob is optional: the student asks one question about a topic, and Google Gemini looks for the answer in those pages. Our code shows an answer only if its quote is really on the page. The two demo cases never use it.
 

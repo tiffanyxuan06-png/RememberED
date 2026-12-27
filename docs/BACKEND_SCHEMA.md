@@ -39,7 +39,16 @@ A nickname is the whole login: no password, no email, nothing is sent. `remember
 
 The sample notes never call `/api/notes-ask`: their answer is ready in the page.
 
-## Saved progress online (planned, not built)
+## Accounts (built, switched on)
+Email and password with Supabase, in `index.html` after the comment “accounts”. To switch it off, empty `CLOUD` at the top of the script: then there is no login button and nothing is sent. The nickname and the demo work with or without it.
+
+- For another project: make a Supabase project, run `supabase/accounts.sql`, turn off “Confirm email” (Supabase's own mail service sends only to the project's team), and put the project address and the **publishable** key in `CLOUD`.
+- Table `saves`: one row for each account. Online: email, nickname, answers, cards, and the questions and quotes from the notes. Not online: the file, page pictures and page words.
+- The browser stays the source of truth. `rev` stops two computers from writing over each other; if both changed something, the game asks.
+- Known gaps: a forgotten password can't be reset, and emails are not checked. Page pictures and Ask Bob need a new upload on another computer.
+- `python tests/test_login.py` uses a stand-in for Supabase. On 28 Dec the login was also tested once on the real project with two made-up accounts, which were deleted afterwards.
+
+## Saved progress online with anonymous sign-ins (older plan, not built)
 Supabase anonymous sign-ins, so there is no login screen. Only the publishable (anon) key may appear in front-end code, never the service-role key.
 
 What `schema.sql` still has from the old one-case version:
