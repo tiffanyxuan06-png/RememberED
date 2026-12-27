@@ -893,6 +893,32 @@ def map_moves(browser, size, motion):
     ev("go('home')"); pg.click('#begin'); ev("go('mynotes')"); pg.wait_for_timeout(100); check('another page before the flight ends: nothing is left', pg.locator('.trip').count() == 0)
     check('no page errors ' + '; '.join(errors), not errors); pg.close()
 
+def tour(browser, size):
+    """How to play, and the guided tour: it starts only when asked, points at the real buttons, and can be stopped"""
+    w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='no-preference'); pg.set_default_timeout(10000); errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.goto(URL); ev = pg.evaluate
+    def check(name, ok): print(('PASS ' if ok else 'FAIL ') + f'[{w}] tour: {name}'); ok or failed.append(name)
+    PLACE = """id=>{const r=e=>e.getBoundingClientRect(),c=r(document.querySelector('.tour')),o=r(document.querySelector('.hole')),t=r($(id)),m=2;
+        return c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight&&(c.right<=o.left||c.left>=o.right||c.bottom<=o.top||c.top>=o.bottom)&&t.left>=o.left-m&&t.right<=o.right+m&&t.top>=o.top-m&&t.bottom<=o.bottom+m}"""
+    pg.fill('#user', 'Tour'); pg.click('#begin'); check('nothing starts by itself on the first pages', pg.locator('.tour').count() == 0)
+    pg.click('#next'); pg.click('#next'); pg.click('#showme'); pg.wait_for_selector('.tour')
+    check('it waits until the camera has arrived', ev("S.step==='map'&&!document.querySelector('.trip')"))
+    good = []
+    for i, k in enumerate(('mynotes', 'house', 'stuckbtn', 'cont')):
+        pg.wait_for_timeout(450); good.append(ev(PLACE, k) and f'{i + 1} of 4' in pg.inner_text('.tour') and pg.is_visible('#popx') == (i < 3)); i < 3 and pg.keyboard.press('Enter')
+    check(f'four stops with the keyboard, the card never covers the place {good}', all(good))
+    pg.click('#tourb'); check('Back goes one stop back', '3 of 4' in pg.inner_text('.tour')); pg.click('#tourx'); pg.click('#tourx')
+    check('at the end the next step has the focus', pg.locator('#pop').count() == 0 and ev("document.activeElement.id==='cont'&&!$('body').inert"))
+    pg.click('#tut'); pg.click('#tourgo'); pg.set_viewport_size({'width': w - 60, 'height': h}); pg.wait_for_timeout(500); check('from Help, and it follows a new window size', ev(PLACE, 'mynotes')); pg.set_viewport_size({'width': w, 'height': h})
+    pg.keyboard.press('Escape'); check('Escape stops it', pg.locator('#pop').count() == 0)
+    open_settings(pg, 2); pg.click('#stour'); pg.wait_for_timeout(450); b = pg.locator('.hole').bounding_box(); pg.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); check('a click on the lit place opens it', ev("S.step==='mynotes'") and pg.locator('#pop').count() == 0)
+    pg.click('#tut'); check('Help on other pages has no tour', pg.locator('#tourgo').count() == 0); pg.click('#full'); seen = []
+    for i in range(5):
+        pg.wait_for_function("(()=>{const i=document.querySelector('.pic img');return i.complete&&i.naturalWidth>0})()"); seen.append(f'{i + 1} of 5' in pg.inner_text('#pop') and ev(ON_SCREEN, '#tn')); pg.click('#tn')
+    check('How to play: five pages with pictures', all(seen) and pg.locator('#pop').count() == 0)
+    old = ev("[...Object.entries(TUT).filter(([k])=>!/^n(map|hall|room)$/.test(k)).map(([k,x])=>k+JSON.stringify(x)),JSON.stringify(HOWTO)].filter(x=>/roadmap|Recall|tabs at the top|book island/.test(x))")
+    check(f'no help text speaks of the old pages {old}', not old); check(f'no page errors {errors}', not errors); pg.close()
+
 def closed(browser, size):
     """My Mind Map and Memory Palace are closed: older saved progress opens the map, and nothing the student made there is lost"""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.goto(URL); got = []
@@ -1010,7 +1036,7 @@ with sync_playwright() as p:
     # My Mind Map and Memory Palace have had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Their old checks run only by name. The ones that refresh the page or use the old buttons fail until the pages are opened again
     if args.only in ('mind_map', 'palace'): GROUPS = [mind_map, palace]
-    else: GROUPS.append(closed)
+    else: GROUPS += [closed, tour]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue

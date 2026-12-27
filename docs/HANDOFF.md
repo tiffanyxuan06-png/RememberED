@@ -18,6 +18,7 @@ Tiffany (group leader) decided a new flow. **It is in the code, but not on the l
 - My journal is a book with My journey, My mix-ups and Review dates. Bob gets something new for her room for each topic.
 - The results page made on 27 Dec is used after the warm-up and as **Look back**.
 - My Mind Map and Memory Palace are **closed, not deleted**: no button opens them, their code and saved data stay. Tiffany has not decided if they come back.
+- **Show me around** is a guided tour of the map (four stops). It starts from the last page of Bob's story, Help on the map, or Settings. How to play has five new pages.
 - `docs/APP_FLOW.md` has all pages. `docs/RESTORE.md` says how to go back.
 
 **Still needs a person:** a real phone, listening to the sounds, the animation for “How you help Bob” (`prompts/tutorial-animation/SCRIPT.md`), and everything in part 6.

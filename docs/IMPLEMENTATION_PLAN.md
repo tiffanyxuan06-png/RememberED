@@ -59,6 +59,7 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [x] Exit or Back on every page leads to the map (checked by a test)
 - [x] Page and local server work together, with a stand-in for Google (`tests/test_live.py`)
 - [x] Tests pass at 1280 x 800, 844 x 390 and 568 x 320
+- [x] How to play for the new flow, and a guided tour of the map
 - [ ] A person played it on a real phone
 - [ ] A person listened to the songs and sounds
 - [ ] The team's tutorial animation is in (third page of Bob's story)

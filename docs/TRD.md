@@ -53,6 +53,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F24 | Nickname and demo | A name is needed to start; players and the demo never see each other's progress; older progress goes to the first nickname; if the browser is full, nobody is switched and nothing is lost | Built |
 | F25 | One next step | Continue on the map opens the one next step: review due, half-finished work, next topic, or upload | Built |
 | F26 | Bob's story | Three pages before the first map, can be skipped; opens again from Bob's house. The third page waits for the team's animation and shows three pictures until then | Built |
+| F28 | How to play and guided tour | Five pages with pictures; a tour of four places on the real map that starts only when asked and can be stopped at any time | Built |
 | F27 | Sound | Songs, study sounds, button and answer sounds, volumes and Mute; no sound before the first click; the game works without sound | Built; nobody has written down a listening check |
 
 ## 4. State

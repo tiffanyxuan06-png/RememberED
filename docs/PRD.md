@@ -47,7 +47,7 @@ RememberEd is a learning game for university and college students aged 18 and ov
 | 5 Record and review | See the record card, teach again when due | Lenient grades, forgetting | Still remembers |
 | 6 After class | See your own mix-ups and practise one | Students do not know where they went wrong | Own wrong answers, kept in the browser |
 
-The mystery creates suspense, teaching Bob forces a clear explanation, and running the rule exposes what was explained wrongly. A Help button at the top right explains the page. The full tutorial is in Settings, under About.
+The mystery creates suspense, teaching Bob forces a clear explanation, and running the rule exposes what was explained wrongly. A Help button at the top right explains the page. “Show me around” is a guided tour of the map with four stops, and it starts only when the student asks for it. “How to play” has five short pages. Both are in Help on the map and in Settings, under About.
 
 **One path (27 December):** at every moment there is one clear next step, and it leads to teaching Bob. The map has one main button, Continue, with what it opens written on it. A topic from the student’s own notes has a fixed order: warm-up, Teach Bob, new situation.
 
