@@ -8,7 +8,7 @@ The art, colours and fonts stay. What changed:
 | Page | Now |
 |---|---|
 | Top bar | Map: Mute, Help, Settings (on phones Mute and Settings are in ☰). Other pages: Back or Exit at the top left, the steps in the middle, Help at the right. No tabs |
-| `home` | Nickname and Start; Open the demo below it |
+| `home` | Nickname and Start; Open the demo and Log in below it. Log in and a new account are pop-ups |
 | `story` | Bob's house loses two roof plates; plates and rain really move. The way to the map is one camera move |
 | `map` | Four places: My notes (gate), Bob's house, My journal (book), Upload my notes (raft). They light up on hover, focus and touch. One main button: Continue |
 | `mynotes` | A page of its own, with one island for each set of notes and the two mysteries |
@@ -18,10 +18,12 @@ The art, colours and fonts stay. What changed:
 | `upload` | A large place for the file (a lock until the tick), and one tick box under it. Errors use the same sheet. While Bob reads, the bar and a percentage (an estimate) keep moving and the slides are large |
 | `nask` | Bob’s speech bubble holds the question or the answer; the words and the page they come from are right under it. Slides are large, and a click opens all of them. Five dots show the questions left |
 | `ncard` | Two sides of one card next to each other: front is the question, back is the answer |
+| `norder`, `nres` | One open book: the loose steps, or the score with Bob, on the left page; the order, or every question, on the right page. On phones the steps of Put in order stand in two columns |
+| `case`, `diag`, `teach`, `apply`, `remember`, and the same pages of Plants | One open book: clues and tables on the left page, Bob and the student’s part on the right page. On phones the answer buttons come first |
 | `nteach` | Bob asks in a speech bubble; the student's words are the largest part; after the answer her page opens beside them |
 | `card`, `stuck`, `dates` | One open book with three tabs; pages turn |
 | `house` | Bob's room with one new thing for each topic, or the fixed roof right after a new situation |
-| Settings | Sound and motion, My progress, About |
+| Settings | Sound and motion, My progress (also log in and log out), About |
 
 Still true for each page: 1280 x 800, 844 x 390 and 568 x 320, no page scroll, the main button on screen, 44 px buttons, everything works with the keyboard and with less motion.
 

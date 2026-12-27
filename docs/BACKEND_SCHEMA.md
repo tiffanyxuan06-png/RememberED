@@ -1,9 +1,10 @@
 # RememberEd: Backend
 
-| Part | State on 27 Dec 2026 | Prompt |
+| Part | State on 28 Dec 2026 | Prompt |
 |---|---|---|
 | Notes reader, `api/notes.js` | Written by yj. Every status below is tested with a fake Gemini in `tests/notes.test.mjs`. Online since 26 Dec, with the key in Vercel. No recorded test with real Gemini yet. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
-| Saved progress, Supabase | Not connected. `supabase/schema.sql` is out of date (see below) and has never run on a real project | 01b |
+| Accounts, Supabase | Built and switched on, see “Accounts” below. Uses `supabase/accounts.sql` | - |
+| Older plan for saved progress | Not built. `supabase/schema.sql` is out of date (see below) and is not used | 01b |
 
 The browser's localStorage (`remembered-v1`) stays the source of truth. The game must work fully with both parts switched off.
 
@@ -35,7 +36,7 @@ The rate limit rule must cover every path that starts with `/api/notes`, so also
 Known gaps: no limit per visitor yet, and the `sec-fetch-site` check does not stop a script that leaves the header out. So a stranger could use up the free quota. Each request can cost up to 3 Gemini calls.
 
 ## Saved progress in the browser (built)
-A nickname is the whole login: no password, no email, nothing is sent. `remembered-v1` holds the player who is in now, `remembered-v1-own:<nickname>` the others. Anyone who uses the same browser and knows the nickname can open that progress. The demo is made new each time and is not kept.
+Without an account, a nickname is enough: no password, no email, and the progress is not sent. `remembered-v1` holds the player who is in now, `remembered-v1-own:<nickname>` the others. Anyone who uses the same browser and knows the nickname can open that progress. The demo is not stored under a name. It keeps its steps until somebody plays with a nickname or logs in; after that it is made new.
 
 The sample notes never call `/api/notes-ask`: their answer is ready in the page.
 
@@ -62,7 +63,7 @@ What `schema.sql` still has from the old one-case version:
 | one `review_due_at` | `dates`, `revs`, `exam` | store with the progress |
 | `stuck_reports`, `stuck_summary()` | removed; My mix-ups is private and local | leave out |
 
-Uploaded notes, page pictures and quotes must not go to Supabase: the app tells students that RememberEd keeps no copy.
+The uploaded file, its page pictures and page words must not go to Supabase. Accounts save the questions and quotes, and the app says so before an account is made.
 
 - Correctness is judged in the browser and can be faked. Do not use it for grades.
 - Default limit: 30 anonymous sign-ins per hour per IP address. A class on one Wi-Fi can reach it.

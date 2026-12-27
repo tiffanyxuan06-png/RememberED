@@ -1,7 +1,7 @@
 # RememberEd: Technical Requirements (TRD)
 
 ## 1. Scope
-Two cases (Mei disappears from a merged report; the crops got lighter) must run from start to finish in the browser, without an online account or AI. Students can also upload their own notes; for that part only, one server function asks Google Gemini to read them.
+Two cases (Mei disappears from a merged report; the crops got lighter) must run from start to finish in the browser, without an online account or AI. Students can also upload their own notes; for that part and for Ask Bob, two server functions ask Google Gemini. An account (Supabase) is optional.
 Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 
 | Feature | This prototype | Future (not built) |
@@ -9,14 +9,15 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 | Learning flow | Built, 2 cases | More cases and subjects |
 | Judging the explanation | Keyword check, also for uploaded notes | AI model with follow-up questions |
 | Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved; a simulate button for demos | Reminders outside the app |
-| Progress | Browser localStorage, one place for each nickname; no password. Large page pictures: IndexedDB `remembered-pages` in the same browser, never sent, removed with the notes | Accounts and database |
-| Upload own notes | Built and online, with the key in Vercel; no recorded test with real notes and real Gemini. The demo has labelled sample notes that work without AI | Accounts, sharing |
+| Progress | Browser localStorage, one place for each nickname; no password. Large page pictures: IndexedDB `remembered-pages` in the same browser, never sent, removed with the notes. Optional account with email and password: a copy of the progress in Supabase | Password reset |
+| Upload own notes | Built and online, with the key in Vercel; no recorded test with real notes and real Gemini. The demo has labelled sample notes that work without AI | Sharing |
 | My mix-ups | The student's own wrong answers, kept in the browser | Anonymous class totals |
 
 ## 2. Architecture
 `index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts, sounds (`art/sound/`, about 6 MB, loaded only when they play) and drawn scenes are files in `art/`. There is no build step.
 The page loads Pyodide 0.26.4 with pandas, PDF.js for uploaded PDFs, and Mind Elixir 6.0.4 (MIT) when My Mind Map opens, from `cdn.jsdelivr.net`.
 `api/notes.js` is one Vercel function. It holds no notes: it sends the text or page pictures to Google Gemini and returns topics, questions, key points and hints. The key is `GEMINI_API_KEY`: in `.env` on localhost, in Vercel's settings on the public site.
+Accounts talk to Supabase straight from the page (the block “accounts” in `index.html`), with the publishable key only. Each account has one row in the table `saves`, and only its owner can read it. `CLOUD` empty = switched off.
 `api/notes-ask.js` is the second function (Ask Bob). It uses the same key, model and safety checks. It gets this topic's page text, the question and Bob's own questions without their answers, and returns `answer`, `hint` or `none`.
 
 Upload flow: the browser turns the file into text or small page pictures -> `/api/notes` -> Gemini -> the function drops anything without a page number or quote -> the browser saves the result -> the warm-up and Teach Bob run without AI. `tests/test_live.py` checks this whole way, and Ask Bob, with a real PDF, the real page and the real local server; only Google is a stand-in (`tests/fake-google.mjs`).
@@ -53,11 +54,12 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F25 | One next step | Continue on the map opens the one next step: review due, half-finished work, next topic, or upload | Built |
 | F26 | Bob's story | Three pages before the first map, can be skipped; opens again from Bob's house. The third page plays the team's film (15.7 seconds, `art/tutorial/`) once for each nickname; with “Moving pictures” off, or if it can't load, it shows three still pictures | Built |
 | F28 | How to play and guided tour | Five pages with pictures; a tour of four places on the real map that starts only when asked and can be stopped at any time | Built |
+| F29 | Accounts (optional) | Email and password; the same progress on another computer; asks before anything is overwritten; the demo never goes online; the game works without it. No password reset | Built, tested with a stand-in (`tests/test_login.py`) and once on the real project with two made-up accounts |
 | F27 | Sound | Songs, study sounds, button and answer sounds, volumes and Mute; no sound before the first click; the game works without sound | Built; nobody has written down a listening check |
 
 ## 4. State
-`pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, keep18, name, demo, seen, set{calm, sound}, saw, re, first, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
-Players: the storage key `remembered-v1` holds the player who is in now, `remembered-v1-own:<nickname>` each other player. `S.demo` marks the demo: it is made new by `demoData()` each time and is not kept. `seen` is the number of things in Bob's room that the student has seen. `set` stays the same when players change.
+`pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, keep18, name, acct, demo, seen, set{calm, sound}, saw, re, first, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
+Players: the storage key `remembered-v1` holds the player who is in now, `remembered-v1-own:<nickname>` each other player. `S.acct` is the ID of the account, if there is one; its session is under `remembered-v1-auth`. `S.demo` marks the demo, made by `demoData()`. It keeps its steps until somebody plays with a nickname or logs in; after that it is made new. `seen` is the number of things in Bob's room that the student has seen. `set` stays the same when players change.
 Own cards: `notes[].cards[topic] = {own:[{id,q,a,pg}], next, edit:{Bob’s card: {q,a,pg}}, gone:[Bob’s cards]}`. `topics[].recall` never changes. Bob’s card has its place in `recall` as ID, as in older saved notes; the student’s cards are `m1`, `m2`... and an ID is never used twice, so `prog[topic].got` and the log stay on the right card. `prog[topic].form` keeps a half-written card.
 Ask Bob: `notes[].pgText = {page: text}` holds the words of the topics' pages (8,000 letters a page, 300,000 in all). It is missing in older notes, and `1` when the browser had no room. `notes[].ask[topic] = {n, q, open, last}`: questions used, the typed question, and the last reply. Reset keeps it, so it gives no new questions. Three guards protect Bob's questions: the server compares the words before it asks Gemini, Gemini names the matching question, and the page hides an answer that has every key point of a Teach Bob question. The hint is Bob's saved first hint, not new AI text.
 
@@ -79,7 +81,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 **Known limits:** keywords match English only; keyword matching is not a reliable measure of understanding; with one scenario and two orders, repeated guessing can pass.
 
 ## 6. Non-functional requirements
-- Privacy: progress stays on the device; ask consent before collecting logs. Uploaded notes go to Google's free plan, where people may read them and Google may use them. The page says so before the upload and asks the student to confirm they are 18 or over. Not offered in the EEA, the UK or Switzerland.
+- Privacy: with a nickname, progress stays on the device. With an account, the email, nickname, answers, cards, and the questions and quotes from the notes are saved online; the file, its pictures and page words are not. The page says so before the account is made. Ask consent before collecting logs. Uploaded notes go to Google's free plan, where people may read them and Google may use them. The page says so before the upload and asks the student to confirm they are 18 or over. Not offered in the EEA, the UK or Switzerland.
 - Performance: show a waiting message; fall back after 25 s. Real loading time not measured.
 - Compatibility: phones are used sideways. Every page fits the screen from 568 x 320 to 1280 x 800, and the board and the paper scroll by themselves. An upright phone or tablet narrower than 960 px shows "Turn your phone sideways". Tested on a computer in Chromium, Firefox and WebKit without a window; not yet on a real phone.
 - Accessibility: labels and `aria-live`; no formal audit.
@@ -89,7 +91,8 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 ## 7. Still to verify
 - [x] Page and local server work together: upload of a PDF, Ask Bob, no key, every picture and sound (27 Dec, `tests/test_live.py`, Google is a stand-in)
 - [x] Real pandas loads on localhost (full flow passed on 25 Dec; first load 13 s in one try)
-- [ ] Real Pyodide and pandas load on the public site
+- [x] Real Pyodide and pandas load on the public site (checked again on 28 Dec)
+- [ ] The login on the public site, after yj deploys it
 - [ ] Upload with a real PDF on the public site with the new flow
 - [ ] A phone and a second browser
 - [ ] Someone who knows pandas checks the case

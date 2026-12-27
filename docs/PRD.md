@@ -45,13 +45,13 @@ RememberEd is a learning game for university and college students aged 18 and ov
 | 3 Teach Bob | Self-rate, explain with notes closed | AI doing the work, feeling they understand | Can explain |
 | 4 New situation | Do it alone on new data | Fails on a different dataset | Can apply |
 | 5 Record and review | See the record card, teach again when due | Lenient grades, forgetting | Still remembers |
-| 6 After class | See your own mix-ups and practise one | Students do not know where they went wrong | Own wrong answers, kept in the browser |
+| 6 After class | See your own mix-ups and practise one | Students do not know where they went wrong | Own wrong answers, private to the student |
 
 The mystery creates suspense, teaching Bob forces a clear explanation, and running the rule exposes what was explained wrongly. A Help button at the top right explains the page. “Show me around” is a guided tour of the map with four stops, and it starts only when the student asks for it. “How to play” has five short pages. Both are in Help on the map and in Settings, under About.
 
 **One path (27 December):** at every moment there is one clear next step, and it leads to teaching Bob. The map has one main button, Continue, with what it opens written on it. A topic from the student’s own notes has a fixed order: warm-up, Teach Bob, new situation.
 
-**Designed but not yet in the prototype** (everything below on these is a proposal): Bob’s follow-up questions. Built since 25 December: the Plants case, Bob’s mistake on purpose, review after 1/3/7/14 days with dates the student can move, uploading your own notes, the Help button, three-level hints, Bob’s story at the start, a nickname for each player, a demo that is kept apart, things for Bob’s room, sound, and the My mix-ups page (it replaced the sample stuck-points page).
+**Designed but not yet in the prototype** (everything below on these is a proposal): Bob’s follow-up questions. Built since 25 December: the Plants case, Bob’s mistake on purpose, review after 1/3/7/14 days with dates the student can move, uploading your own notes, the Help button, three-level hints, Bob’s story at the start, a nickname for each player, a demo that is kept apart, things for Bob’s room, sound, optional accounts with email and password, and the My mix-ups page (it replaced the sample stuck-points page).
 
 The sections below follow the order of the flow. The current prototype implements only part of it (see MVP scope).
 
@@ -76,7 +76,7 @@ The sections below follow the order of the flow. The current prototype implement
 
 The warm-up is practice. In Teach Bob, the normal questions show “can explain” and the new situation shows “can apply”. With both, Bob’s roof is repaired and she gets something new for her room, as in the demo subjects.
 
-**Status:** built and tried on one typed set of notes and one handwritten page. Google Gemini’s free API reads the file through `/api/notes`; answers are then checked in the browser by keyword, without AI. On 27 December the way from the page to the server and back was tested on a computer with a stand-in for Google (`tests/test_live.py`). It needs a Vercel project with a Gemini key, so it does not work on GitHub Pages. No students have tested it yet, and nobody has checked the questions it writes for other subjects.
+**Status:** built. There is no recorded test with real notes and the real Gemini yet. Google Gemini’s free API reads the file through `/api/notes`; answers are then checked in the browser by keyword, without AI. On 27 December the way from the page to the server and back was tested on a computer with a stand-in for Google (`tests/test_live.py`). It needs a Vercel project with a Gemini key, so it does not work on GitHub Pages. No students have tested it yet, and nobody has checked the questions it writes for other subjects.
 
 ### 1 Before class
 
@@ -92,7 +92,7 @@ The warm-up is practice. In Teach Bob, the normal questions show “can explain�
 
 **One character:** Bob is the only one. Bob is female (she, her). She is the study partner: she asks why, points out missing steps, gives hints and sometimes says something wrong on purpose for the student to correct. There is no separate AI tutor chat box: Ask Bob takes one question at a time, keeps no conversation and answers only from the student’s own pages.
 
-**How students answer:** the guess is typed; clues and diagnosis are multiple choice. Teaching Bob has two parts: type an explanation in your own words, then pick the merge rule from drop-downs (which column to match, which rows to keep), and Bob carries it out.
+**How students answer:** the guess is typed; clues and diagnosis are multiple choice. Teaching Bob has two parts: type an explanation in your own words, then pick the merge rule with buttons (which column to match, which rows to keep), and Bob carries it out.
 
 **Confidence check** (for feeling they understand): before teaching, students rate 1–5 how well they can explain it; after the new-situation task, the rating is shown beside what actually happened.
 
@@ -120,12 +120,13 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 
 ### 6 After class: my mix-ups
 
-**My mix-ups page:** each wrong answer leaves a mark next to the idea it belongs to, for example “left or right”. The student picks one, thinks about a short question, and goes straight to the step that practises it. It is a part of My journal, a book with three tabs: My journey (one page for each set of notes or demo), My mix-ups and Review dates. The marks stay in the student’s own browser. Nothing is shared with a class, because the app has no accounts online.
+**My mix-ups page:** each wrong answer leaves a mark next to the idea it belongs to, for example “left or right”. The student picks one, thinks about a short question, and goes straight to the step that practises it. It is a part of My journal, a book with three tabs: My journey (one page for each set of notes or demo), My mix-ups and Review dates. The marks are private to the student. Nothing is shared with a class, and the game has no class page. With an account, they are saved online with the rest of the progress, and only that student can open them.
 
-### Nickname and demo
+### Nickname, demo and account
 
-- **Start:** the student types a nickname. There is no password and no email, and nothing is sent. Progress stays in this browser, one place for each nickname. Anyone on the same browser who types the same nickname opens that progress; the page says so.
-- **Open the demo:** the same places, with three sets of sample notes and both mysteries inside, each at another point. It starts fresh each time and never touches a player’s progress. Everything in it is labelled as a sample, and nothing is sent to Google.
+- **Start:** the student types a nickname. There is no password and no email. Progress stays in this browser, one place for each nickname. Anyone on the same browser who types the same nickname opens that progress; the page says so.
+- **Open the demo:** the same places, with three sets of sample notes and both mysteries inside, each at another point. It keeps its steps until somebody plays with a nickname or logs in; then it starts fresh. It never touches a player’s progress. Everything in it is labelled as a sample, and nothing is sent to Google.
+- **Account (optional, built on 28 December):** email and password. Progress, cards, and the questions and quotes from the notes are saved online (Supabase), so the student can go on from another computer. The uploaded file and its pictures are not. A forgotten password can’t be reset yet.
 
 ### Throughout
 
@@ -155,7 +156,8 @@ Trap: two students are both called Ali, so merging on name mixes their scores. C
 | Pre-test, post-test and learning records | Must |
 | Help on every page, with a full tutorial; review dates; music, study sounds and button sounds with a mute button (built) | Should |
 | More ways to study your own notes: Investigation and Problem Solving modes; choosing how to guess (multiple choice, typing or arranging blocks); Exam Mode with practice questions and mistake analysis | Later |
-| Accounts with a password, progress on several devices, library, dashboard, smart notebook, outside research, progress report, class and lecturer view of stuck points (needs accounts) | Later |
+| Optional accounts with email and password, progress on several computers (built) | Should |
+| Password reset, library, dashboard, smart notebook, outside research, progress report, class and lecturer view of stuck points | Later |
 | Multiplayer, leaderboard, shop, phone app | Will not do |
 
 The clues and answers for the Mei case are written in advance, so the demo does not depend on AI making questions live. Someone who knows the subject still has to check them before submission (not done yet).
@@ -164,9 +166,9 @@ The clues and answers for the Mei case are written in advance, so the demo does 
 
 ## Technical approach and DeepTutor
 
-**Current prototype (built):** a single HTML page with JavaScript, plus two small server functions that use Google Gemini: `/api/notes` reads uploaded notes, and `/api/notes-ask` answers one question about them. pandas runs in the browser through Pyodide (online loading not yet tested); if it fails to load, a clearly labelled JavaScript imitation of the merge is used. Progress is stored only in the local browser.
+**Current prototype (built):** a single HTML page with JavaScript, plus two small server functions that use Google Gemini: `/api/notes` reads uploaded notes, and `/api/notes-ask` answers one question about them. pandas runs in the browser through Pyodide; if it fails to load, a clearly labelled JavaScript imitation of the merge is used. Progress is stored in the local browser, and also in Supabase if the student makes an account.
 
-**Everything below about DeepTutor, a backend and models is a future plan and has not been built.** DeepTutor is licensed under Apache-2.0 and is a candidate backend for the material library.
+**Everything below about DeepTutor, another backend and models is a future plan and has not been built.** DeepTutor is licensed under Apache-2.0 and is a candidate backend for the material library.
 
 [DeepTutor](https://github.com/HKUDS/DeepTutor) offers a knowledge base, Mastery Path, quizzes, a CLI and a Python SDK, but its project page describes no ready-made “student teaches the AI” mode. When slide upload is built, first try the SDK for content with sources; if that fails, use a light retriever of our own.
 
@@ -174,9 +176,9 @@ The clues and answers for the Mei case are written in advance, so the demo does 
 |---|---|---|
 | Front end | React + Vite, islands in SVG | Open source |
 | Code check | Pyodide, pandas in the browser | Open source, no server |
-| Backend | Supabase (optional, see BACKEND_SCHEMA.md) | Free tier |
+| Backend | Supabase (already used for accounts, see BACKEND_SCHEMA.md) | Free tier |
 | Retrieval | DeepTutor, or our own | Open source |
-| Model (local) | [Ollama](https://hkuds.github.io/DeepTutor/guide/pre-config.html), for chat and embeddings | No API fee, needs a capable computer |
+| Model (local) | [Ollama](https://ollama.com), for chat and embeddings | No API fee, needs a capable computer |
 | Model (cloud) | Gemini API [free tier](https://ai.google.dev/gemini-api/docs/pricing) | Limited quota; not open source |
 
 Open-source code does not mean a free model. Content sent to the Gemini free tier is used to improve Google products, so lecturers’ slides and personal information should not be sent directly.
@@ -185,7 +187,7 @@ Open-source code does not mean a free model. Content sent to the Gemini free tie
 
 **Data flow (future):** material → split and retrieve → knowledge points → student explains → model turns the explanation into a rule → student confirms → run and judge.
 
-**Bob does not use knowledge of her own:** in the current prototype she only carries out the rule chosen in the drop-downs.
+**Bob does not use knowledge of her own:** in the current prototype she only carries out the rule the student picked.
 
 **Non-code subjects (future):** check against a fixed list of key points plus a new situation; less reliable than running code.
 

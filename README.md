@@ -24,6 +24,7 @@ python -m playwright install chromium
 python tests/test_flow.py
 python tests/test_pages.py
 python tests/test_live.py       # page and server together, with a stand-in for Google
+python tests/test_login.py      # accounts, with a stand-in for Supabase
 node --test tests/*.test.mjs
 ```
 To test with real pandas, start `node tools/dev.mjs` and add `--url http://localhost:3000` to the first test.
@@ -39,7 +40,7 @@ Run them in this order:
 |---|---|
 | 00-setup | Start of every session: fetch, test, rebuild the graph |
 | 01-notes-backend | Notes reader on localhost: key, tests, real files |
-| 01b-progress-backend | Saved progress in Supabase, only if 01 is done |
+| 01b-progress-backend | Older plan for saved progress, not used. Accounts are built, see `docs/BACKEND_SCHEMA.md` |
 | 02-teach-and-transfer | Check how Bob judges explanations |
 | 03-other-features | Check the rest, on computer and phone size |
 | 04-ui-integration | Only when a new design is pushed |

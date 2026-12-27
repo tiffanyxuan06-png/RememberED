@@ -104,12 +104,12 @@ Answer:
 
 ## For the person running the test
 
-- Before each tester, open the first page and click **Open the demo**. The demo starts fresh each time.
+- Before each tester, start clean: close all Guest or private windows, then open a new one. The demo keeps the steps of the last person, so do not use the same window again.
 - Give Part 2 before the tester sees the game, and Part 4 only after they close it. Do not show the answers or say whether an answer is right until Part 5 is done.
 - Do not help during the game. If you have to, write down the step and what you said.
 - If the tester presses **I explained it, continue**, write "continued without Bob" and the case under Help given. Bob missed their words twice, so read what they wrote before you decide if it was right.
 - Write down exact words for quotes. Leave the quote empty if the tester did not tick the quote box.
-- Mark with [ANSWERS.md](ANSWERS.md). Do not show that file to testers.
+- Mark with `testing/ANSWERS.md`. It is not on GitHub, because this repo is public: ask the team for it. Do not show it to testers.
 
 ## Results
 

@@ -1,18 +1,21 @@
 # Handoff: read this first
 
-For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part. Updated on 26 Dec after the final check (prompt 08), and on 27 Dec for the new flow “One path”.
+For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part. Updated on 26 Dec after the final check (prompt 08), on 27 Dec for the new flow “One path”, and on 28 Dec for the login.
 
 - Live game: https://remembered-chi.vercel.app
 - Contest page: https://constructed-2026.devpost.com/
 - **Submit on the evening of 28 Dec.** The deadline is 29 Dec 2026, 1:45 pm Malaysia time.
 
-**Do this next:** the checks in part 6, done by a person: a real phone, one real upload, the video and Devpost.
+**Do this next:** yj deploys the newest version. Then a person does the checks in part 6: a real phone, one real upload, the login, the video and Devpost.
 
 ## 0. New on 27 Dec: “One path”
 
-Tiffany (group leader) decided a new flow. **It is in the code, but not on the live site until yj deploys.** Run `git pull` before you edit `index.html`.
+Tiffany (group leader) decided a new flow. It is on the live site. The changes of 28 Dec below are on the live site only after yj deploys. Run `git pull` before you edit `index.html`.
 
-- Start with a nickname (no password, nothing is sent), or **Open the demo**: sample notes and both mysteries, fresh each time.
+- Start with a nickname (no password, nothing is sent), or **Open the demo**: sample notes and both mysteries. It keeps its steps until somebody plays with a nickname or logs in. Then it starts fresh.
+- **New on 28 Dec, login:** optional accounts with email and password (Supabase), so progress can go on from another computer. The nickname and the demo work without one. Details and known gaps: `docs/BACKEND_SCHEMA.md`.
+- **New on 28 Dec, demo:** in Statistics week 3, the topic Outliers opens Put in order.
+- **New on 28 Dec, five fixes:** Put in order shows all steps, phones show the answer buttons, the red threads in Mei, the tick of a finished warm-up, and the words about the demo.
 - The map has four places and one main button, **Continue**.
 - A topic from the notes has one path: warm-up, Teach Bob, new situation, then Bob's roof is fixed.
 - My journal is a book with My journey, My mix-ups and Review dates. Bob gets something new for her room for each topic.
@@ -48,8 +51,8 @@ The live game is commit `78fe3e4`, "Offer the sample file on the upload page". O
 - The demo video is not recorded, and nothing is submitted on Devpost.
 - `docs/CHECK_MEI.md` and `docs/CHECK_PLANTS.md` still need a person who knows pandas and one who knows biology.
 - `testing/ANSWERS.md` is not on GitHub. We only need it if real students test the game. This repo is public, so add the file to `.gitignore` before you save it.
-- Saving progress online (prompt 01b) is not built. Leave it out.
-- Prompt 08 ticked the boxes in `docs/IMPLEMENTATION_PLAN.md` that it could check. The empty boxes need a person (phone, real upload, experts, students, video, Devpost) or were left out on purpose (saved progress online). The rate limit was not tested, so that box is still empty.
+- The older plan for saved progress (prompt 01b) is not used. Accounts were built on 28 Dec in another way.
+- Prompt 08 ticked the boxes in `docs/IMPLEMENTATION_PLAN.md` that it could check. The empty boxes need a person (phone, real upload, experts, students, video, Devpost) or were left out on purpose (the older plan for saved progress). The rate limit was not tested, so that box is still empty.
 
 **Known problems**
 - **Bob looks for key words, so she can be wrong.** In the last check she judged 8 of 20 sample answers wrongly: 5 of 10 in Mei and 3 of 10 in Plants. Claude wrote those answers. They are not from students.
@@ -168,15 +171,18 @@ Then, after each fix:
 .venv\Scripts\python tests/test_flow.py
 .venv\Scripts\python tests/test_pages.py
 .venv\Scripts\python tests/test_live.py
+.venv\Scripts\python tests/test_login.py
 node --test tests/*.test.mjs
 ```
 
-The first three must end with "All checks passed". The last one must say `fail 0`. These tests send nothing to Gemini. `test_live.py` starts the real server with a stand-in for Google. To test one part of the pages faster, add for example `--only cards --size 844x390`.
+The first four must end with "All checks passed". The last one must say `fail 0`. These tests send nothing to Gemini or Supabase. `test_live.py` starts the real server with a stand-in for Google. To test one part of the pages faster, add for example `--only cards --size 844x390`.
 
 ## 6. A person must still check
 
 - [ ] The live game on a real phone, held sideways, from start to finish.
 - [ ] One real notes upload on the live site. The person must be 18 or older, and the file must have no private notes, because it goes to Google. If it does not work, tell the team and say so in the write-up.
+- [ ] After the deploy: create an account on the live site, log out, and log in again. A forgotten password can’t be reset.
+- [ ] Supabase can pause a free project after about a week with little use. Log in every few days until the judging is over.
 - [ ] Open the contest page in a browser and read the rules for the video and the submission. It blocks automatic checks, so Claude could not open it.
 - [ ] Record the demo video with `docs/VIDEO_SCRIPT.md`.
 - [ ] Submit on Devpost, then open every link in the submission once.

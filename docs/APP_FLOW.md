@@ -1,11 +1,12 @@
 # RememberEd: App Flow
 
-Matches the app in `index.html` after “One path” (27 Dec 2026). A page is a `step` in the saved state, drawn by `V.<step>`. The new pages are in the last block of the script, after the comment “One path”; they build on the pages above it.
+Matches the app in `index.html` after “One path” (27 Dec 2026) and “Add login” (28 Dec). A page is a `step` in the saved state, drawn by `V.<step>`. The new pages are in the last block of the script, after the comment “One path”; they build on the pages above it.
 
 ## Overview
 ```
 home -> Start (nickname)  -> story -> map   an empty house, only the student's own notes
-     -> Open the demo     -> story -> map   sample notes and two mysteries, fresh each time
+     -> Open the demo     -> story -> map   sample notes and two mysteries
+     -> Log in (optional) -> map            the same progress on another computer
 
 map  [Continue: the one next step]
   -> My notes          -> mynotes -> notes (topics) -> nrecall or norder -> nres -> nteach -> house (roof fixed)
@@ -21,7 +22,7 @@ Own notes are the main feature. Data Wrangling and Plants work without AI. In an
 ## Shared pages
 | Page | Student does | Leads to |
 |---|---|---|
-| `home` | Types a nickname and presses Start, or opens the demo | `story` the first time, `map` after that |
+| `home` | Types a nickname and presses Start, opens the demo, or logs in | `story` the first time, `map` after that |
 | `story` | Sees Bob's house, how two roof plates fell when she forgot, and how to help. Can be skipped | `map` |
 | `map` | Presses Continue, or picks one of four places | the next step (`nextStep()`), or that place |
 | `mynotes` | Picks a set of notes, newest first, or a demo. Five islands at a time, with arrows for more | `notes`, or the next real step of the demo |
@@ -65,9 +66,10 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 
 ## Branches and errors
 - Top bar: on the map Mute, Help and Settings. Everywhere else one button at the top left, **Back** (inside a set of notes or its steps) or **Exit**, and Help at the right. Study pages show the steps in the middle. Everything is saved, so Exit does not ask.
-- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sound, volumes, button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, Reset my progress), **About** (How to play, Show me around, credits). Arrow keys change the page, Escape closes.
+- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sound, volumes, button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, Reset; also log in, log out and delete the account), **About** (How to play, Show me around, credits). Arrow keys change the page, Escape closes.
 - Guided tour (`tour()`): lights up My notes, Bob's house, My journal and Continue on the real map, one at a time. Starts from the last page of `story`, Help on the map, or Settings. Skip, Back, Escape, and a click on the lit place all work. Nothing is saved.
-- Players: `S.name` is the nickname. The player who is in now is saved under `remembered-v1`, the others under `remembered-v1-own:<nickname>` in the same browser. Progress from before there were names goes to the first nickname. The demo (`S.demo`) is never kept.
+- Players: `S.name` is the nickname. The player who is in now is saved under `remembered-v1`, the others under `remembered-v1-own:<nickname>` in the same browser. Progress from before there were names goes to the first nickname. The demo (`S.demo`) is not stored under a name. It keeps its steps until somebody plays with a nickname or logs in; after that it starts fresh.
+- Accounts (optional): email and password in a pop-up on the first page or in Settings. The browser stays the source of truth, and a copy goes online. If two computers both changed something, the game asks which one to keep. A forgotten password can’t be reset yet. See BACKEND_SCHEMA.md.
 - Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. On the map, Mute and Settings are in the ☰ menu. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
 - A half-finished demo goes on where the student stopped, from the map, My notes, My journal and My mix-ups (`nextOf()`). A finished one starts again at the basics check.
 - After a click, the result scrolls into view inside the board or the card (`see()`).

@@ -2,8 +2,6 @@
 
 Length: 2 minutes 45 seconds. Voice: 337 words. Use the live game: https://remembered-chi.vercel.app
 
-**Record only after yj has deployed “One path” (27 Dec).** The script follows the new flow: the first page must have a nickname box and **Open the demo**.
-
 Buttons to click are in **bold**. Text to type is in `grey boxes`. Paste the long answer so that nobody waits for typing.
 
 ## Script
@@ -23,7 +21,7 @@ Buttons to click are in **bold**. Text to type is in `grey boxes`. Paste the lon
 | 1:55-2:03 | The library. Bob puts the books on the shelf. | **right**. **Bob, try it**. | Can we use the idea somewhere new? This library wants every book, even the ones nobody borrowed. |
 | 2:03-2:11 | The two plates fly back, the rain stops, Bob jumps. | **See Bob's roof**. Wait 4 seconds. | We explained it, and we used it. So her roof is whole again. |
 | 2:11-2:20 | My journal: the page of Data Wrangling with two stamps and the rating. | **See my journal**. **Data Wrangling**. | My journal shows evidence, not a score. We said four out of five, but teaching Bob took two tries. |
-| 2:20-2:35 | My notes: the islands. Then the sample notes with their three steps, and one card. | **Exit**. **My notes**. The **Statistics week 3** island. **Start the warm-up**. | You can also upload your own notes. These are only samples. Each topic has one path: a short warm-up, teach Bob, then a new situation. Bob shows the page each answer came from. |
+| 2:20-2:35 | My notes: the islands. Then the sample notes with their three steps, and one card with its page number. | **Exit**. **My notes**. The **Statistics week 3** island. **Spread**. **Start the warm-up**. **Turn the card over**. | You can also upload your own notes. These are only samples. Each topic has one path: a short warm-up, teach Bob, then a new situation. Bob shows the page each answer came from. |
 | 2:35-2:45 | First page. Add the link as large text. | Cut here, and show the first page again. | Testing with students is our next step. You can play it now at remembered-chi.vercel.app. |
 
 ## Exact answers
@@ -52,7 +50,7 @@ If you choose a wrong answer in the library, the two tables swap places and the 
 - [ ] Close the F12 panel. **Do not refresh the page after this**, or pandas has to load again.
 - [ ] Check that Mute is off only if you want the button sounds in the video. Music: choose none in **Settings**, so the voice stays clear.
 - [ ] Copy the Mei answer, so you can paste it.
-- [ ] Practise once with the voice. Before every new take: go to the map, click **Use my own notes** (it leaves the demo and opens the first page), then start again with **Open the demo**. The demo is fresh each time.
+- [ ] Practise once with the voice. Before every new take, start clean: the demo is **not** fresh when you go back to it. Close **all** Guest windows, open a new one, and do the F12 step again.
 
 ## While you record
 

@@ -29,6 +29,7 @@ Ticks on 25 Dec come from `tests/test_flow.py` and a browser check at 1280 x 800
 - [ ] Progress syncs; the game still works if Supabase is down
 - [ ] Two browsers each see only their own data
 - If it does not work by the night of 27 Dec: leave it out
+- Not used: accounts were built in another way on 28 Dec, see “Accounts” below
 
 ## Phase 2: Teach Bob + new situation, F6-F7 (25 Dec) - prompt 02
 - [x] Under 20 characters cannot be submitted
@@ -62,8 +63,15 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [x] How to play for the new flow, and a guided tour of the map
 - [ ] A person played it on a real phone
 - [ ] A person listened to the songs and sounds
-- [ ] The team's tutorial animation is in (third page of Bob's story)
+- [x] The team's tutorial animation is in (third page of Bob's story)
+- [x] Deployed by yj (checked on 28 Dec; the changes below are not deployed yet)
+
+## Changes on 28 Dec
+- [x] Demo: the topic Outliers opens Put in order
+- [x] Five fixes from the full check, with a test for each (`first_fixes()` in `tests/test_pages.py`)
+- [x] Accounts with email and password (`tests/test_login.py`, with a stand-in for Supabase)
 - [ ] Deployed by yj
+- [ ] A person made an account and logged in on the live site
 
 ## Phase 5: pre-launch check on localhost (27 Dec morning) - prompt 05
 - [ ] Every page tried on a real phone held sideways and a second browser

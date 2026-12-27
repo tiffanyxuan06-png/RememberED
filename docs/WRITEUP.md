@@ -2,7 +2,7 @@
 
 RememberEd is a browser game for university students. You solve a small mystery, then teach the answer to Bob, a sea turtle who knows nothing. If Bob does not hear enough of the key ideas in your words, she asks you to say more. In the Mei case she also runs the rule you give her, so you see the result.
 
-- Play it: https://remembered-chi.vercel.app (type any nickname or open the demo; no password; on a phone, turn it sideways)
+- Play it: https://remembered-chi.vercel.app (type any nickname or open the demo, no account needed; on a phone, turn it sideways)
 - Code: https://github.com/tiffanyxuan06-png/RememberED
 
 ## The educational problem
@@ -73,7 +73,7 @@ Bob therefore tells students that she can miss good wording. If the rule is righ
 
 **No students have tested RememberEd yet.** We do not know if it improves learning.
 
-We have run automated tests of both cases and the notes pages, including error messages and small screens. One test sends a PDF from the real page through our real server and back. They pass, but they only show that the software works as we designed it. All tests use fake AI replies.
+We have run automated tests of both cases, the notes pages and the login, including error messages and small screens. One test sends a PDF from the real page through our real server and back. They pass, but they only show that the software works as we designed it. All tests use fake AI replies, and the login test uses a stand-in for the online database.
 
 Other limits:
 
