@@ -1,7 +1,7 @@
 """The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, the film.
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
-  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, film, closed
+  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, film, all_topics, closed
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
@@ -194,7 +194,7 @@ def run(browser, size):
     def new18(**s): ev('()=>{if(job)job.ctl.abort();job=null;agree=[false,false]}'); start(step='upload', **s)
     new18(); check('18+: one box, not ticked', boxes() == 'ok18' and pg.locator('.agree').count() == 1 and not pg.is_checked('#ok18') and not ready())
     pg.check('#ok18'); check('18+: the tick opens the place for the file', ready()); pg.uncheck('#ok18'); check('18+: no tick, no file', not ready()); pg.check('#ok18')
-    upload(); w = lambda: [ev("parseFloat(document.querySelector('.prog i').style.width)"), pg.inner_text('#clock')]; a = w(); pg.wait_for_timeout(1700); b = w(); check('reading: the bar and the clock go on while Google reads, and the bar does not finish', a[0] < b[0] < 95 and a[1] != b[1])
+    upload(); w = lambda: [ev("parseFloat(document.querySelector('.prog i').style.width)"), pg.inner_text('#pct')]; a = w(); pg.wait_for_timeout(1700); b = w(); check('reading: the bar and the percentage go on while Google reads, and the bar does not finish', a[0] < b[0] < 95 and a[1] != b[1])
     pg.wait_for_function("document.querySelector('.tcp .pg img').dataset.big"); check('reading: the slides become sharp', True)
     pg.click('#stop'); check('18+: asked again for every upload', boxes() == 'ok18' and not pg.is_checked('#ok18') and not ready())
     pg.check('#ok18'); upload(True); check('18+: the same file can be sent again without a new tick', not pg.is_checked('#ok18')); n18 = ev('sent'); pg.click('#retry'); pg.wait_for_function('n=>window.sent>n', arg=n18); pg.wait_for_selector('#retry')
@@ -927,6 +927,28 @@ def tour(browser, size):
     old = ev("[...Object.entries(TUT).filter(([k])=>!/^n(map|hall|room)$/.test(k)).map(([k,x])=>k+JSON.stringify(x)),JSON.stringify(HOWTO)].filter(x=>/roadmap|Recall|tabs at the top|book island/.test(x))")
     check(f'no help text speaks of the old pages {old}', not old); check(f'no page errors {errors}', not errors); pg.close()
 
+def all_topics(browser, size):
+    """All topics: one mixed round of warm-up cards"""
+    w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(6000); ev = pg.evaluate; errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.goto(URL)
+    def check(name, ok): print(('PASS ' if ok else 'FAIL ') + f'[{w}] all topics: {name}'); ok or failed.append(name)
+    FIT = "()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth"
+    ev("()=>{S=fresh();S.name='A';N={};openSample();nav('notes',{nt:1})}"); pg.click('#allt')
+    check('it is picked, and no topic is', pg.get_attribute('#allt', 'aria-pressed') == 'true' and pg.locator('.top3[data-t][aria-pressed=true]').count() == 0 and ev(ON_SCREEN, '#next') and ev(FIT))
+    pg.click('[data-t="0"]'); check('a topic can be picked again', pg.inner_text('#next') != 'Start the mixed cards' and ev('S.nt') == 0); pg.click('#allt'); pg.click('#next')
+    n, topics = ev('[S.notes[0].topics.reduce((a,_,i)=>a+deckOf(S.notes[0],i).length,0),S.notes[0].topics.length]')
+    names = []
+    def rate(r): names.append(pg.inner_text('.fch .tagl')); pg.click('#card'); fit = ev(ON_SCREEN, '[data-r="0"]') and ev(FIT); pg.click(f'[data-r="{r}"]'); return fit
+    q = pg.inner_text('#card .fq'); check('the main button is on the screen', ev(ON_SCREEN, '#open') and ev(FIT)); pg.click('#card'); a = pg.inner_text('#card .fq'); pg.click('#card'); again = pg.inner_text('#card .fq'); pg.click('#card'); check('the card turns both ways', q == again != a and pg.inner_text('#card .fq') == a)
+    names.append(pg.inner_text('.fch .tagl')); weak = names[0]; pg.click('[data-r="2"]'); fits = [rate(0) for _ in range(n - 1)]; check('nothing is cut off', all(fits)); check('mixed: every topic comes once first', len(set(names[:topics])) == topics)
+    check('a "Not yet" card comes back once', pg.inner_text('.fch .tagl') == weak and pg.inner_text('#card .fq') == q); rate(2)
+    check('the end: the weakest topic is first', f'You knew {n - 1} of {n}' in pg.inner_text('.fch') and weak in pg.inner_text('.allr button >> nth=0') and ev(ON_SCREEN, '#next') and ev(FIT))
+    check('each mark is in its own topic, and no roof is fixed', ev('S.notes[0].topics.every((_,i)=>deckOf(S.notes[0],i).every(q=>S.notes[0].prog[i].got[q.id]!==undefined)&&!S.notes[0].prog[i].done)'))
+    pg.click('#next'); check('the button opens the weakest topic', ev("S.step") == 'notes' and pg.inner_text('.paper h1') == weak)
+    pg.click('#allt'); pg.click('#next'); stop = pg.locator('#stopall').count(); rate(0); pg.click('#stopall'); check('it can stop after one card', stop == 0 and 'You knew 1 of 1 card' in pg.inner_text('.fch'))
+    pg.click('#exit'); check('Back goes to the topics', ev('S.step') == 'notes')
+    ev("nav('nall')"); pg.reload(); check('a refresh starts a new round', pg.inner_text('.fch .fcn') == f'Card 1 of {n}'); pg.keyboard.press('Space') if ev("document.activeElement.blur(),1") else None; pg.keyboard.press('3'); check('keys work: Space, then 3', pg.inner_text('.fch .fcn') == f'Card 2 of {n}')
+    check(f'no page errors {errors}', not errors); pg.close()
+
 def film(browser, size):
     """The film on the third page of Bob's story: once for each nickname, sounds and texts at the times in NOTES.md, still pictures when it can't move"""
     w, h = size; notes = (pathlib.Path(__file__).resolve().parent.parent / 'prompts/tutorial-animation/files/NOTES.md').read_text(encoding='utf8')
@@ -1098,7 +1120,7 @@ with sync_playwright() as p:
     # My Mind Map and Memory Palace have had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Their old checks run only by name. The ones that refresh the page or use the old buttons fail until the pages are opened again
     if args.only in ('mind_map', 'palace'): GROUPS = [mind_map, palace]
-    else: GROUPS += [closed, tour, film]
+    else: GROUPS += [closed, tour, film, all_topics]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue

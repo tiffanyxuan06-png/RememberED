@@ -378,8 +378,12 @@ header{padding:0 14px 0 18px}.nvs,#links{align-self:stretch;align-items:stretch;
 /* Ask Bob */
 .left5{display:flex;align-items:center;gap:8px;font:700 16px/21px var(--sans)}.left5 i{width:14px;height:14px;border:2.5px solid var(--ink);border-radius:50%;background:#A9C46C}.left5 i.u{background:none}
 .tp .note2{margin:0;border:0;padding:0;background:none;font-size:16px;line-height:22px}.proof{padding:20px 24px;border:3px solid var(--ink);background:#FFFAEA}.proof b{display:block;font:700 18px/24px var(--sans)}.proof p{font:400 23px/33px var(--serif);margin-top:8px!important}.tcb .you{display:block;font:400 17px/23px var(--sans);margin-bottom:4px;overflow-wrap:anywhere}.tcb.no{background:#F3DCCB}.tcb.no:before{background:#F3DCCB}.tcb .tcs a{color:inherit}
+/* All topics */
+.allt{grid-column:1/-1;min-height:0!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px}.alll{margin:16px 0;padding-left:22px;font:400 18px/27px var(--serif)}.alll li{margin-top:8px}
+.allr{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:3px solid var(--ink);background:#F6EDCF}.allr p{font:400 18px/25px var(--serif)}.allr button{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto 220px;align-items:center;gap:16px;min-height:52px;padding:6px 14px;border:3px solid var(--ink);background:#FFFAEA;color:var(--ink);text-align:left;font:400 17px/22px var(--sans)}.allr button:hover{background:#F2CE73}.allr i{height:14px;border:2px solid var(--ink);background:#E7A98C}.allr u{display:block;height:100%;background:#A9C46C}
+@media(max-width:959px),(max-height:559px){.alll{margin:6px 0;font-size:15px;line-height:20px}.alll li{margin-top:3px}.allr{padding:8px 10px;gap:6px}.allr p{font-size:15px;line-height:19px}.allr button{grid-template-columns:minmax(0,1fr) auto 90px;gap:10px;min-height:44px;padding:3px 10px;font-size:15px}}
 /* Upload */
-.prow{display:flex;align-items:center;gap:14px;margin-top:10px}.tp .prow .prog{flex:1;margin:0;height:20px;overflow:hidden}.prow #clock{flex:none;min-width:44px;font:700 17px/22px var(--sans);font-variant-numeric:tabular-nums}.reading .prog i{transition:width .6s linear;background:repeating-linear-gradient(115deg,#D9A74C 0 14px,#F2CE73 14px 28px) 0 0/62px 100%;animation:barb 1.4s linear infinite}@keyframes barb{to{background-position:62px 0}}.reading .tcf img{transform-origin:50% 90%;animation:readb 3.2s ease-in-out infinite}@keyframes readb{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg) translateY(-5px)}}
+.prow{display:flex;align-items:center;gap:14px;margin-top:10px}.tp .prow .prog{flex:1;margin:0;height:20px;overflow:hidden}.prow #pct{flex:none;min-width:44px;font:700 17px/22px var(--sans);font-variant-numeric:tabular-nums}.reading .prog i{transition:width .6s linear;background:repeating-linear-gradient(115deg,#D9A74C 0 14px,#F2CE73 14px 28px) 0 0/62px 100%;animation:barb 1.4s linear infinite}@keyframes barb{to{background-position:62px 0}}.reading .tcf img{transform-origin:50% 90%;animation:readb 3.2s ease-in-out infinite}@keyframes readb{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg) translateY(-5px)}}
 .tp:is(.reading,.hard) .tcp .pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;padding-top:6px;align-content:start}.tp:is(.reading,.hard) .tcp .pg{width:auto;height:auto}.tp:is(.reading,.hard) .tcp .pg img{max-height:none}
 @media(prefers-reduced-motion:reduce){.reading .prog i,.reading .tcf img{animation:none;transition:none}}
 .tp .agree{margin:0;font-size:17px;line-height:24px}.strip{flex:none;display:flex;justify-content:center;padding:4px 0}.strip .agree{max-width:780px;cursor:pointer}.tp .strip .agree input{width:30px;height:30px}
@@ -480,7 +484,7 @@ const mark=(how="push")=>{const{step,nid,nt,last,back}=S,x={step,nid,nt,last,bac
 addEventListener("popstate",e=>{const x=e.state;if(!x||!V[x.step])return;
   const T=/^p(?!re$)/.test(x.step)?PSTEPS:STEPS,i=T.findIndex(s=>s[2].includes(x.step)),shut=i>0&&x.step!=="card"&&!T[i][3]();   // a step that Reset or a new game has closed again
   moving=true;try{Object.assign(S,{nid:x.nid,nt:x.nt,last:x.last,back:x.back});mapAt=x.mapAt||0;go(shut?"map":x.step);if(x.study&&S.step==="notes"){N={study:true};again()}}finally{moving=false}});
-function go(step){S.step=step;N={};if(step==="nroom"&&isDemo(S.nid))S.last=S.nid;else if(["upload","notes","nrecall","ncard","norder","nteach","nres","nmap","nask","nroom"].includes(step))S.last="notes";else if(["pre","guess","case","diag","read","teach","apply","remember"].includes(step))S.last="case";else if(/^p(pre|guess|case|diag|read|teach|apply|remember)$/.test(step))S.last="plants";save();mark();const was=moving;moving=true;try{render()}finally{moving=was}head();scrollTo(0,0)}
+function go(step){S.step=step;N={};if(step==="nroom"&&isDemo(S.nid))S.last=S.nid;else if(["upload","notes","nrecall","ncard","norder","nteach","nres","nmap","nask","nroom","nall"].includes(step))S.last="notes";else if(["pre","guess","case","diag","read","teach","apply","remember"].includes(step))S.last="case";else if(/^p(pre|guess|case|diag|read|teach|apply|remember)$/.test(step))S.last="plants";save();mark();const was=moving;moving=true;try{render()}finally{moving=was}head();scrollTo(0,0)}
 const app=()=>$("app");
 const V={};
 /* a double click is one press: when the first click has drawn a new button in the same place, the second click must not press that one too */
@@ -1132,10 +1136,10 @@ ${e?"":"<p>Every question shows the page it came from. If Bob can’t read a pag
 
   $("file").onchange=x=>{if(x.target.files.length)readNotes([...x.target.files])}};
 
-const stage=(j,t,pc)=>{if(j!==job)return;j.stage=t;j.pc=Math.max(j.pc,pc);const s=$("stage");if(S.step==="upload"&&s){s.textContent=t;document.querySelector(".prog i").style.width=j.pc+"%"}};
-/* Google answers once, after a minute or two. Until then the bar goes on slowly to j.cap and never reaches it, and the clock shows that Bob is still busy */
-const clockOf=j=>{const s=Math.floor((Date.now()-j.t0)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const moveOn=j=>{const id=setInterval(()=>{if(j!==job||j.err||j.bad)return clearInterval(id);j.pc+=Math.max(0,j.cap-j.pc)*.012;const i=S.step==="upload"&&document.querySelector(".prog i");if(i){i.style.width=j.pc+"%";if($("clock"))$("clock").textContent=clockOf(j)}},500)};
+const stage=(j,t,pc)=>{if(j!==job)return;j.stage=t;j.pc=Math.max(j.pc,pc);const s=$("stage");if(S.step==="upload"&&s){s.textContent=t;document.querySelector(".prog i").style.width=j.pc+"%";if($("pct"))$("pct").textContent=pctOf(j)}};
+/* Google answers once, after a minute or two. Until then the bar goes on slowly to j.cap and never reaches it. The percentage is an estimate */
+const pctOf=j=>Math.floor(j.pc)+"%";
+const moveOn=j=>{const id=setInterval(()=>{if(j!==job||j.err||j.bad)return clearInterval(id);j.pc+=Math.max(0,j.cap-j.pc)*.012;const i=S.step==="upload"&&document.querySelector(".prog i");if(i){i.style.width=j.pc+"%";if($("pct"))$("pct").textContent=pctOf(j)}},500)};
 /* the slides are drawn large while Google reads, so they are sharp on this page and ready when the topics come */
 const crisp=j=>{if(S.step==="upload"&&j===job)document.querySelectorAll("#app .tp .tcp .pages .pg").forEach((d,i)=>{const b=j.big&&j.big[(j.thumbs[i]||{}).n],m=d.querySelector("img");if(b&&m&&!m.dataset.big){m.src=b;m.dataset.big=1}})};
 const drawBig=async j=>{j.big={};try{for(const p of j.pages.slice(0,60)){if(j!==job||!p.draw)return;j.big[p.n]=await p.draw(1600,.8);crisp(j)}}catch(e){console.error(e.name)}};
@@ -1186,7 +1190,7 @@ async function askAI(pages,j,label){
     throw fail({setup:"setup",region:"region"}[d.error]||{404:"net",405:"net",413:"size",429:"busy",503:"busy",504:"slow"}[r.status]||"ai")}}
 
 async function readNotes(files,opened){
-  const j=job={theme:(job&&job.theme)||"",files,file:files.length>1?files.length+" photos":files[0].name,name:(job&&job.files===files&&job.name)||(files.length>1?"My photos":files[0].name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ")).slice(0,40),stage:"Opening your file",pc:3,cap:24,t0:Date.now(),thumbs:[],ctl:new AbortController()};moveOn(j);
+  const j=job={theme:(job&&job.theme)||"",files,file:files.length>1?files.length+" photos":files[0].name,name:(job&&job.files===files&&job.name)||(files.length>1?"My photos":files[0].name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ")).slice(0,40),stage:"Opening your file",pc:3,cap:24,thumbs:[],ctl:new AbortController()};moveOn(j);
   j.file+=", "+nice(files.reduce((a,f)=>a+f.size,0));again();
   try{
     j.pages=opened||await openFiles(files,j);if(j!==job)return;
@@ -1882,7 +1886,7 @@ render = function () { if (S.step !== "story") dropFilm(); oldRender(); if (S.st
 
 /* ---------- words that belong to the new pages ---------- */
 TUT.story = ["Bob’s story", ["Each plate on the roof is something Bob knows.", "She forgot, so plates fell off.", "You fix the roof when you teach her."]];
-TUT.notes = ["One set of notes", ["Pick a topic on the left. Its three steps are on the right.", "The red button always opens your next step.", "After the third step, Bob’s roof is fixed.", "“Ask Bob” is for a part you don’t understand."]];
+TUT.notes = ["One set of notes", ["Pick a topic on the left. Its three steps are on the right.", "The red button always opens your next step.", "After the third step, Bob’s roof is fixed.", "“Ask Bob” is for a part you don’t understand.", "“All topics” mixes the warm-up cards of every topic."]];
 
 /* ---------- a clean page for another player ---------- */
 const clean = () => { closePop(); S = fresh(); N = {}; mapAt = 0; job = null; agree = [false, false]; };
@@ -2331,7 +2335,7 @@ askGo = o => noteSet()?.sample ? new Promise(f => setTimeout(() => f(new Respons
 const cardPage = V.ncard; V.ncard = () => { cardPage(); const o = S.step === "ncard" && $("other"); if (o) (o.closest("p") || o).hidden = true; };
 
 /* ---------- one button at the top left, and only that one, takes you back ---------- */
-const upFrom = () => ({ nres: S.lw === 2 && S.back === "card" ? "card" : "notes", notes: "mynotes", ncard: "notes", nask: "notes", nrecall: "notes", norder: "notes", nteach: "notes" })[S.step] || "map";
+const upFrom = () => ({ nres: S.lw === 2 && S.back === "card" ? "card" : "notes", notes: "mynotes", ncard: "notes", nask: "notes", nall: "notes", nrecall: "notes", norder: "notes", nteach: "notes" })[S.step] || "map";
 $("exit").onclick = () => { const to = upFrom(), o = $("other"); if (/^(nask|ncard)$/.test(S.step) && o) return o.onclick();   // these two pages tidy up when you leave
   if (to === "map") return leave(); keep(); save(); go(to); };
 const barLast = menuBar;
@@ -2384,7 +2388,7 @@ V.nrecall = () => {
   box.hidden = true; q(".board")?.remove(); q(".paper").hidden = true; app().append(f);   // #next waits in the hidden bar until a mark is picked
 };
 addEventListener("keydown", e => {
-  if (S.step !== "nrecall" || S.typing || $("pop") || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (!(S.step === "nall" || S.step === "nrecall" && !S.typing) || $("pop") || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const b = e.key === " " ? !e.target.closest("button,a,input,textarea,select") && $("card") : N.open && document.querySelector(`#app [data-r="${{ 1: 2, 2: 1, 3: 0 }[e.key]}"]`);
   if (b) { e.preventDefault(); b.click(); }
 });
@@ -2512,7 +2516,7 @@ V.upload = () => {
   }
   if ($("nm")) {
     if (other) foot.append(quiet3(other, "Stop and choose another file", true));
-    const b = bob3("think", h, "", 0), bar = mk3("prow", q(".prog")); bar.insertAdjacentHTML("beforeend", `<span id=clock aria-hidden=true>${j.t0 ? clockOf(j) : ""}</span>`); b[1].append(text, bar); text.className = "tcs";
+    const b = bob3("think", h, "", 0), bar = mk3("prow", q(".prog")); bar.insertAdjacentHTML("beforeend", `<span id=pct aria-hidden=true>${pctOf(j)}</span>`); b[1].append(text, bar); text.className = "tcs";
     desk3("Bob is reading your notes", "tc reading", head, mk3("tcm", ...b, sheet([q("label[for=nm]"), $("nm"), p3("Choose your island", "l"), q(".pick")], [q(".board .pages") || p3("Bob is opening your file.")])), foot); crisp(j); return;
   }
   const ok = may18(), err = j && j.err, choose = $("choose"), again = $("retry"), demo = $("opendemo"), drop = mk3("drop" + (ok ? "" : " shut0")), fine = matchMedia("(pointer:fine)").matches && !phone();
@@ -2540,6 +2544,47 @@ V.nrecall = () => {
   b.onclick = () => { side(front = !front); void b.offsetWidth; b.classList.add("turn"); };
   old.replaceWith(b);
 };
+
+/* All topics: the warm-up cards of every topic in one mixed round. Teach Bob stays one topic at a time. The round is in N, each mark is saved in its own topic */
+const allCards = s => s.topics.flatMap((_, t) => deckOf(s, t).map((q, k) => ({ t, id: q.id, o: k + Math.random() }))).sort((a, b) => a.o - b.o);   // first one card of every topic, then the second ones
+const topicsAll = V.notes;
+V.notes = () => {
+  topicsAll(); const s = noteSet(), box = document.querySelector("#app .tops"), b = $("next"); if (S.step !== "notes" || !box || s.topics.length < 2) return;
+  const n = allCards(s).length; if (!n) return;
+  box.insertAdjacentHTML("afterbegin", `<button class="top3 allt${onOff(N.all)}" id=allt><b>All topics</b><small>${n} cards, mixed</small></button>`);
+  on("allt", () => { N.all = true; re("#allt"); });
+  const old = i => { N.all = false; S.nt = i; save(); re(`[data-t="${i}"]`); }; pick("t", old);
+  if (!N.all) return;
+  box.querySelectorAll("[data-t]").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+  document.querySelector("#app .paper .in").innerHTML = `<h1>All topics</h1><p class=stl>${n} warm-up cards from ${s.topics.length} topics, mixed.</p><ul class=alll><li>Good when you have seen each topic once, or before a test.</li><li>At the end you see which topic needs more work.</li><li>You can stop at any time. Your marks are saved.</li></ul><p class=s>To fix Bob’s roof, pick one topic and teach her.</p>`;
+  $("lookb")?.remove(); b.textContent = "Start the mixed cards"; b.onclick = () => nav("nall"); lead("start the mixed cards");
+};
+V.nall = () => {
+  const s = noteSet(), all = s ? allCards(s) : []; if (!all.length) return go("map");
+  if (!N.q) Object.assign(N, { q: all, i: 0, got: {} });
+  const key = x => x.t + "/" + x.id, find = x => deckOf(s, x.t).find(q => q.id === x.id); N.q = N.q.filter((x, k) => k < N.i || find(x));   // a card can be deleted in another tab
+  const x = N.q[N.i], total = new Set(N.q.map(key)).size, seen = Object.keys(N.got).length;
+  const draw = (top, mid, foot) => { app().innerHTML = `<section class=fc aria-label="All topics"><div class=fch>${top}</div><div class=fcm>${mid}</div><div class=fcf>${foot}</div></section>`; };
+  if (!x || N.end) {
+    const R = s.topics.map((t, i) => { const g = Object.entries(N.got).filter(([k]) => k.startsWith(i + "/")).map(([, r]) => r); return { i, n: g.length, ok: g.filter(r => !r).length }; }).filter(r => r.n).sort((a, b) => a.ok / a.n - b.ok / b.n), weak = R[0] && R[0].ok < R[0].n;
+    draw(`<h1 class=fcn>You knew ${R.reduce((a, r) => a + r.ok, 0)} of ${seen} card${seen === 1 ? "" : "s"}</h1>`,
+      `<div class=allr><p>${weak ? "The topic at the top needs the most work. Pick it, then teach it to Bob." : "You knew every card. Now teach a topic to Bob."}</p>${R.map(r => `<button data-g=${r.i}><b>${esc(s.topics[r.i].name)}</b><span>${r.ok} of ${r.n}</span><i aria-hidden=true><u style="width:${100 * r.ok / r.n}%"></u></i></button>`).join("")}</div>`,
+      `<button class="hint w" id=more>All cards again</button><button class="go next" id=next>${weak ? "Go to the first topic" : "Back to the topics"}</button>`);
+    const to = i => nav("notes", { nt: i }); pick("g", to); on("more", () => nav("nall")); on("next", () => weak ? to(R[0].i) : go("notes")); return;
+  }
+  const q = find(x), back = N.open && !N.front, text = back ? q.answer || q.quote : q.question, page = back && q.pages.length ? onPages(q.pages.slice(0, 1)) + " of your notes" : "";
+  draw(`<h1 class=vh>All topics, mixed cards</h1><span class=fcn>Card ${Math.min(seen + (N.got[key(x)] === undefined ? 1 : 0), total)} of ${total}</span><span class=tagl>${esc(s.topics[x.t].name)}</span>`,
+    `<button class="flash${back ? " back" : ""}" id=card>${back ? `<small>${esc(q.question)}</small>` : ""}<b class="fq${text.length > 110 ? " long" : ""}">${esc(text)}</b>${page ? `<p><b>${page}</b>${q.answer && q.quote ? `<br>“${esc(q.quote)}”` : ""}</p>` : ""}<small>${back ? "Tap the card to see the question" : N.open ? "Tap the card to see the answer again" : N.got[key(x)] === undefined ? "Tap the card to turn it over" : "This one again. Does it come back now?"}</small></button>`,
+    (N.open ? `<div class=frate role=group aria-label="How much did you remember?">${[["Not yet", "Show it again", 2], ["Almost", "Some of it", 1], ["Got it", "All of it", 0]].map(([a, d, r]) => `<button class=g${r} data-r=${r}><b>${a}</b><small>${d}</small></button>`).join("")}</div>` : `<button class="go next" id=open>Turn the card over</button>`) + (seen ? `<button class=fskip id=stopall>Stop and see how it went</button>` : ""));
+  const turn = () => { if (N.open) N.front = !N.front; else N.open = true; re("#card"); $("card").classList.add("turn"); };
+  on("card", turn); on("open", turn); on("stopall", () => { N.end = true; again(); });
+  pick("r", r => {
+    const p = progOf(s, x.t), k = key(x); if (r === 2 && N.q.filter(y => key(y) === k).length < 2) N.q.push(x);   // a card comes back once
+    N.got[k] = r; p.got = { ...p.got, [x.id]: r }; p.typed = { ...p.typed, [x.id]: undefined }; log("notes-recall", { set: s.id, topic: x.t, question: x.id, way: "cards", rating: r, hints: 0 });
+    Object.assign(N, { i: N.i + 1, open: false, front: false }); again();
+  });
+};
+TUT.nall = ["All topics", ["These are the warm-up cards of all your topics, mixed.", "Think of the answer, tap the card, then be honest. A “Not yet” card comes back once.", "At the end you see how each topic went. Stop whenever you like: your marks are saved."]];
 }
 fit();mark("replace");
 try{render()}catch(e){console.error(e.name);go("home")}   // damaged saved data that cannot be drawn

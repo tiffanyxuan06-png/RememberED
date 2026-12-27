@@ -50,6 +50,7 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 |---|---|---|
 | `upload` | Confirms 18+ with one tick for every upload, chooses a file or drops one (locked until the box is ticked), names the notes, picks an island look. No sample here: the demo has the sample notes | Bob has read the file |
 | `notes` | Picks a topic. The next one is already chosen, with its three steps: warm-up, Teach Bob, new situation. “Edit” renames the notes, changes the island or removes them | - |
+| `nall` | Optional: the warm-up cards of all topics in one mixed round. Opened with “All topics” on `notes`. Each mark is saved in its own topic; a refresh starts a new round. No Teach Bob here | All cards rated, or “Stop”: a list of topics, the weakest first |
 | `nrecall` | Warm-up with flashcards or typing. After the answer, a card can be turned back to the question and over again. Rating a card goes on to the next one. “Skip to Teach Bob” is always there | "Not yet" cards came back once |
 | `nres` | Results: every question in one list. After the warm-up the main button is “Now teach Bob”. As “Look back” (from `notes` and the journal) it shows a finished topic | Opens only when all questions of that way are finished |
 | `ncard` | Adds, changes or deletes a warm-up card, written on its two sides. “All cards” lists them, with the questions that wait for an answer. Opened from `nrecall` or `nask`; Back leads there | The card is saved, or the question waits for its answer |
