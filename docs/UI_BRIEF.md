@@ -13,7 +13,10 @@ The art, colours and fonts stay. What changed:
 | `map` | Four places: My notes (gate), Bob's house, My journal (book), Upload my notes (raft). They light up on hover, focus and touch. One main button: Continue |
 | `mynotes` | A page of its own, with one island for each set of notes and the two mysteries |
 | `notes` | Topics on the left, the chosen topic with its three steps on the right |
-| `nrecall` | One large card in the middle; the small actions are above and below it. No box of Bob |
+| `nrecall` | One large card in the middle, which turns both ways; the small actions are above and below it. No box of Bob |
+| `upload` | A large place for the file (a lock until the tick), and one tick box under it. Errors use the same sheet. While Bob reads, the bar and a clock keep moving and the slides are large |
+| `nask` | Bob’s speech bubble holds the question or the answer; the words and the page they come from are right under it. Slides are large, and a click opens all of them. Five dots show the questions left |
+| `ncard` | Two sides of one card next to each other: front is the question, back is the answer |
 | `nteach` | Bob asks in a speech bubble; the student's words are the largest part; after the answer her page opens beside them |
 | `card`, `stuck`, `dates` | One open book with three tabs; pages turn |
 | `house` | Bob's room with one new thing for each topic, or the fixed roof right after a new situation |

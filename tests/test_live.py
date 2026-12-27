@@ -34,7 +34,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         pg.wait_for_function("()=>S.step==='notes'"); t = pg.inner_text('#app'); check('upload: both topics are on the page', 'Topic 1' in t and 'Topic 2' in t, t)
         pg.click('[data-t="1"]') if pg.locator('[data-t="1"]').count() else None; pg.evaluate("nav('notes',{nt:1})"); pg.click('#askb'); pg.fill('#t', 'Where is the sugar made?')
         with pg.expect_response('**/api/notes-ask') as r: pg.click('#askgo')
-        pg.wait_for_function('()=>!N.wait'); t = pg.inner_text('#app'); check('Ask Bob: the page reaches /api/notes-ask and shows the answer with its page', r.value.status == 200 and 'place where sugar is made' in t and 'page 2' in t, (r.value.status, t))
+        pg.wait_for_function('()=>!N.wait'); t = pg.inner_text('#app'); check('Ask Bob: the page reaches /api/notes-ask and shows the answer with its page', r.value.status == 200 and 'place where sugar is made' in t and 'Page 2 of your notes' in t, (r.value.status, t))
         pg.reload(); check('the notes are still there after a refresh', pg.evaluate("S.notes.length===1&&S.notes[0].topics.length===2&&S.name==='Tester'")); check('no page errors with the server', not pg.errors, pg.errors); pg.close()
 
         # no key: a clear message, and the demo still works and sends nothing

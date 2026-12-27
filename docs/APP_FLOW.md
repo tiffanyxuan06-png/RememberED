@@ -48,13 +48,13 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 ## Own notes
 | Page | Student does | Done when |
 |---|---|---|
-| `upload` | Confirms 18+ (for every upload, or once with "don't ask me again"), chooses a file, names the notes, picks an island look. No sample here: the demo has the sample notes | Bob has read the file |
+| `upload` | Confirms 18+ with one tick for every upload, chooses a file or drops one (locked until the box is ticked), names the notes, picks an island look. No sample here: the demo has the sample notes | Bob has read the file |
 | `notes` | Picks a topic. The next one is already chosen, with its three steps: warm-up, Teach Bob, new situation. “Edit” renames the notes, changes the island or removes them | - |
-| `nrecall` | Warm-up with flashcards or typing. Rating a card goes on to the next one. “Skip to Teach Bob” is always there | "Not yet" cards came back once |
+| `nrecall` | Warm-up with flashcards or typing. After the answer, a card can be turned back to the question and over again. Rating a card goes on to the next one. “Skip to Teach Bob” is always there | "Not yet" cards came back once |
 | `nres` | Results: every question in one list. After the warm-up the main button is “Now teach Bob”. As “Look back” (from `notes` and the journal) it shows a finished topic | Opens only when all questions of that way are finished |
-| `ncard` | Adds, changes or deletes a card in Recall. Opened from `nrecall` or `nask`; Back leads there | The card is saved, or the question waits for its answer |
+| `ncard` | Adds, changes or deletes a warm-up card, written on its two sides. “All cards” lists them, with the questions that wait for an answer. Opened from `nrecall` or `nask`; Back leads there | The card is saved, or the question waits for its answer |
 | `nmap` | **Closed since 27 Dec: no button, and old saved progress on this page opens the map.** Makes a mind map in their own words, asks for Bob’s suggestion, hides branches to practise, saves it as a PDF. | - |
-| `nask` | Optional: asks one question about the topic. Opened with “Ask Bob” on `notes`; Back leads there. Sample notes have one ready question, and nothing is sent. “Make it a card” opens `ncard` | - |
+| `nask` | Optional: asks one question about the topic. Opened with “Ask Bob” on `notes`; Back leads there. A click on a slide opens all slides to scroll through. Sample notes have one ready question, and nothing is sent. “Make it a card” opens `ncard` | - |
 | `nhall` | **Closed, like `nmap`.** Chooses a set of notes or a demo in the hall of Bob’s memory palace. Every door opens its own rooms, and the student stays in the palace until “Back outside”. | - |
 | `nroom` | **Closed, like `nmap`.** Puts up to 5 cards of one topic on Bob’s things with a story, then walks past them and remembers. The yellow door leads to the next topic, the blue door in the last room to `nhall` | - |
 | `norder` | The warm-up of a topic with steps: puts them in order | order is right |
@@ -64,7 +64,7 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 
 ## Branches and errors
 - Top bar: on the map Mute, Help and Settings. Everywhere else one button at the top left, **Back** (inside a set of notes or its steps) or **Exit**, and Help at the right. Study pages show the steps in the middle. Everything is saved, so Exit does not ask.
-- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sound, volumes, button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, “Ask the 18+ question again” only when that answer is remembered, Reset my progress), **About** (How to play, Show me around, credits, Copy my answers). Arrow keys change the page, Escape closes.
+- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sound, volumes, button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, Reset my progress), **About** (How to play, Show me around, credits, Copy my answers). Arrow keys change the page, Escape closes.
 - Guided tour (`tour()`): lights up My notes, Bob's house, My journal and Continue on the real map, one at a time. Starts from the last page of `story`, Help on the map, or Settings. Skip, Back, Escape, and a click on the lit place all work. Nothing is saved.
 - Players: `S.name` is the nickname. The player who is in now is saved under `remembered-v1`, the others under `remembered-v1-own:<nickname>` in the same browser. Progress from before there were names goes to the first nickname. The demo (`S.demo`) is never kept.
 - Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. On the map, Mute and Settings are in the ☰ menu. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
