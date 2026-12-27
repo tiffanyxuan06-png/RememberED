@@ -1,7 +1,7 @@
-"""The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, copy log.
+"""The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, the film.
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
-  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, closed
+  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, film, closed
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
@@ -107,8 +107,7 @@ def run(browser, size):
     pg.click('#run'); pg.click('[data-f=a][data-v=same]'); pg.click('#run')
     seen('plants: Bob\'s wrong sentence', '#cat [data-c="2"]'); pg.click('#cat button >> nth=0'); seen('plants: answer to the sentence picked', '#cat+p')
     start(step='card', explain=True, apply=True, last='case')
-    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); open_settings(pg, 2); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
-    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg textarea'); seen('copying blocked: the log as text', '#msg textarea')
+    open_settings(pg, 2); about = pg.inner_text('#spane'); check('About: no button to copy answers, and the credits are there', pg.locator('#copy,#msg').count() == 0 and not re.search('copy|helping us', about, re.I) and 'Credits' in about and 'Made by our team with Claude, Anthropic’s AI.' in about and 'to add' not in about); check('the log is still saved', ev("()=>{const n=S.log.length;S.log.push({t:'2026-12-28',what:'test',val:1});save();return JSON.parse(localStorage.getItem(KEY)).log.length===n+1}")); pg.click('#popx')
 
     # "The answer" for Say why: the bold text alone gets all three ticks from Bob's own judging, and does not give away the rule
     for name, st, judge, saved in [('Mei', 'teach', 'points', {**CASE, 'text': ''}), ('Plants', 'pteach', 'ppoints', dict(last='plants', pl={**PLANTS, 'text': ''}))]:
@@ -928,6 +927,60 @@ def tour(browser, size):
     old = ev("[...Object.entries(TUT).filter(([k])=>!/^n(map|hall|room)$/.test(k)).map(([k,x])=>k+JSON.stringify(x)),JSON.stringify(HOWTO)].filter(x=>/roadmap|Recall|tabs at the top|book island/.test(x))")
     check(f'no help text speaks of the old pages {old}', not old); check(f'no page errors {errors}', not errors); pg.close()
 
+def film(browser, size):
+    """The film on the third page of Bob's story: once for each nickname, sounds and texts at the times in NOTES.md, still pictures when it can't move"""
+    w, h = size; notes = (pathlib.Path(__file__).resolve().parent.parent / 'prompts/tutorial-animation/files/NOTES.md').read_text(encoding='utf8')
+    rows = [(float(a), b) for a, b in re.findall(r'^\| ([\d.]+) \| (.+?) \|$', notes, re.M)]; SOUNDS = [(a, b.strip('`')) for a, b in rows if b[0] == '`']; TEXTS = [(a, b) for a, b in rows if b[0] != '`']
+    def check(name, ok): print(('PASS ' if ok else 'FAIL ') + f'[{w}] film: {name}'); ok or failed.append(name)
+    # each sound gets its own length, so the test can tell which one starts. _heard: [name, time in the film], cut: sounds that were stopped
+    SPY = """()=>{const N=['click','right','roof','finished','page','not-yet','stamp'],len=n=>.6+N.indexOf(n)*.1;window._heard=[];window._cut=[];
+        window.fetch=async u=>{const n=/sound\\/(.+)\\.mp3/.exec(u)[1],k=Math.round(8000*len(n)),b=new DataView(new ArrayBuffer(44+k)),t=(o,x)=>[...x].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+          t(0,'RIFF');b.setUint32(4,36+k,true);t(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);t(36,'data');b.setUint32(40,k,true);for(let i=0;i<k;i++)b.setUint8(44+i,128);return new Response(b.buffer)};
+        const A=AudioBufferSourceNode.prototype,s=A.start,e=A.stop,name=x=>N.find(n=>Math.abs(len(n)-x.buffer.duration)<.03);A.start=function(...a){_heard.push([name(this),document.querySelector('#film video')?.currentTime??-1]);return s.apply(this,a)};A.stop=function(...a){_cut.push(name(this));return e.apply(this,a)}}"""
+    errors = []
+    def page(motion='no-preference', broken=False):
+        pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion=motion); pg.set_default_timeout(10000); pg.asked = []
+        pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('request', lambda r: pg.asked.append(r.url) if r.url.endswith('.mp4') else None); pg.add_init_script(f'({SPY})()')
+        if broken: pg.route('**/tutorial.mp4', lambda r: r.abort())
+        pg.goto(URL); return pg
+    def third(pg): pg.click('#next'); pg.click('#next')
+    def login(pg, name): pg.fill('#user', name); pg.click('#begin')
+    IN = """()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),b=r('.paper'),v=[...document.querySelectorAll('#film video,#fcap,.fstill li,.fstill img,.paper h1')].map(e=>e.getBoundingClientRect()),p=document.querySelector('.paper .in');
+        return v.length>2&&v.every(x=>x.width>40&&x.height>15&&x.left>=b.left&&x.right<=b.right&&x.top>=b.top&&x.bottom<=b.bottom)&&p.scrollHeight<=p.clientHeight+1&&b.bottom<=r('.box').top+1&&b.right<=innerWidth&&document.documentElement.scrollHeight<=innerHeight}"""
+    STILLS = """()=>{const L=[...document.querySelectorAll('.fstill li')];return !document.querySelector('video')&&L.every(x=>{const i=x.querySelector('img');return i.complete&&i.naturalWidth===1280})&&L.map(x=>x.innerText.trim())}"""
+    def still(pg): pg.wait_for_function(f'()=>{{const r=({STILLS})();return r&&r.length===3}}'); return pg.evaluate(STILLS) == [t for _, t in TEXTS] and pg.evaluate(IN) and pg.evaluate(ON_SCREEN, '#next')
+
+    # the whole film, three times as fast. The times are read from the film itself
+    pg = page(); ev = pg.evaluate; login(pg, 'Kim'); check('it is loaded when the story opens, not before', ev("S.step==='story'") and ev("document.querySelector('video')===null")); third(pg)
+    check('both buttons are ready at once', all(ev(ON_SCREEN, x) and pg.is_enabled(x) for x in ('#next', '#showme')))
+    pg.wait_for_function("document.querySelector('#film video').currentTime>0"); check('it plays: muted, inline, no loop, no controls', ev("()=>{const v=document.querySelector('#film video');return v.muted&&v.playsInline&&!v.loop&&!v.controls&&!v.paused}"))
+    check('nothing is cut off, and the text is under the film', ev(IN) and ev("()=>document.querySelector('#film video').getBoundingClientRect().bottom<=$('fcap').getBoundingClientRect().top"))
+    ev("()=>{const v=window.v=document.querySelector('#film video'),c=$('fcap');window._said=[[0,c.textContent]];new MutationObserver(()=>_said.push([v.currentTime,c.textContent])).observe(c,{childList:true});v.playbackRate=3}")
+    pg.wait_for_function('v.ended', timeout=20000); got = [x for x in ev('_heard') if x[1] > 1]
+    check(f'sounds at the times in NOTES.md {got}', [x[0] for x in got] == [b for _, b in SOUNDS] and all(-.01 <= t - a < .5 for (_, t), (a, _) in zip(got, SOUNDS)))
+    said = ev('_said'); check(f'texts at the times in NOTES.md {said}', [x[1] for x in said] == [b for _, b in TEXTS] and all(-.01 <= t - a < .4 for (t, _), (a, _) in zip(said, TEXTS)))
+    pg.wait_for_timeout(300); check('it stops on the last picture', ev("v.isConnected&&v.ended&&v.currentTime>15.6&&$('fcap').textContent.startsWith('3.')"))
+    pg.reload(); third(pg); check('a refresh does not play it again: three still pictures', still(pg))
+    pg.click('#next'); pg.wait_for_function("()=>S.step==='map'&&!document.querySelector('.trip')"); ev("go('home')"); pg.click('#switch'); login(pg, 'kim'); check('a nickname that comes back goes straight to the map', ev("S.step==='map'")); pg.wait_for_function("()=>!document.querySelector('.trip')")
+
+    # leaving in the middle, then a new demo
+    PLAYS = "()=>{const v=document.querySelector('#film video');return !!v&&v.currentTime>0&&!v.paused}"
+    ev("go('home')"); pg.click('#switch'); pg.click('#demo'); third(pg); pg.wait_for_function(PLAYS); check('a new demo plays it', True)
+    ev("()=>{window.v=document.querySelector('#film video');v.currentTime=14}"); pg.wait_for_function("()=>_heard.at(-1)[0]==='finished'"); ev('_cut.length=0'); pg.click('#next'); n = ev('_heard.length')
+    check(f"leaving stops the film and its sounds {ev('_cut')}", ev("v.paused&&!v.getAttribute('src')&&_cut.includes('finished')")); pg.wait_for_timeout(500); check('and no film sound comes later', all(x[0] in ('click', 'page') for x in ev('_heard')[n:])); pg.wait_for_function("()=>S.step==='map'&&!document.querySelector('.trip')")
+    ev("go('home')"); pg.click('#demo'); check('back to the same demo: the map', ev("S.step==='map'")); pg.wait_for_function("()=>!document.querySelector('.trip')")
+    ev("go('home')"); login(pg, 'kim'); pg.wait_for_function("()=>S.step==='map'&&!document.querySelector('.trip')"); ev("go('home')"); pg.click('#switch'); pg.click('#demo'); third(pg); pg.wait_for_function(PLAYS); check('the next new demo plays it again', True)
+    # a phone turns, or the window changes: the film goes on
+    ev("()=>{window.v=document.querySelector('#film video');v.currentTime=6}"); pg.wait_for_timeout(300); pg.set_viewport_size({'width': 1280, 'height': 800} if h < 560 else {'width': 844, 'height': 390}); pg.wait_for_timeout(300)
+    check('another window size: the same film goes on', ev("document.querySelector('#film video')===v&&!v.paused&&v.currentTime>6&&$('fcap').textContent.startsWith('2.')") and ev(IN)); pg.set_viewport_size({'width': w, 'height': h})
+    # answer sounds off
+    ev("()=>{S=fresh();S.set={sound:{fx:false}};N={};save();go('home')}"); login(pg, 'Quiet'); third(pg); pg.wait_for_function(PLAYS); ev("()=>{_heard.length=0;window.v=document.querySelector('#film video');v.currentTime=13.5}"); pg.wait_for_function('v.ended'); check('answer sounds off: the film is silent', ev('_heard.length') == 0); pg.close()
+
+    pg = page('reduce'); login(pg, 'Kim'); third(pg); check('the computer asks for less motion: three still pictures, the film is not loaded', still(pg) and not pg.asked); pg.close()
+    pg = page(); pg.evaluate("()=>{S.set.calm=true;save()}"); login(pg, 'Kim'); third(pg); check('Moving pictures off: the same', still(pg) and not pg.asked); pg.close()
+    pg = page(broken=True); login(pg, 'Kim'); third(pg); check('the film can\'t load: three still pictures', still(pg)); pg.click('#next'); pg.wait_for_function("()=>S.step==='map'"); check('and the way to the map works', True); pg.close()
+    check(f'no page errors {errors}', not errors)
+
 def closed(browser, size):
     """My Mind Map and Memory Palace are closed: older saved progress opens the map, and nothing the student made there is lost"""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.goto(URL); got = []
@@ -1045,7 +1098,7 @@ with sync_playwright() as p:
     # My Mind Map and Memory Palace have had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Their old checks run only by name. The ones that refresh the page or use the old buttons fail until the pages are opened again
     if args.only in ('mind_map', 'palace'): GROUPS = [mind_map, palace]
-    else: GROUPS += [closed, tour]
+    else: GROUPS += [closed, tour, film]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue

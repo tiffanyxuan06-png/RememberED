@@ -275,7 +275,10 @@ header{padding:0 14px 0 18px}.nvs,#links{align-self:stretch;align-items:stretch;
 .hit{position:absolute;left:-30px;right:-30px;top:-330px;bottom:100%}
 /* start page and tutorial */
 .who{display:block;margin-top:20px;font:700 18px/24px var(--sans)}.login input{width:100%;height:54px;margin-top:6px;padding:0 14px;border:3px solid #17130F;border-radius:0;background:#FFFAEA;color:#17130F;font:700 21px/26px var(--sans)}.login input:focus-visible{outline:3px solid #2F5A5F;outline-offset:3px}.login #usay{margin-top:8px}.login #usay.no{color:#8A2F22;font-weight:700}.login .go{width:100%;margin-top:18px}.home.login .hint{width:100%}.or{display:flex;align-items:center;gap:12px;margin:12px 0 0!important;font:16px/20px var(--sans);color:#5B4632}.or:before,.or:after{content:"";flex:1;height:2px;background:#BBA273}
-.howto .hsteps{width:100%;max-width:none;margin-top:14px;padding-top:18px}.howto .hsteps li{text-align:center}
+/* the team's film, as wide as the paper or as high as there is room. .fstill: the three still pictures */
+.howto .in{display:flex;flex-direction:column}.film{flex:1;min-height:0;margin-top:12px;display:grid;place-items:center;container-type:size}.film video{display:block;width:min(100cqw,177.78cqh);aspect-ratio:16/9;border:3px solid var(--ink);background:#CFE3DF}.howto .fcap{flex:none;margin:10px 0 0;min-height:26px;font:700 18px/26px var(--sans);text-align:center}
+.fstill{flex:1;min-height:0;margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:10px}.fstill li{display:flex;align-items:center;gap:16px;min-height:0;font:700 19px/25px var(--sans)}.fstill img{flex:none;height:100%;aspect-ratio:16/9;border:3px solid var(--ink)}
+@media(max-width:959px),(max-height:559px){.film{margin-top:6px}.howto .fcap{margin-top:5px;min-height:20px;font-size:15px;line-height:20px}.fstill{margin-top:6px;gap:6px}.fstill li{gap:12px;font-size:16px;line-height:20px}.fstill img{border-width:2px}}
 /* guided tour */
 #pop.ontour{background:none;overflow:hidden}.ontour .hole{position:absolute;border:4px solid #F2CE73;box-shadow:0 0 0 4000px rgba(23,19,15,.66);cursor:pointer;transition:left .35s,top .35s,width .35s,height .35s cubic-bezier(.2,.7,.2,1)}#pop.ontour>.tour{transform:none;width:384px;padding:16px 20px 18px;display:grid;grid-template-columns:76px 1fr;gap:0 14px;align-items:start;overflow:visible}.tour>img{width:76px;margin-top:4px}#pop .tour .l{margin:0;color:#7F2F20}#pop .tour h2{font-size:27px;line-height:32px}#pop .tour p#tourt{margin-top:4px;font-size:18px;line-height:25px}#pop .tour .foot{grid-column:1/-1;display:flex;gap:8px;margin-top:14px;justify-content:flex-end}#pop .tour .foot button{width:auto;min-width:92px;min-height:46px}#pop .tour #popx{margin-right:auto}.duo{display:flex;gap:8px}#pop .three{display:grid;grid-template-columns:1fr 1fr}#pop .three .go{grid-column:1/-1}
 .calm .hole{transition:none}@media(prefers-reduced-motion:reduce){.ontour .hole{transition:none}}
@@ -588,16 +591,15 @@ const reduceOS=matchMedia("(prefers-reduced-motion:reduce)"),calm=()=>!!S.set.ca
 const CREDITS=[["Fonts","IM Fell DW Pica by Igino Marini. Averia Serif Libre and Averia Sans Libre by Dan Sayers. Courier Prime by the Courier Prime Project Authors. All SIL Open Font License 1.1."],
  ["PDF files","PDF.js by Mozilla, Apache License 2.0."],["Python","Pyodide, Mozilla Public License 2.0, with pandas, BSD 3-Clause License."],
  ["Mind maps","Mind Elixir 6.0.4 by DjZhou, MIT License."],["Your notes","Read by Google Gemini, through Google’s Gemini API."],
- ["Team","Tan Yuen Jin, Bernice Tan Jiawen and Lo Xin Ling"],["Art","(who made it: to add)"]];
+ ["Team","Tan Yuen Jin, Bernice Tan Jiawen and Lo Xin Ling"],["Art","Made by our team with Claude, Anthropic’s AI."]];
 function settings(at=0,said=""){const tabs=["My progress","Comfort","About"],row=(l,r)=>`<div class=srow><span>${l}</span>${r}</div>`;
   pop("setp",`<div class=hdr><h2 id=poph>Settings</h2><button class=btn id=popx>Close</button></div><div class=sgrid><div class=stabs id=stabs role=tablist aria-label="Settings pages" aria-orientation=vertical>${tabs.map((x,i)=>`<button role=tab id=st${i} aria-controls=spane${i===at?" data-first":""}>${x}</button>`).join("")}</div><div id=spane role=tabpanel tabindex=0></div></div><p class=keys aria-hidden=true>Esc close · ← → change page</p>`);
   const show=t=>{tabs.forEach((_,i)=>{$("st"+i).setAttribute("aria-selected",i===t);$("st"+i).tabIndex=i===t?0:-1});$("spane").setAttribute("aria-labelledby","st"+t);
     $("spane").innerHTML=[row("Saved in this browser",lost?`<span class="spill no">Can’t be saved</span>`:`<span class=spill><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 8L7 13L16 3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved</span>`)
-       +row("Copy my log",`<button class=btn id=copy>Copy</button>`)+`<div id=msg role=status></div><div class=danger>${row("Reset my progress",`<button class="btn red" id=reset>Reset</button>`)}<p>Your notes, cards, mind maps, memory palace and these settings stay.</p></div>`,
+       +`<div class=danger>${row("Reset my progress",`<button class="btn red" id=reset>Reset</button>`)}<p>Your notes, cards, mind maps, memory palace and these settings stay.</p></div>`,
       row("Moving pictures",reduceOS.matches?`<span class=s>Off, because your computer asks for less motion</span>`:`<span class=seg role=group aria-label="Moving pictures">${["On","Off"].map((x,i)=>`<button class=btn id=mv${x} aria-pressed=${!!S.set.calm===!!i}>${x}</button>`).join("")}</span>`)
        +`<div id=smsg role=status></div>`,
       `<p>Made for ConstructEd 2026.</p>${row("Full tutorial",`<button class=btn id=stut>Open</button>`)}<p class=l style="margin-top:12px">Credits</p><dl class=cred>${CREDITS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`][t];
-    on("copy",async()=>{const t=JSON.stringify(S.log,null,1);try{await navigator.clipboard.writeText(t);$("msg").innerHTML="<p class=s style='margin-top:8px'>Copied. Share it only if you want to.</p>"}catch(e){$("msg").innerHTML=`<p class=s style="margin-top:8px">Copying is blocked here. Select the text and copy it.</p><textarea readonly aria-label="Session log">${esc(t)}</textarea>`}see("#msg")});
     on("reset",()=>sure("Are you sure?","This clears your answers, your journal and the repairs on my house. It can’t be undone. Your uploaded notes, your own cards, your mind maps, your memory palace and your settings stay.","Keep my progress","Reset everything",()=>{const{notes,ok18,keep18,demos,set}=S;[...(notes||[]),...Object.values(demos||{})].forEach(s=>{s.prog={};Object.values(s.pal||{}).forEach(m=>Object.values(m).forEach(x=>delete x.g))});S=Object.assign(fresh(),{notes,ok18,keep18,set,...(demos?{demos}:{})});S.step="map";mapAt=0;save();again()}));
     const mv=c=>{S.set.calm=c;save();document.documentElement.classList.toggle("calm",c);show(1);$("mv"+(c?"Off":"On")).focus();$("smsg").innerHTML=`<p class=s>Moving pictures are ${c?"off":"on"}.</p>`};
     on("mvOn",()=>mv(false));on("mvOff",()=>mv(true));
@@ -1627,10 +1629,6 @@ const nextStep = () => {
 };
 
 /* ---------- welcome ---------- */
-const ico = (t, d) => `<li><svg viewBox="0 0 112 84" fill="none" stroke="#17130F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-hidden=true>${d}</svg>${t}</li>`;
-const TALK = HOW.match(/<path d="M56 6C84[\s\S]*?<\/g>/)[0];
-const HOW2 = ico("Solve a<br>mystery", `<path d="M68 54L94 78" stroke-width="13"/><path d="M68 54L94 78" stroke="#BB8350" stroke-width="6"/><circle cx="48" cy="34" r="27" fill="#CFE3DF"/><path d="M34 30Q38 19 50 18" stroke="#FFFAEA" stroke-width="5"/>`)
-  + ico("Teach<br>Bob", TALK) + ico("Fix her<br>roof", `<path d="M22 46H90V80H22Z" fill="#F6EDCF"/><path d="M8 48Q14 8 56 6Q98 8 104 48Z" fill="#BB6B3C"/><path d="M40 8L34 30L46 46M74 10L78 28L66 46M34 30L12 36M78 28L101 36M34 30L56 24L78 28" stroke-width="3"/><path d="M48 80V60Q56 52 64 60V80Z" fill="#2F5A5F"/>`);
 /* Two starts. "Start": an empty house that the student fills. "Try a demo": the same places with sample notes inside.
    They are saved apart, so trying the demo never touches the student's own progress. */
 const OWN = KEY + "-own", DEMO = KEY + "-demo", kept = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -1664,18 +1662,47 @@ const roofShow = how => {
   }
 };
 
+/* ---------- the team's film on the third page of the story. The times come from prompts/tutorial-animation/files/NOTES.md ----------
+   It plays once for each nickname (S.film). After that, with "Moving pictures" off, or if it can't load: three still pictures */
+const FTEXT = [[0, "1. Find out what happened."], [5.22, "2. Teach Bob in your own words."], [10.43, "3. Use it somewhere new, and her roof is fixed."]];
+const FSOUND = [[1.74, "click"], [8.70, "right"], [11.83, "right"], [13.84, "roof"], [14.22, "roof"], [14.35, "finished"]];
+const FSTILL = `<ol class=fstill>${FTEXT.map(([, t], i) => `<li><img src="art/tutorial/tutorial-${i + 1}.webp" alt="">${t}</li>`).join("")}</ol>`;
+let film = null;
+const loadFilm = () => {   // starts with the story, so the film is ready on the third page
+  if (film || S.film || calm()) return;
+  const v = document.createElement("video"); film = { v, next: 0, sounds: [] };
+  v.muted = v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("aria-hidden", "true"); v.preload = "auto"; v.poster = "art/tutorial/tutorial-1.webp"; v.onerror = noFilm; v.src = "art/tutorial/tutorial.mp4";
+};
+const dropFilm = () => { if (!film) return; const { v, sounds, wait } = film; film = null; if (!v) return; clearTimeout(wait); v.onerror = null; v.pause(); v.removeAttribute("src"); v.load(); v.remove(); sounds.forEach(s => s.stop()); };
+const noFilm = () => { dropFilm(); film = { bad: true }; const b = $("film"); if (b) { b.nextElementSibling.remove(); b.outerHTML = FSTILL; } };
+const showFilm = () => {   // also after the page is drawn again, for example when a phone turns: the film goes on
+  const f = film, v = f.v; $("film").append(v);
+  const tick = () => {
+    if (film !== f || !v.isConnected) return; const t = v.currentTime, x = FTEXT.findLast(([at]) => t >= at)[1], c = $("fcap");
+    if (c.textContent !== x) c.textContent = x;
+    while (f.next < FSOUND.length && t >= FSOUND[f.next][0]) { const [at, name] = FSOUND[f.next++]; if (t - at < .6) sfx(name).then(s => s && (film === f ? f.sounds.push(s.s) : s.s.stop())); }
+    if (!v.ended) requestAnimationFrame(tick);
+  };
+  tick(); if (v.ended) return;
+  if (!f.wait) { f.wait = setTimeout(() => film === f && !v.currentTime && noFilm(), 8000); if (ctx() && snd().fx && !snd().mute) new Set(FSOUND.map(x => x[1])).forEach(loadSnd); }
+  playFilm();
+};
+const playFilm = () => { const f = film; f.v.play().then(() => { if (film === f && !S.film) { S.film = true; save(); } }, e => film === f && e.name !== "AbortError" && noFilm()); };   // some phones allow no film without a tap
+document.addEventListener("visibilitychange", () => { if (film?.v?.isConnected && !film.v.ended) document.hidden ? film.v.pause() : playFilm(); });
+
 /* ---------- Bob's story: why the roof is broken. It is the way from Welcome to the map ---------- */
 let after = null;
 const tell = f => { after = f; go("story"); };
 V.story = () => {
   const b = N.beat || 0, back = after && after !== toMap, end = () => (after || toMap)(), last = back ? 1 : 2;
-  const [h, p, lead, say, next] = [   // the third one is the tutorial: the team’s animation goes here, see prompts/tutorial-animation/SCRIPT.md
+  if (film && (calm() || b < 2 && film.wait)) dropFilm(); if (!back) loadFilm(); const moves = film && !film.bad;
+  const [h, p, lead, say, next] = [
     ["This is Bob’s house", "Each plate on the roof is something Bob knows.", "see what happened", "I knew so many things. My house was warm and dry.", "Next"],
     ["Then Bob forgot", "The plates fell off, the rain came in, and she lost everything in her room.", "help me fix my roof", "Teach me one idea and use it somewhere new. Then my roof is whole, and I get something new for my room.", back ? "Back to Bob’s house" : "Next"],
     ["How you help Bob", "", "go to the island map", "First you find out what happened. Then you teach me in your own words. I’m ready!", "Go to the map"]][b];
   roofNow = b ? "b" : "f";
-  desk("", `<h1>${h}</h1>${b === 2 ? `<ol class=hsteps>${HOW2}</ol>` : `<p class=why>${p}</p>`}`, lead, say, [next, "next"], { sc: "house", paper: b === 2 ? "howto" : "", t: b === 2 ? 140 : 210, h: b === 2 ? 290 : 164, side: b === 2 ? `<button class="hint w" id=showme>Show me around</button>` : b === last ? "" : `<button class="hint w" id=skip>Skip the story</button>` });
-  roofNow = ""; roofShow(b ? "fall" : "whole");
+  desk("", `<h1>${h}</h1>${b === 2 ? (moves ? `<div class=film id=film></div><p class=fcap id=fcap role=status></p>` : FSTILL) : `<p class=why>${p}</p>`}`, lead, say, [next, "next"], { sc: "house", paper: b === 2 ? "howto" : "", t: b === 2 ? 92 : 210, h: b === 2 ? 440 : 164, side: b === 2 ? `<button class="hint w" id=showme>Show me around</button>` : b === last ? "" : `<button class="hint w" id=skip>Skip the story</button>` });
+  roofNow = ""; roofShow(b ? "fall" : "whole"); if (b === 2 && moves) showFilm();
   on("next", b === last ? end : () => { N.beat = b + 1; again(); }); on("skip", end); on("showme", () => { end(); tourSoon(); });
 };
 
@@ -1851,7 +1878,7 @@ menuBar = function () {
   B.forEach((b, i) => { b.className = i < here ? "done" : ""; b.innerHTML = `<i>${i < here ? TICK : i + 1}</i><span>${b.textContent}</span>`; });
 };
 const oldRender = render;
-render = function () { oldRender(); if (S.step === "nteach") menuBar(); };   // question and new situation are on the same page
+render = function () { if (S.step !== "story") dropFilm(); oldRender(); if (S.step === "nteach") menuBar(); };   // question and new situation are on the same page
 
 /* ---------- words that belong to the new pages ---------- */
 TUT.story = ["Bob’s story", ["Each plate on the roof is something Bob knows.", "She forgot, so plates fell off.", "You fix the roof when you teach her."]];
@@ -1871,7 +1898,7 @@ let AC = null, tapped = false, sounded = false; const BUF = {}, LOOP = {};
 const ctx = () => { if (tapped && !AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } return AC; };
 const loadSnd = f => BUF[f] || (BUF[f] = fetch(`art/sound/${f}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => AC.decodeAudioData(b)).catch(() => { delete BUF[f]; return null; }));
 const startSnd = (b, vol, loop) => { const s = AC.createBufferSource(), g = AC.createGain(), t = AC.currentTime; s.buffer = b; s.loop = loop; g.gain.setValueAtTime(loop ? 0 : vol, t); if (loop) g.gain.setTargetAtTime(vol, t, .4); s.connect(g).connect(AC.destination); s.start(); return { s, g }; };
-async function sfx(f) { sounded = true; const o = snd(); if (!o.fx || o.mute || document.hidden || !ctx()) return; const b = await loadSnd(f); if (b) startSnd(b, .5, false); }
+async function sfx(f) { sounded = true; const o = snd(); if (!o.fx || o.mute || document.hidden || !ctx()) return; const b = await loadSnd(f); if (b) return startSnd(b, .5, false); }
 // a sound that belongs to a moving picture: it plays only if that picture is still there
 const cue = (f, ms, el) => setTimeout(() => el.isConnected && sfx(f), ms);
 /* one song and one study sound at most. A new choice fades the old one out and frees its memory */
@@ -1933,7 +1960,7 @@ settings = function (at = 0, said = "") {
       () => `<div class=myp><img src="art/th-${h}.webp" alt=""><div><h3>${n ? `Bob knows ${n} thing${n > 1 ? "s" : ""}` : "Bob’s room is still empty"}</h3><p>${{ b: "Her roof still has a hole.", f: "Her roof is whole.", d: "It is time to teach her once more." }[h]}</p>${S.demo ? `<span class=spill>Sample progress</span>` : lost ? `<span class="spill no">Can’t be saved</span>` : `<span class=spill><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 8L7 13L16 3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved in this browser</span>`}</div></div>`
         + row(S.demo ? "This is the demo<small>It starts fresh each time somebody opens it.</small>" : S.name ? `You play as ${esc(S.name)}` : "No nickname yet", `<button class=btn id=swp>${S.demo ? "Leave the demo" : "Switch player"}</button>`) + `<div id=smsg role=status></div>`
         + (S.demo ? "" : row(`Start again from zero<small>Your notes, cards and settings stay.</small>`, `<button class="btn quiet" id=reset>Reset</button>`)),
-      () => `${row("How to play", `<span class=duo><button class=btn id=stut>Read it</button>${S.step === "home" || S.step === "story" ? "" : `<button class=btn id=stour>Show me around</button>`}</span>`)}<h3 style="margin-top:16px">Credits</h3><dl class=cred>${CREDITS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><p>Made for ConstructEd 2026.</p>${row("Helping us test?<small>This copies your answers as text, so you can paste them to the team. Nothing is sent.</small>", "<button class=btn id=copy>Copy my answers</button>")}<div id=msg role=status></div>`][t]();
+      () => `${row("How to play", `<span class=duo><button class=btn id=stut>Read it</button>${S.step === "home" || S.step === "story" ? "" : `<button class=btn id=stour>Show me around</button>`}</span>`)}<h3 style="margin-top:16px">Credits</h3><dl class=cred>${CREDITS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><p>Made for ConstructEd 2026.</p>`][t]();
     if (t === 0) {
       const bob = x => { $("smsg").textContent = x; }, line = () => { const o = snd(), L = [...SONGS, ...NOISES].find(x => x[0] === (o.music || o.noise)); return L ? L[2] : "Pick a song or a sound. I will listen too!"; };
       const sync = () => { const o = snd(); $("spane").classList.toggle("on", !o.mute && !!(o.music || o.noise)); document.querySelectorAll(".tile").forEach(b => b.setAttribute("aria-pressed", o[b.dataset.k] === b.dataset.f)); };
@@ -1945,7 +1972,6 @@ settings = function (at = 0, said = "") {
         on("mv" + x, () => { S.set.calm = !v; save(); document.documentElement.classList.toggle("calm", !v); $("mvOn").setAttribute("aria-pressed", v); $("mvOff").setAttribute("aria-pressed", !v); bob(v ? "Moving pictures are on." : "Moving pictures are off. I sit still now."); });
       }
     }
-    on("copy", async () => { const t = JSON.stringify(S.log, null, 1); try { await navigator.clipboard.writeText(t); $("msg").innerHTML = "<p class=s style='margin-top:8px'>Copied. Share it only if you want to.</p>"; } catch (e) { $("msg").innerHTML = `<p class=s style="margin-top:8px">Copying is blocked here. Select the text and copy it.</p><textarea readonly aria-label="Session log">${esc(t)}</textarea>`; } see("#msg"); });
     on("reset", () => sure("Are you sure?", "This clears your answers, your journal and the things in Bob’s room. It can’t be undone. Your uploaded notes, your own cards, your mind maps and your settings stay.", "Keep my progress", "Reset everything", () => { const { notes, ok18, keep18, demos, set, demo, name } = S; [...(notes || []), ...Object.values(demos || {})].forEach(s => { s.prog = {}; Object.values(s.pal || {}).forEach(m => Object.values(m).forEach(x => delete x.g)); }); S = Object.assign(fresh(), { notes, ok18, keep18, set, demo, name, ...(demos ? { demos } : {}) }); S.step = "map"; mapAt = 0; save(); again(); }));
     on("stut", () => tutorial(0)); on("stour", () => { closePop(); if (S.step !== "map") go("map"); tour(); }); on("swp", () => { closePop(); S.demo ? go("home") : switchPlayer(); });
   };
