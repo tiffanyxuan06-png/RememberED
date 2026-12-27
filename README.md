@@ -9,7 +9,7 @@ Uploading notes needs the server part. To run everything on your own computer (N
 ```
 node tools/dev.mjs
 ```
-Then open http://localhost:3000. For uploads, copy `.env.example` to `.env` and put your own Gemini key in it. `.env` is git-ignored: never commit it. Without a key, uploads are switched off. The upload page always offers **Try a sample file**: a labelled sample that uploads nothing.
+Then open http://localhost:3000. For uploads, copy `.env.example` to `.env` and put your own Gemini key in it. `.env` is git-ignored: never commit it. Without a key, uploads are switched off. **Open the demo** on the first page shows labelled sample notes and uploads nothing.
 
 To try it on a phone on the same Wi-Fi, run `node tools/dev.mjs --lan` and open the address it prints. Hold the phone sideways.
 
@@ -23,6 +23,7 @@ pip install -r requirements-dev.txt
 python -m playwright install chromium
 python tests/test_flow.py
 python tests/test_pages.py
+python tests/test_live.py       # page and server together, with a stand-in for Google
 node --test tests/*.test.mjs
 ```
 To test with real pandas, start `node tools/dev.mjs` and add `--url http://localhost:3000` to the first test.
@@ -54,8 +55,10 @@ python tools/graph.py
 Needs [graphify](https://pypi.org/project/graphifyy/). It links pages, functions, pictures, docs, prompts and commits, and writes `graphify-out/graph.html`. Then ask, for example, `graphify explain "V.teach"`. To undo a change, see `docs/RESTORE.md`.
 
 ## Status
-Built: two cases (Data Wrangling and Plants), review dates, and studying your own uploaded notes. Not built: login, class data. No real users have tested it yet.
+Built: a nickname start, a demo with sample notes and two cases (Data Wrangling and Plants), studying your own uploaded notes, review dates, and sound. Not built: accounts with a password, class data. Closed for now: My Mind Map and Memory Palace. No real users have tested it yet.
 
 Fonts: IM Fell DW Pica, Averia Serif Libre, Averia Sans Libre and Courier Prime, SIL Open Font License 1.1.
+
+Music and sounds: CC0, the makers are named in Settings, About.
 
 Mind map: [Mind Elixir](https://github.com/SSShooter/mind-elixir-core) 6.0.4, MIT License, Copyright (c) 2019 DjZhou. It loads from cdn.jsdelivr.net.

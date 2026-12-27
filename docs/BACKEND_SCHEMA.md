@@ -1,11 +1,13 @@
 # RememberEd: Backend
 
-| Part | State on 25 Dec 2026 | Prompt |
+| Part | State on 27 Dec 2026 | Prompt |
 |---|---|---|
-| Notes reader, `api/notes.js` | Written by yj. Every status below is tested with a fake Gemini in `tests/notes.test.mjs`. Real Gemini test not done yet, and not deployed yet. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
+| Notes reader, `api/notes.js` | Written by yj. Every status below is tested with a fake Gemini in `tests/notes.test.mjs`. Online since 26 Dec, with the key in Vercel. No recorded test with real Gemini yet. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
 | Saved progress, Supabase | Not connected. `supabase/schema.sql` is out of date (see below) and has never run on a real project | 01b |
 
 The browser's localStorage (`remembered-v1`) stays the source of truth. The game must work fully with both parts switched off.
+
+**Page and server together:** `python tests/test_live.py` starts the real local server and uses the real page: a PDF goes through `/api/notes` and becomes topics, Ask Bob goes through `/api/notes-ask`, a missing key gives a clear message, and every picture and sound loads. Google is replaced by `tests/fake-google.mjs`, so it needs no key, costs nothing and sends no notes. “One path” (27 Dec) did not change any file in `api/`.
 
 ## Notes reader
 `POST /api/notes` with `{pages:[{n, text?, image?}]}`. `image` is base64 JPEG without the prefix. Limit about 4.3 MB.
@@ -18,7 +20,7 @@ The browser's localStorage (`remembered-v1`) stays the source of truth. The game
 | 413 | `too_big` | request too large | size |
 | 429, 503 | `busy` | Gemini limit or outage; the app waits and retries 3 times | busy |
 | 502 | `ai` | Gemini refused, or its reply is not usable JSON | ai |
-| 503 | `setup` | `GEMINI_API_KEY` missing; no retry | setup: "not switched on", with the sample file |
+| 503 | `setup` | `GEMINI_API_KEY` missing; no retry | setup: "not switched on", with a button to the demo |
 | 504 | `slow` | over 150 s, also when the reply stops halfway | slow |
 
 A reply without JSON comes from the server itself, for example a rate limit rule. Then the status decides: 413 size, 429 and 503 busy, 504 slow.
@@ -32,7 +34,12 @@ The rate limit rule must cover every path that starts with `/api/notes`, so also
 
 Known gaps: no limit per visitor yet, and the `sec-fetch-site` check does not stop a script that leaves the header out. So a stranger could use up the free quota. Each request can cost up to 3 Gemini calls.
 
-## Saved progress (planned)
+## Saved progress in the browser (built)
+A nickname is the whole login: no password, no email, nothing is sent. `remembered-v1` holds the player who is in now, `remembered-v1-own:<nickname>` the others. Anyone who uses the same browser and knows the nickname can open that progress. The demo is made new each time and is not kept.
+
+The sample notes never call `/api/notes-ask`: their answer is ready in the page.
+
+## Saved progress online (planned, not built)
 Supabase anonymous sign-ins, so there is no login screen. Only the publishable (anon) key may appear in front-end code, never the service-role key.
 
 What `schema.sql` still has from the old one-case version:

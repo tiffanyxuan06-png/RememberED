@@ -1,13 +1,14 @@
 """The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, copy log.
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
+  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, closed
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
 import argparse, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 
-ap = argparse.ArgumentParser(); ap.add_argument('--size'); ap.add_argument('--browser', default='chromium', choices=['chromium', 'firefox', 'webkit']); args = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--size'); ap.add_argument('--only', help='one group, for example cards'); ap.add_argument('--browser', default='chromium', choices=['chromium', 'firefox', 'webkit']); args = ap.parse_args()
 URL = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 TEXT = 'The default inner merge drops students with no submission, so keep all students with a left join on student_id.'
 CASE = dict(pre={'0': 0, '1': 1}, guess='g', clues=[0, 1], diag=1, conf=3, text=TEXT, log=[{'what': 'guess', 'val': 'g'}])
@@ -17,11 +18,19 @@ PLANTS = dict(pre={'0': 0, '1': 2}, guess='g', locked=True, clues=[2], diag=None
 ON_SCREEN = """s=>{const e=[...document.querySelectorAll(s)].at(-1);if(!e)return false;const r=e.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!x&&(e.contains(x)||x.contains(e)&&x.closest('.board,.in')===e.closest('.board,.in'))}"""
 failed = []
 
-def open_settings(pg, tab=0):
-    """the gear: after Tutorial, on phones a line in the menu (☰)"""
-    if not pg.is_visible('#navSet'): pg.click('#menu')
-    pg.click('#navSet')
+def open_settings(pg, tab=1):
+    """the gear on the map. 0 Sound and motion, 1 My progress, 2 About"""
+    if pg.evaluate("S.step") != 'map': pg.evaluate("settings()")   # the gear is only on the map
+    else:
+        if not pg.is_visible('#navSet'): pg.click('#menu')   # on phones it is a line in the menu
+        pg.click('#navSet')
     if tab: pg.click(f'#st{tab}')
+
+def journal(pg, name):
+    """the page of one case or set of notes in My journal"""
+    pg.evaluate("$('navCard').onclick()"); pg.click(f'[data-p]:has-text("{name}")'); return pg.inner_text('.jb')
+
+def basics(pg, a=0, b=1): pg.click(f'#q0 button >> nth={a}'); pg.click('#next'); pg.click(f'#q1 button >> nth={b}')
 
 def run(browser, size):
     def check(name, ok):
@@ -42,9 +51,9 @@ def run(browser, size):
     for step in ev('Object.keys(V)'):
         ev("s=>{S.last=/^p[^r]|^pre./.test(s)?'plants':'case';nav(s,{nt:s==='norder'?S.notes[0].topics.findIndex(t=>t.steps):0})}", step)
         bad += [f'{step}: {x}' for x in ev("""()=>{const a=[...document.querySelectorAll('[id]')].filter(e=>!e.closest('svg')).map(e=>e.id),
-            p=document.documentElement,go=document.querySelector('.box .go')?.getBoundingClientRect();
+            p=document.documentElement,go=[...document.querySelectorAll('#app .go')].find(e=>e.offsetParent)?.getBoundingClientRect();
             return[...new Set(a.filter((x,i)=>a.indexOf(x)<i))].map(x=>'two elements share the ID '+x)
-             .concat([...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!b.onclick).map(b=>'no action: '+b.textContent))
+             .concat([...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled&&!b.onclick&&!b.hasAttribute('aria-current')).map(b=>'no action: '+b.textContent))
              .concat(p.scrollWidth>innerWidth||p.scrollHeight>innerHeight?['the page scrolls']:[],go&&go.bottom>innerHeight?['main button off screen']:[])}""")]
         pg.click('#tut'); title = pg.inner_text('#poph'); pg.click('#popno')
         if step != 'home' and title == 'Home' or pg.locator('#pop').count(): bad.append(step + ': tutorial')
@@ -57,39 +66,35 @@ def run(browser, size):
     for step in ['pre', 'guess', 'case', 'teach', 'apply', 'remember', 'ppre', 'pguess', 'pcase', 'pteach', 'papply', 'premember', 'nrecall', 'norder', 'nteach', 'stuck']:
         start(**CASE, last='plants' if re.match('p[^r]|ppre|prem', step) else 'case', pl=PLANTS); ev('openSample()'); ev("s=>{S.typing=true;nav(s,{nt:s==='norder'?S.notes[0].topics.findIndex(t=>t.steps):0})}", step)
         if step == 'stuck': pg.click('#app [data-k] >> nth=0')
-        if not ev("""()=>{const z=e=>parseFloat(getComputedStyle(e).fontSize),q=[...document.querySelectorAll('.in .ask')],o=[...document.querySelectorAll('.in :is(h1,p:not(.ask),label:not(.ask))')];
+        if not ev("""()=>{const z=e=>parseFloat(getComputedStyle(e).fontSize),A=':is(.in,.fc,.jp) ',see=e=>e.offsetParent&&!e.closest('.vh,.jp.l'),q=[...document.querySelectorAll(A+'.ask,.fc .fq')].filter(see),o=[...document.querySelectorAll(A+':is(h1,p:not(.ask),label:not(.ask))')].filter(see);
             return q.length>0&&q.every(e=>z(e)>=Math.max(...o.map(z))&&+getComputedStyle(e).fontWeight>=700)}"""): small.append(step)
     check('the question is the biggest text on its card ' + ', '.join(small), not small)
 
-    # My Journal: behind the card is the island of the tab, with the look the student chose for the notes
-    start(step='map'); ev("openSample();S.notes[0].theme='snow';nav('card')"); got = []
-    behind = "[document.querySelector('main').className,...[...document.querySelectorAll('.isles img')].map(i=>i.src.split('/').pop())].join(' ')"
-    for i in [0, 1, 2]: pg.click(f'[data-w="{i}"]'); got.append(ev(behind))
-    a, z = ev("""()=>{const e=S.explain,l=S.last,o=[false,true].map(x=>{S.explain=x;S.last='case';render();return document.querySelector('#app .board').innerText.replace(/\\s+/g,' ')});S.explain=e;S.last=l;render();return o}""")
-    check('My Journal: Mei is back on the board only after Bob was taught', 'Mei?' in a and '4 in the report' in a and 'NaN' not in a and 'Mei S03 NaN' in z and '5 in the report' in z)
-    check('My Journal: each tab shows its own island ' + str(got), got == ['sc-class', 'sc-icy', 'sc-isle isl-t-snow.webp'])
-    ev("S.notes[0].theme='lab';render()"); check('My Journal: a new look for the notes shows at once', ev(behind) == 'sc-isle isl-t-lab.webp')
-    pg.wait_for_function("()=>[...document.querySelectorAll('.isles img')].every(i=>i.complete&&i.naturalWidth)")
-    check('My Journal: the island is not behind the card or Bob', ev("(()=>{const r=e=>document.querySelector(e).getBoundingClientRect(),i=r('.isles img'),p=r('.paper'),b=r('.box');return i.width>100&&i.left>=0&&i.right<=p.left+1&&i.bottom<=b.top+1})()"))
+    # My journal: one book with three tabs. The first page lists every set of notes, and each has a page with its own island
+    start(step='map', **CASE, explain=True); ev("openSample();S.notes[0].theme='snow';nav('card')")
+    check('My journal: the notes and the case are in the list', pg.locator('[data-p]').count() == 3 and 'Statistics week 3' in pg.inner_text('.jb')); pg.click('[data-p] >> nth=0')
+    check('My journal: the page shows the island the student chose', 'isl-t-snow' in pg.get_attribute('.jisl', 'src') and 'Mean, median and mode' in pg.inner_text('.jb')); pg.click('#jc'); pg.click('[data-p]:has-text("Data Wrangling")')
+    check('My journal: one stamp after teaching, two still empty', 'Taught Bob from memory' in pg.inner_text('.jb') and 'Solve a new situation' in pg.inner_text('.jb')); pg.click('#jc'); tabs = []
+    for x in ('stuck', 'dates', 'card'): pg.click('#tab-' + x); tabs.append((ev('S.step'), pg.locator('.jtabs [aria-current=page]').count()))
+    check('My journal: the three tabs', tabs == [('stuck', 1), ('dates', 1), ('card', 1)])
     # What happened: the way back to the clues does not look like one of the causes, and still works
     for name, st, to, saved in [('Mei', 'diag', 'case', {**CASE, 'diag': None}), ('Plants', 'pdiag', 'pcase', dict(last='plants', pl=PLANTS))]:
         start(step=st, **saved)
         check(f'{name}: Look at the clues again does not look like a choice', ev("(()=>{const e=document.querySelector('#clues'),u=getComputedStyle(e),c=getComputedStyle(document.querySelector('#o button'));return u.borderTopWidth==='0px'&&c.borderTopWidth!=='0px'&&u.backgroundColor!==c.backgroundColor&&e.offsetHeight>=44})()"))
         pg.click('#clues'); check(f'{name}: Look at the clues again opens the clues', ev('S.step') == to)
     # own notes: the helper buttons do not look like the choices above them
-    for name, step, js, sel in [('Recall: Choose another way to study', 'nrecall', 'N.open=true;render()', '#other'), ('Teach Bob: Choose another way to study', 'nteach', '', '#other'),
-                                ('Back to my roadmap', 'notes', 'N={study:true};render()', '#road'), ('Remove these notes', 'notes', '', '#del')]:
-        sample(step); ev('j=>(0,eval)(j)', js)
+    for name, step, sel in [('Warm-up: Skip to Teach Bob', 'nrecall', '#other'), ('Warm-up with steps: Skip', 'norder', '#other')]:
+        sample(step, ev('SAMPLE.findIndex(t=>t.steps)'))
         check(name + ' does not look like a choice', ev("s=>{const e=document.querySelector(s),u=getComputedStyle(e);return u.borderTopWidth==='0px'&&u.backgroundColor==='rgba(0, 0, 0, 0)'&&e.offsetHeight>=44&&!!e.onclick}", sel))
-    sample('nrecall'); pg.click('#other'); pg.click('#road'); check('own notes: the helper buttons still lead back to the roadmap', pg.locator('.road').count() == 1)
-    pg.click('#del'); check('Remove these notes still asks first', pg.locator('#popyes').count() == 1 and ev('S.notes.length') == 1); pg.click('#popno')
+        pg.click(sel); check(name + ' opens Teach Bob', ev('S.step') == 'nteach'); pg.click('#exit'); check(name + ': Back opens the topics', ev('S.step') == 'notes' and pg.locator('[data-t]').count() == 3)
+    pg.click('#edit'); pg.click('#e3'); check('Remove these notes still asks first', pg.locator('#popyes').count() == 1 and ev('S.notes.length') == 1); pg.click('#popno')
     # Put in order: taking a step back does not look like one of the choices
     sample('norder', ev('SAMPLE.findIndex(t=>t.steps)')); n = pg.locator('#app [data-s]').count(); pg.click('#app [data-s] >> nth=0')
     check('Put in order: the undo button does not look like a choice', ev("(()=>{const u=getComputedStyle(document.querySelector('#undo')),c=getComputedStyle(document.querySelector('#app [data-s]'));return u.borderTopWidth==='0px'&&c.borderTopWidth!=='0px'&&u.backgroundColor!==c.backgroundColor&&document.querySelector('#undo').offsetHeight>=44})()"))
     pg.click('#undo'); check('Put in order: undo gives the step back', pg.locator('#app [data-s]').count() == n and not pg.locator('#undo').count())
 
     # the result of a click must be on screen, also on a phone
-    start(step='pre'); pg.click('#q1 button >> nth=0'); seen('basics check, note for question 2', '#f1')
+    start(step='pre'); pg.click('#q0 button >> nth=0'); check('basics check: one question at a time', pg.locator('#q1').count() == 0); pg.click('#next'); pg.click('#q1 button >> nth=0'); seen('basics check, note for question 2', '#f1')
     start(**{**CASE, 'clues': []}, step='case')
     pg.click('#qs button >> nth=5'); seen('clue S99 marked in the table', '#app tr.y'); pg.click('#qs button >> nth=3'); seen('clue with the line of code', '#app .board .code')
     start(**{**CASE, 'diag': None}, step='diag'); pg.click('#o button >> nth=2'); seen('why the cause is wrong', '#f')
@@ -102,7 +107,7 @@ def run(browser, size):
     pg.click('#run'); pg.click('[data-f=a][data-v=same]'); pg.click('#run')
     seen('plants: Bob\'s wrong sentence', '#cat [data-c="2"]'); pg.click('#cat button >> nth=0'); seen('plants: answer to the sentence picked', '#cat+p')
     start(step='card', explain=True, apply=True, last='case')
-    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); open_settings(pg); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
+    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); open_settings(pg, 2); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg textarea'); seen('copying blocked: the log as text', '#msg textarea')
 
     # "The answer" for Say why: the bold text alone gets all three ticks from Bob's own judging, and does not give away the rule
@@ -148,46 +153,41 @@ def run(browser, size):
             check(f'library, {step}, {order[0]} first: pictures match the line, only {want} is right', good)
     start(**CASE, step='apply', explain=True); pg.click('[data-f=how][data-v=left]'); pg.click('#run'); pg.click('#again')
     check('library: Try again swaps the line and the pictures', line() == pics() == ('books', 'loans')); seen('library: the swapped tables', '.tabs .sheet .l')
-    start(step='house', explain=True, apply=True, due=True); seen('Bob\'s Home: the state of the roof now', '.st.on span')
+    start(step='house', explain=True, apply=True, due=True); check('Bob’s house: says that she is forgetting', 'starting to forget' in pg.inner_text('.in')); seen('Bob’s house: what to do next', '#cont')
     ev("()=>{S.ok18=true;job={file:'a.pdf',bad:[2],topics:SAMPLE,pages:[1,2],thumbs:[1,2].map(n=>({n,img:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}))};go('upload')}")
     check('the page Bob cannot read stays inside its card', ev("(()=>{const c=document.querySelector('.pg.no');return c.scrollHeight<=c.clientHeight+1})()")); ev('job=null')
 
     # an island opens where the student stopped
     for saved, sel, want in [(dict(pre={'0': 0}), '#start', 'pre'), (dict(pre={'0': 0, '1': 1}), '#start', 'guess'), ({**CASE, 'diag': None}, '#start', 'case'), ({**CASE, 'conf': 0}, '#start', 'read'), (CASE, '#start', 'teach'),
                              (dict(CASE, explain=True, apply=True), '#start', 'pre'), (dict(pl=PLANTS), '#plants', 'pcase'), (dict(pl={**PLANTS, 'diag': 1}), '#plants', 'pteach')]:
-        start(**saved, step='map'); pg.click(sel); got = ev('S.step'); check(f'island goes on at {want}', got == want)
+        start(**saved, step='mynotes'); pg.click(sel); got = ev('S.step'); check(f'island goes on at {want}', got == want)
     start(**CASE, step='card', last='case'); pg.click('#go'); check('Go to the case goes on where you stopped', ev('S.step') == 'teach')
 
-    # no notes ready: the sample file opens from the upload page, without the tick box, and nothing is sent
-    start(step='upload'); sent = []; pg.on('request', lambda r: sent.append(r.url)); seen('upload: Try a sample file', '#sample'); pg.click('#sample')
-    check('upload: the sample opens, labelled, nothing is sent', ev('S.step') == 'notes' and 'Sample file' in pg.inner_text('#app') and not [u for u in sent if '/api/' in u or u.startswith('http')])
-    ev("go('upload')"); pg.click('#sample'); check('upload: the sample is added only once', ev('S.notes.filter(x=>x.sample).length') == 1)
+    # no notes ready: the demo has sample notes. An account never gets them, and nothing is sent
+    start(step='upload'); check('upload: no sample file in an account', pg.locator('#sample').count() == 0 and 'ample' not in pg.inner_text('#app'))
+    sent = []; pg.on('request', lambda r: sent.append(r.url)); ev("()=>{S.name='Kim';job={err:'setup',file:'a.pdf'};nav('upload')}"); seen('upload does not work: Open the demo', '#opendemo'); pg.click('#opendemo')
+    check('upload does not work: the demo opens, the player is kept', ev("S.demo&&S.notes.length===3&&!job&&JSON.parse(localStorage[KEY+'-own:kim']).name==='Kim'") and not [u for u in sent if '/api/' in u or u.startswith('http')]); ev("S=fresh()")
 
     # the file button is on the board, the sample is below it, and a real file still needs the tick box
     ev("()=>{job=null;nav('upload')}"); seen('upload: the file button', '#choose')
-    check('upload: file on the board, sample below it', ev("document.querySelector('.board #sample').getBoundingClientRect().top>=document.querySelector('.board #choose').getBoundingClientRect().bottom") and pg.locator('.box .go').count() == 0)
+    check('upload: the file is the only big button', pg.locator('#app .go:visible').count() == 1)
     picked = []; pg.on('filechooser', lambda c: picked.append(1)); pg.click('#choose'); pg.wait_for_timeout(200)
     check('upload: no file without the tick box, which gets the focus', not picked and ev('document.activeElement.id') == 'ok18')
     pg.check('#ok18')
     with pg.expect_file_chooser(): pg.click('#choose')
     check('upload: the file button opens the file window after the tick', pg.inner_text('#choose') == 'Choose a file')
-    ev("()=>{job={err:'size',file:'a.pdf'};nav('upload')}"); check('upload: an error keeps both buttons, once', pg.inner_text('.board #choose') == 'Choose a smaller file' and pg.locator('#sample').count() == 1); ev('job=null')
+    ev("()=>{job={err:'size',file:'a.pdf'};nav('upload')}"); check('upload: an error keeps both buttons, once', pg.inner_text('.board #choose') == 'Choose a smaller file' and pg.locator('#opendemo').count() == 1); ev('job=null')
     ev("()=>{job={file:'a.pdf',stage:'',pc:5,name:'a',theme:'',thumbs:[],ctl:new AbortController()};nav('upload')}")
     check('reading: the island button is a picture with a name', pg.inner_text('#isle') == '' and pg.get_attribute('#isle', 'aria-label') == 'Choose your island')
     pg.click('#isle'); pg.click('#pop [data-l="3"]'); pg.click('#popno'); check('reading: the picture shows the new island', 'snow' in pg.get_attribute('#isle img', 'src'))
     check('reading: Stop does not look like the other buttons', ev("getComputedStyle(document.querySelector('#stop')).borderTopWidth") == '0px'); pg.click('#stop'); check('reading: Stop goes back to the file button', pg.locator('#choose').count() == 1 and ev('job') is None)
 
-    # upload other notes from the roadmap: keep, stay, or remove (asked twice)
+    # two sets of notes: upload more from the map, remove one (asked first)
     names = lambda: ev("S.notes.map(x=>x.name).join()"); start(step='map'); ev("()=>{job=null;S.notes=[];openSample();S.notes.push({...S.notes[0],id:'n2',sample:false,name:'<b>Week 4</b>',prog:{}});nav('notes',{nid:'n2',nt:-1})}")
-    seen('roadmap: Upload other notes', '#more'); check('roadmap: says Saved', pg.inner_text('.saved') == 'Saved')
-    check('notes: Change island is a picture with a name', pg.inner_text('#isle') == '' and pg.get_attribute('#isle', 'aria-label') == 'Change island')
-    pg.click('#more'); check('other notes: the question shows the name as text', 'Keep “<b>Week 4</b>”?' in pg.inner_text('#pop')); check('other notes: remove does not look like a choice', ev("getComputedStyle(document.querySelector('#popdel')).borderTopWidth") == '0px')
-    pg.click('#popno'); check('other notes: stay changes nothing', ev('S.step') == 'notes' and ev('document.activeElement.id') == 'more')
-    pg.click('#more'); pg.click('#popdel'); check('other notes: remove asks again', 'be undone' in pg.inner_text('#pop') and ev('S.notes.length') == 2); pg.click('#popno'); check('other notes: no keeps them', ev('S.notes.length') == 2 and ev('S.step') == 'notes')
-    ev("job={err:'net',file:'old.pdf'}"); pg.click('#more'); pg.click('#popyes'); check('other notes: keep goes to a clean upload page', ev('S.step') == 'upload' and ev('S.notes.length') == 2 and 'Upload my notes' in pg.inner_text('.in'))
+    pg.click('#edit'); check('notes: the name is shown as text', '<b>Week 4</b>' in pg.inner_text('#pop')); pg.click('#e3'); check('other notes: remove asks first', 'be undone' in pg.inner_text('#pop') and ev('S.notes.length') == 2); pg.click('#popno'); check('other notes: no keeps them', ev('S.notes.length') == 2 and ev('S.step') == 'notes')
+    ev("job={err:'net',file:'old.pdf'};go('map')"); ev('job=null'); pg.click('#upl'); check('map: Upload my notes opens a clean page', ev('S.step') == 'upload' and pg.locator('#choose').count() == 1)
     pg.reload(); check('other notes: both sets are there after a reload', names() == 'Statistics week 3,<b>Week 4</b>')
-    ev("nav('notes',{nid:'n2',nt:-1})"); pg.click('#more'); pg.click('#popdel'); pg.click('#popyes'); check('other notes: remove takes only this set', ev('S.step') == 'upload' and names() == 'Statistics week 3')
-    ev("()=>{lost=2;openSample()}"); check('roadmap: no Saved when the browser cannot save', pg.locator('.saved').count() == 0); ev('lost=0')
+    ev("nav('notes',{nid:'n2',nt:-1})"); pg.click('#edit'); pg.click('#e3'); pg.click('#popyes'); check('other notes: remove takes only this set', names() == 'Statistics week 3')
 
     # the 18+ question: box 2 is asked once, and the choice counts only when pages go to Google (here: to nobody)
     boxes = lambda: ev("['ok18','keep18','ask18'].filter(x=>document.getElementById(x)).join()"); ready = lambda: pg.inner_text('#choose') == 'Choose a file'
@@ -208,48 +208,51 @@ def run(browser, size):
 
     # Recall, both ways: "Not yet" comes back once, and Bob only promises that when it is true
     for way, name in enumerate(['flashcards', 'typing']):
-        sample('nrecall'); pg.click(f'#app [data-w="{way}"]'); says = []; asked = 0
+        sample('nrecall'); pg.click(f'#app [data-w="{way}"]'); asked = 0
         while pg.locator('#open').count():
             if way: pg.fill('#t', 'I remember something')
             pg.click('#open')
             if not asked: seen(f'{name}: how much did you remember', '#app [data-r="2"]')
-            pg.click(f'#app [data-r="{2 if asked in (0, 3) else 0}"]'); says.append((pg.inner_text('#next'), 'again at the end' in pg.inner_text('.say'))); pg.click('#next'); asked += 1
+            pg.click(f'#app [data-r="{2 if asked in (0, 3) else 0}"]'); asked += 1
         check(f'{name}: Not yet comes back once', asked == 4 and ev('S.step') == 'nres' and 'You got 2 of 3' in pg.inner_text('.in'))
-        check(f'{name}: no empty promise on the last card', says[0][1] and says[3] == ('Finish', False))
 
     # Teach Bob from notes, in words she does not know
     sample('nteach'); odd = 'zzz qqq www xxx yyy zzz qqq'
-    pg.fill('#t', odd); pg.click('#tell'); seen('what Bob heard', '#app [data-own]'); pg.click('#app [data-own] >> nth=0'); check('own words are accepted', pg.locator('#next').count() == 1)
-    while 'results' not in pg.inner_text('#next'):
+    pg.fill('#t', odd); pg.click('#tell'); check('what Bob heard: the first line is on screen', ev("(()=>{const e=document.querySelector('#app [data-own]'),r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()")); ev("[...document.querySelectorAll('#app [data-own]')].at(-1).scrollIntoView({block:'nearest'})"); seen('what Bob heard: the last line, after a scroll in its box', '#app [data-own]'); pg.click('#app [data-own] >> nth=0'); check('own words are accepted', pg.locator('#next').count() == 1)
+    while 'roof' not in pg.inner_text('#next'):
         pg.click('#next'); pg.fill('#t', odd); pg.click('#tell')
         while not pg.locator('#next').count(): pg.click('#app [data-own] >> nth=0')
     check('own words: topic taught, and no mix-up mark', ev('S.notes[0].prog[0].done>0&&!mixups().some(x=>x.set)'))
     ev("nav('nteach')"); pg.fill('#t', odd); pg.click('#tell'); check('an answer that stays wrong is a mix-up', ev('mixups().filter(x=>x.set)[0]?.n') == 1)
 
-    # rename, island, remove
-    sample('notes', -1); pg.click('#ren'); pg.fill('#nm', '<b>Stats</b>'); pg.click('#nmok'); check('rename, shown as plain text', '<b>Stats</b>' in pg.inner_text('.board'))
-    pg.click('#isle'); pg.click('#pop [data-l="3"]'); pg.click('#popno'); check('island changed', ev('S.notes[0].theme') == 'snow' and 'snow' in pg.get_attribute('#isle img', 'src'))
-    pg.click('#del'); pg.click('#popno'); kept = ev('S.notes.length'); pg.click('#del'); pg.click('#popyes'); check('remove asks first', kept == 1 and ev('S.notes.length===0&&S.step==="map"'))
+    # rename, island, remove: in the small Edit menu
+    sample('notes', -1); pg.click('#edit'); pg.click('#e1'); pg.fill('#nm', '<b>Stats</b>'); pg.click('#nmok'); check('rename, shown as plain text', '<b>Stats</b>' in pg.inner_text('.board'))
+    pg.click('#edit'); pg.click('#e2'); pg.click('#pop [data-l="3"]'); pg.click('#popno'); check('island changed', ev('S.notes[0].theme') == 'snow')
+    pg.click('#edit'); pg.click('#e3'); pg.click('#popno'); kept = ev('S.notes.length'); pg.click('#edit'); pg.click('#e3'); pg.click('#popyes'); check('remove asks first', kept == 1 and ev('S.notes.length===0'))
 
-    # 7 sets of notes, the last one is due
-    ev("()=>{S.notes=[...Array(7)].map((_,i)=>({id:'k'+i,name:'Set '+(i+1),theme:'',prog:{},topics:SAMPLE,pages:[{n:1,t:'x'}]}));S.notes[6].prog[0]={got:{},order:false,at:0,done:Date.now()-4*DAY};mapAt=0;go('map')}")
-    pg.click('#mynotes'); due = ev("!document.querySelector('[data-set=\"6\"]').closest('.pan').inert"); check('My notes opens where the due notes are', due)
-    if not due: pg.click('#sr')
-    pg.click('#app [data-set="6"]'); check('island 7 opens set 7', ev('noteSet().name') == 'Set 7')
+    # 7 sets of notes, the oldest one is due: Continue on the map opens it, and the arrows of My notes reach every island
+    ev("()=>{S.notes=[...Array(7)].map((_,i)=>({id:'k'+i,name:'Set '+(i+1),theme:'',prog:{},topics:SAMPLE,pages:[{n:1,t:'x'}]}));S.notes[0].prog[0]={got:{},order:false,at:0,done:Date.now()-4*DAY};mapAt=0;go('map')}")
+    due = 'Review' in pg.inner_text('#cont'); pg.click('#mynotes'); new = pg.locator('#app [data-set="6"]').count()
+    while pg.locator('#sr').count(): pg.click('#sr')
+    check('My notes: the newest first, and the oldest says Time to review', due and new == 1 and 'Time to review' in pg.inner_text('#app [data-set="0"]'))
+    pg.click('#app [data-set="0"]'); check('the last island opens set 1', ev('noteSet().name') == 'Set 1')
 
     # review dates and exam
-    start(step='card', explain=True, apply=True, last='case', doneAt=ev('Date.now()')); pg.click('#dates')
+    start(**CASE, step='card', explain=True, apply=True, last='case', doneAt=ev('Date.now()')); pg.click('#tab-dates')
     rows = lambda: pg.eval_on_selector_all('.rv span', 'x=>x.map(y=>y.textContent)')
     pg.click('#p0'); later = rows()[0]; pg.click('#m0'); pg.click('#m0'); check('move a review date', [later, rows()[0]] == ['In 4 days', 'In 2 days'])
     pg.click('#addx'); pg.click('#xp'); pg.reload(); check('exam saved, later reviews stop', rows()[2:] == ['None, your exam is over by then', 'In 11 days'])
     pg.click('#delx'); check('exam removed', rows()[2:] == ['In 14 days', 'No date yet'])
-    pg.click('#back'); check('Back to my journal', ev('S.step') == 'card')
-    ev("go('map')"); pg.click('#stuckbtn'); pg.click('#back'); check('Back to the island map', ev('S.step') == 'map')
-    if ev('phone()'):
-        for path, first in [(['papply', 'pteach', 'pread', 'pdiag', 'pcase', 'pguess', 'ppre', 'map'], 'plants'), (['remember', 'card', 'apply', 'teach', 'read', 'diag', 'case', 'guess', 'pre', 'map'], 'case')]:
-            start(**CASE, explain=True, apply=True, step=path[0], last=first, pl={**PLANTS, 'diag': 1, 'explain': True}); got = path[:1]
-            while pg.locator('#back').is_visible() and len(got) < 12: pg.click('#back'); got.append(ev('S.step'))
-            check(f'phone Back goes one step at a time: {first}', got == path)
+    pg.click('#exit'); check('Exit in the journal opens the map', ev('S.step') == 'map')
+    # one button at the top left on every page, and it always ends on the map
+    lost_ = []
+    for st in ['guess', 'case', 'read', 'teach', 'apply', 'pcase', 'pteach', 'papply', 'house', 'mynotes', 'upload', 'stuck', 'dates', 'card', 'notes', 'nrecall', 'norder', 'nteach', 'nask', 'ncard']:
+        start(**CASE, explain=True, apply=True, pl={**PLANTS, 'diag': 1, 'explain': True}); ev('openSample()'); ev("s=>nav(s,{nt:s==='norder'?S.notes[0].topics.findIndex(t=>t.steps):0})", st)
+        if not pg.is_visible('#exit') or pg.is_visible('#back'): lost_.append(st + ': no button')
+        for _ in range(4):
+            if ev('S.step') != 'map': pg.click('#exit')
+        if ev('S.step') != 'map': lost_.append(st)
+    check('Exit and Back always lead to the map ' + ', '.join(lost_), not lost_)
 
     # reset: asks first, clears the answers, keeps the notes
     sample('map'); ev("()=>{S.explain=true;S.exam=1;S.dates={case:[1,2,3]};S.notes[0].prog[0]={got:{},done:1};go('map')}")
@@ -257,13 +260,13 @@ def run(browser, size):
     check('reset asks first, keeps the notes', kept and ev('!S.explain&&!S.exam&&!S.dates&&S.notes.length===1&&!Object.keys(S.notes[0].prog).length'))
 
     # settings: Moving pictures stays after a reload, Reset keeps it, the computer's own setting wins, old saved data still opens
-    pg.emulate_media(reduced_motion='no-preference'); start(step='map'); open_settings(pg, 1); pg.click('#mvOff'); pg.reload()
-    a = ev("S.set.calm===true&&document.documentElement.classList.contains('calm')"); open_settings(pg, 1); b = pg.get_attribute('#mvOff', 'aria-pressed') == 'true'; pg.click('#popx')
+    pg.emulate_media(reduced_motion='no-preference'); start(step='map'); open_settings(pg, 0); pg.click('#mvOff'); pg.reload()
+    a = ev("S.set.calm===true&&document.documentElement.classList.contains('calm')"); open_settings(pg, 0); b = pg.get_attribute('#mvOff', 'aria-pressed') == 'true'; pg.click('#popx')
     open_settings(pg); pg.click('#reset'); pg.click('#popyes'); kept_set = ev('S.set.calm===true')
-    pg.emulate_media(reduced_motion='reduce'); open_settings(pg, 1); d = pg.locator('#mvOn').count() == 0 and 'less motion' in pg.inner_text('#spane'); pg.click('#popx')
+    pg.emulate_media(reduced_motion='reduce'); open_settings(pg, 0); d = pg.locator('#mvOn').count() == 0 and 'Off on this device' in pg.inner_text('#spane'); pg.click('#popx')
     ev("()=>{const s=JSON.parse(localStorage.getItem(KEY));delete s.set;localStorage.setItem(KEY,JSON.stringify(s))}"); pg.reload(); e = ev('JSON.stringify(S.set)') == '{}' and ev('S.step') == 'map'
     check('settings: Moving pictures stays off after a reload, Reset keeps it, the computer wins, old data opens', [a, b, kept_set, d, e] == [True] * 5 or print([a, b, kept_set, d, e]))
-    open_settings(pg); pg.keyboard.press('ArrowDown'); k1 = ev('document.activeElement.id') == 'st1' and pg.get_attribute('#st1', 'aria-selected') == 'true'; pg.keyboard.press('ArrowUp'); pg.keyboard.press('ArrowUp'); k2 = ev('document.activeElement.id') == 'st2' and 'Credits' in pg.inner_text('#spane')
+    open_settings(pg, 0); pg.keyboard.press('ArrowDown'); k1 = ev('document.activeElement.id') == 'st1' and pg.get_attribute('#st1', 'aria-selected') == 'true'; pg.keyboard.press('ArrowUp'); pg.keyboard.press('ArrowUp'); k2 = ev('document.activeElement.id') == 'st2' and 'Credits' in pg.inner_text('#spane')
     pg.keyboard.press('Escape'); check('settings: arrow keys change the page, Escape closes', k1 and k2 and pg.locator('#pop').count() == 0)
     ev('lost=1'); open_settings(pg); check('settings: says when the browser cannot save', 'Can’t be saved' in pg.inner_text('#spane')); pg.click('#popx'); ev('lost=0')
 
@@ -298,7 +301,7 @@ def run(browser, size):
         pg.set_viewport_size({'width': size[0], 'height': size[1]})
 
     # damaged saved data that cannot be drawn opens the first page
-    ev("localStorage.setItem(KEY,JSON.stringify({step:'diag',diag:9}))"); pg.reload(); check('damaged progress opens the first page', ev('S.step') == 'home' and pg.locator('#explore').count() == 1)
+    ev("localStorage.setItem(KEY,JSON.stringify({step:'diag',diag:9}))"); pg.reload(); check('damaged progress opens the first page', ev('S.step') == 'home' and pg.locator('#begin').count() == 1)
 
     # slow pandas: wait 25 s once, not at every try. After a failure it is asked for again
     pg.clock.install(); pg.reload(); waits = []; ev("document.head.appendChild=()=>{}")
@@ -331,7 +334,7 @@ def serious(browser, size):
     check('upload ready: the student stays with the same notes', a.evaluate("S.step+S.nid+S.nt") == 'nteachsample0' and a.input_value('#t').startswith('add all'))
     a.click('#tell'); check('upload ready: Bob still hears the answer', a.evaluate('S.step') == 'nteach' and a.locator('.hb').count() == 1)
     a.evaluate(READ.replace("()=>{", "()=>{window.answer=0;", 1)); a.wait_for_function('()=>!!window.answer'); a.evaluate("mapAt=0;go('map')"); a.evaluate('answer()'); a.wait_for_function(ready)
-    check('upload ready: the map counts the new notes at once', '2 saved' in a.inner_text('#mynotes'))
+    check('upload ready: the map counts the new notes at once', '2 sets' in a.inner_text('#mynotes'))
     a.evaluate(READ.replace("()=>{", "()=>{window.answer=0;", 1)); a.wait_for_function('()=>!!window.answer'); a.evaluate('answer()'); a.wait_for_function(ready)
     check('upload ready: a student who waits sees the new roadmap', a.evaluate("S.step==='notes'&&noteSet()===S.notes[1]"))
 
@@ -390,74 +393,75 @@ def rest(browser, size):
         ev('s=>go(s)', page); pg.click('#ans'); pg.click('#popyes'); leave()
         if plants: [pg.click(f'[data-f="{i}"][data-v="{v}"]') for i, v in enumerate(ev('PLACES.apply[N.i].r'))]
         else: pg.click(f"[data-f=how][data-v={'left' if ev('N.flip') else 'right'}]")
-        pg.click('#run'); pg.wait_for_selector('#next'); pg.click('#next'); return 'after seeing the answer' in pg.inner_text('#app')
+        pg.click('#run'); pg.wait_for_selector('#next'); pg.click('#next'); return 'Solved a new situation after seeing the answer' in journal(pg, 'Plants' if plants else 'Data Wrangling')
     step('answer seen, page left: the journal says so (library)', lambda: looked('apply', False, lambda: (ev("go('map')"), ev("go('apply')"))))
     step('answer seen, refresh: the journal says so (greenhouse)', lambda: looked('papply', True, lambda: pg.reload()))
     def honest():
-        start(step='apply', explain=True); pg.click(f"[data-f=how][data-v={'left' if ev('N.flip') else 'right'}]"); pg.click('#run'); pg.wait_for_selector('#next'); pg.click('#next'); return 'had not seen' in pg.inner_text('#app')
+        start(**CASE, step='apply', explain=True); pg.click(f"[data-f=how][data-v={'left' if ev('N.flip') else 'right'}]"); pg.click('#run'); pg.wait_for_selector('#next'); pg.click('#next'); return 'Solved a new situation.' in journal(pg, 'Data Wrangling')
     step('answer not seen: the journal still says so', honest)
 
     # 6: the words typed to Bob about own notes
     def typed():
         start(step='map'); ev("openSample();nav('nteach',{nt:0})"); pg.fill('#t', 'my own words about the mean'); pg.reload(); a = pg.input_value('#t')
-        pg.click('#other'); ev("nav('nteach',{nt:1})"); other = pg.input_value('#t'); ev("nav('nteach',{nt:0})"); b = pg.input_value('#t')
+        pg.click('#exit'); ev("nav('nteach',{nt:1})"); other = pg.input_value('#t'); ev("nav('nteach',{nt:0})"); b = pg.input_value('#t')
         pg.fill('#t', ev('topicNow().questions[0].answer')); pg.click('#tell'); pg.click('#next'); return a == b == 'my own words about the mean' and other == '' and pg.input_value('#t') == '' and not ev('S.notes[0].prog[0].draft')
     step('own notes: typed words stay after a refresh and another page', typed)
 
     # 8: the browser's Back button
     def back():
-        start(step='home'); pg.click('#explore'); pg.click('#start'); [pg.click(f'#q{i} button >> nth={i}') for i in (0, 1)]; pg.click('#next'); pg.fill('#g', 'a guess'); seen = [ev('S.step')]
+        start(step='home'); pg.fill('#user', 'Kim'); pg.click('#begin'); pg.click('#skip'); ev('play()'); basics(pg); pg.click('#next'); pg.fill('#g', 'a guess'); seen = [ev('S.step')]
         for _ in range(3): pg.go_back(); seen.append(ev('S.step'))
         for _ in range(3): pg.go_forward(); seen.append(ev('S.step'))
-        return seen == ['guess', 'pre', 'map', 'home', 'map', 'pre', 'guess'] and pg.input_value('#g') == 'a guess'
+        return seen == ['guess', 'pre', 'map', 'story', 'map', 'pre', 'guess'] and pg.input_value('#g') == 'a guess' or print(seen)
     step('Back and Forward go one page at a time', back)
     def back_notes():
-        start(step='map'); ev('openSample()'); pg.click('[data-t="0"]'); pg.click('#next'); pg.click('[data-m="2"]'); pg.click('#next'); at = [ev('S.step')]; pg.reload()
-        pg.go_back(); at.append(pg.locator('[data-m]').count()); pg.go_back(); at.append(pg.locator('.road').count()); pg.go_back(); return at + [ev('S.step')] == ['nteach', 3, 1, 'map']
-    step('Back in own notes: teach, ways to study, roadmap, map', back_notes)
+        start(step='map'); ev("openSample();go('map')"); pg.click('#mynotes'); pg.click('[data-set="0"]'); pg.click('[data-t="0"]'); pg.click('#next'); pg.click('#other'); at = [ev('S.step')]; pg.reload()
+        for _ in range(4): pg.go_back(); at.append(ev('S.step'))
+        return at == ['nteach', 'norder', 'notes', 'mynotes', 'map'] or print(at)
+    step('Back in own notes: teach, warm-up, topics, My notes, map', back_notes)
     def back_shut():
-        start(step='map', **CASE); pg.click('#start'); pg.wait_for_function("()=>S.step==='teach'"); ev("go('map')"); open_settings(pg); pg.click('#reset'); pg.locator('#pop button').last.click(); pg.go_back(); pg.go_back(); return ev('S.step') in ('map', 'home') and pg.locator('#start').count() == 1
+        start(step='mynotes', **CASE); pg.click('#start'); pg.wait_for_function("()=>S.step==='teach'"); ev("go('map')"); open_settings(pg); pg.click('#reset'); pg.locator('#pop button').last.click(); pg.go_back(); pg.go_back(); return ev('S.step') in ('map', 'home', 'mynotes')
     step('Back after Reset does not open a closed step', back_shut)
 
     # 7: play again is a fresh game, and nothing earned is lost
     DONE = dict(CASE, explain=True, apply=True, remember=True, revs=1, tries=dict(teach=2, apply=1, remember=1), help={'teach': True})
     def again():
-        start(step='map', **DONE); ev("()=>{S.doneAt=Date.now()-4*DAY;S.dates={case:[3,7,14]};openSample();go('map')}"); old = ev('JSON.stringify([S.explain,S.apply,S.remember,S.revs,S.doneAt,S.dates,S.help,S.notes.length])'); pg.click('#start')
+        start(step='map', **DONE); ev("()=>{S.doneAt=Date.now()-4*DAY;S.dates={case:[3,7,14]};openSample();go('mynotes')}"); old = ev('JSON.stringify([S.explain,S.apply,S.remember,S.revs,S.doneAt,S.dates,S.help,S.notes.length])'); pg.click('#start')
         clean = ev("S.step==='pre'&&!S.guess&&!S.text&&!S.clues.length&&S.diag===null&&!S.conf&&S.pre[0]===undefined&&!nextOf().match(/apply/)&&$('steps').querySelectorAll('button:not([disabled])').length<=2"); same = old == ev('JSON.stringify([S.explain,S.apply,S.remember,S.revs,S.doneAt,S.dates,S.help,S.notes.length])')
-        [pg.click(f'#q{i} button >> nth={i}') for i in (0, 1)]; ev("go('map')"); go_on = 'Go on where you stopped' in pg.inner_text('#start'); pg.click('#start'); stay = ev("S.step==='guess'&&S.pre[1]===1")
-        ev("s=>{Object.assign(S,s,{explain:true,apply:true});go('teach')}", dict(CASE)); pg.click('#run'); pg.click('[data-f=key][data-v=student_id]'); pg.click('[data-f=how][data-v=left]'); pg.click('#run'); pg.wait_for_selector('#cat'); ev("go('map')"); pg.click('#start'); lib = ev("S.step==='apply'")
-        pg.click(f"[data-f=how][data-v={'left' if ev('N.flip') else 'right'}]"); pg.click('#run'); pg.wait_for_selector('#next'); pg.click('#next'); card = pg.inner_text('#app'); ev("go('map')")
-        return [clean, same, go_on, stay, lib, 'You said 3 of 5. Teaching Bob took 2 tries' in card, 'Play again' in pg.inner_text('#start')]
+        basics(pg); ev("go('mynotes')"); go_on = 'Mei disappeared' in pg.inner_text('#start') or 'Mei is back' in pg.inner_text('#start'); pg.click('#start'); stay = ev("S.step==='guess'&&S.pre[1]===1")
+        ev("s=>{Object.assign(S,s,{explain:true,apply:true});go('teach')}", dict(CASE)); pg.click('#run'); pg.click('[data-f=key][data-v=student_id]'); pg.click('[data-f=how][data-v=left]'); pg.click('#run'); pg.wait_for_selector('#cat'); ev("go('mynotes')"); pg.click('#start'); lib = ev("S.step==='apply'")
+        pg.click(f"[data-f=how][data-v={'left' if ev('N.flip') else 'right'}]"); pg.click('#run'); pg.wait_for_selector('#next'); pg.click('#next'); card = journal(pg, 'Data Wrangling'); ev("go('mynotes')")
+        return [clean, same, go_on, stay, lib, 'How sure you felt: 3 of 5' in card and 'Teaching Bob took 2 tries' in card, 'Play again' in pg.inner_text('#start')]
     try: r = again(); check(f'Mei, play again: fresh answers, stamps stay {r}', all(r))
     except Exception as e: check(f'Mei, play again ({type(e).__name__})', False)
     def again_plants():
-        start(step='map'); ev("p=>{S.pl={...p,explain:true,apply:true,doneAt:Date.now(),a:'same',b:'more'};S.dates={plants:[3,7,14]};go('map')}", PLANTS); pg.click('#plants'); return ev("S.step==='ppre'&&!P().guess&&!P().locked&&!P().text&&!P().a&&P().explain&&P().apply&&!!P().doneAt")
+        start(step='map'); ev("p=>{S.pl={...p,explain:true,apply:true,doneAt:Date.now(),a:'same',b:'more'};S.dates={plants:[3,7,14]};go('mynotes')}", PLANTS); pg.click('#plants'); return ev("S.step==='ppre'&&!P().guess&&!P().locked&&!P().text&&!P().a&&P().explain&&P().apply&&!!P().doneAt")
     step('Plants, play again: fresh answers, stamps stay', again_plants)
 
     # 9: a second Recall does not take the first one away
     def recall():
-        start(step='map'); ev("openSample();S.notes[0].prog[0]={got:{0:0,1:0,2:0},order:false,at:0,done:0};nav('nrecall',{nt:0})"); pg.click('#card'); pg.click('[data-r="1"]'); pg.click('#next'); pg.click('#other'); return 'Done 3 of 3' in pg.inner_text('#app') and ev('S.notes[0].prog[0].got[0]') == 1
-    step('Recall again: still "Done 3 of 3"', recall)
+        start(step='map'); ev("openSample();S.notes[0].prog[0]={got:{0:0,1:0,2:0},order:false,at:0,done:0};nav('nrecall',{nt:0})"); pg.click('#card'); pg.click('[data-r="1"]'); pg.click('#exit'); return ev('allDone(S.notes[0],0)[0]') and ev('S.notes[0].prog[0].got[0]') == 1
+    step('Recall again: still finished', recall)
 
     # answers typed in Recall
     def recall_typed():
-        start(step='map'); ev("S.typing=true;openSample();nav('nrecall',{nt:0})"); pg.fill('#t', 'my first answer'); pg.reload(); a = pg.input_value('#t'); pg.click('#open'); pg.click('[data-r="0"]'); pg.click('#next')
-        b = pg.input_value('#t'); pg.fill('#t', 'my second answer'); pg.click('#other'); pg.click('[data-m="0"]'); pg.click('#next'); c = pg.input_value('#t'); count = pg.inner_text('#count')
-        while pg.locator('#open').count(): pg.fill('#t', 'some words here'); pg.click('#open'); pg.click('[data-r="0"]'); pg.click('#next')
-        end = 'You got 3 of 3' in pg.inner_text('#app'); ev("nav('nrecall',{nt:0})"); return [a, b, c, count, end, pg.input_value('#t'), ev('N.i')] == ['my first answer', '', 'my second answer', 'Question 2 of 3, 1 remembered', True, '', 0]
+        start(step='map'); ev("S.typing=true;openSample();nav('nrecall',{nt:0})"); pg.fill('#t', 'my first answer'); pg.reload(); a = pg.input_value('#t'); pg.click('#open'); pg.click('[data-r="0"]')
+        b = pg.input_value('#t'); pg.fill('#t', 'my second answer'); pg.click('#exit'); pg.click('#next'); c = pg.input_value('#t'); count = pg.inner_text('#count')
+        while pg.locator('#open').count(): pg.fill('#t', 'some words here'); pg.click('#open'); pg.click('[data-r="0"]')
+        end = 'You got 3 of 3' in pg.inner_text('#app'); ev("nav('nrecall',{nt:0})"); return [a, b, c, count, end, pg.input_value('#t'), ev('N.i')] == ['my first answer', '', 'my second answer', 'Card 2 of 3', True, '', 0]
     step('Recall: typed answers stay after a refresh and another page', recall_typed)
 
     # 10: the simulated review does not use up a real one
     def simulated():
-        start(step='card', last='case', explain=True, apply=True, doneAt=ev('Date.now()'), dates={'case': [3, 7, 14]}); pg.click('#later'); pg.click('#review')
+        start(step='map', **CASE, last='case', explain=True, apply=True, doneAt=ev('Date.now()'), dates={'case': [3, 7, 14]}); page = lambda: journal(pg, 'Data Wrangling'); page(); pg.click('#go'); pg.click('#go')
         def review(): pg.click(f"[data-f=how][data-v={'left' if ev('N.flip') else 'right'}]"); pg.fill('#why', 'it keeps every row of the books'); pg.click('#run'); pg.wait_for_selector('#next'); pg.click('#next')
-        review(); a = 'simulated' in pg.inner_text('#app') and ev('!isDue()&&revsOf(S)===0'); ev("S.doneAt-=3*DAY+1000;render()"); due = ev('isDue()'); pg.click('#review'); real = 'Time to review' in pg.inner_text('#app'); review()
-        return a and due and real and ev('!isDue()&&revsOf(S)===1') and 'simulated' not in pg.inner_text('#app')
+        review(); a = 'simulated' in page() and ev('!isDue()&&revsOf(S)===0'); ev("S.doneAt-=3*DAY+1000;render()"); due = ev('isDue()'); real = 'Due today' in page(); pg.click('#go'); review()
+        return a and due and real and ev('!isDue()&&revsOf(S)===1') and 'simulated' not in page()
     step('simulated review: the real first review is still to come', simulated)
 
     # 11: notes that were removed and opened again start without old marks
     def marks():
-        start(step='map'); ev("openSample();log('notes-recall',{set:'sample',topic:0,question:0,rating:2})"); had = ev('mixups().filter(x=>x.set).length'); pg.wait_for_timeout(5); pg.click('#del'); pg.locator('#pop button').last.click(); pg.wait_for_timeout(5); ev('openSample()'); gone = ev('mixups().filter(x=>x.set).length')
+        start(step='map'); ev("openSample();log('notes-recall',{set:'sample',topic:0,question:0,rating:2})"); had = ev('mixups().filter(x=>x.set).length'); pg.wait_for_timeout(5); pg.click('#edit'); pg.click('#e3'); pg.click('#popyes'); pg.wait_for_timeout(5); ev('openSample()'); gone = ev('mixups().filter(x=>x.set).length')
         ev("log('notes-recall',{set:'sample',topic:0,question:0,rating:2})"); return [had, gone, ev('mixups().filter(x=>x.set).length')] == [1, 0, 1]
     step('sample removed and opened again: no old mix-ups', marks)
     check('medium and small bugs: no page errors ' + '; '.join(errors), not errors); pg.close()
@@ -476,37 +480,36 @@ def cards(browser, size):
         pg.fill('#t', q); pg.fill('#a', a); pg.fill('#pg', page); pg.click('#save')
     def add(q, a='', page=''): pg.click('#add'); write(q, a, page)
     def rate(i=0):
-        pg.click('#card' if pg.locator('button#card').count() else '#open'); pg.click(f'[data-r="{i}"]'); pg.click('#next')
+        pg.click('#card' if pg.locator('button#card').count() else '#open'); pg.click(f'[data-r="{i}"]')
     deck = lambda: ev('deckOf(S.notes[0],0).map(q=>q.question)'); app = lambda: pg.inner_text('#app'); say = lambda: pg.inner_text('.say')
     B = ['What is the mean?', 'What is the median?', 'What is the mode?']
-    fits = lambda: ev("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.box .go').getBoundingClientRect().bottom<=innerHeight")
+    fits = lambda: ev("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#app .go')].filter(e=>e.offsetParent).every(e=>e.getBoundingClientRect().bottom<=innerHeight)")
 
     def button():
-        ev("()=>{S=fresh();N={};openSample();nav('notes',{nt:0});study()}"); a = pg.locator('#add').count(); pg.click('[data-m="1"]' if pg.is_enabled('[data-m="1"]') else '[data-m="2"]'); b = pg.locator('#add').count()
-        pg.click('[data-m="0"]'); c = ev(ON_SCREEN, '#add'); pg.click('#add'); d = 'Check it with your notes first' in say() and fits() and 'Back to the ways to study' in app(); pg.click('#other'); return [a, b, c, d, pg.locator('#add').count()] == [0, 0, True, True, 1]
-    step('the button comes only after Recall is chosen', button)
+        fresh(); a = ev(ON_SCREEN, '#add'); pg.click('#add'); b = 'Check it with your notes first' in app() and fits(); pg.click('#exit'); return [a, b, ev('S.step'), pg.locator('#add').count()] == [True, True, 'nrecall', 1]
+    step('Add my own card is on the warm-up page, and Back returns to the card', button)
     def mixed():
         fresh(); rate(0); seen = ev(ON_SCREEN, '#add'); add('My first?', 'One', '4'); at = pg.inner_text('#count'), pg.inner_text('.fq'); add('My second?', 'Two')
-        d = deck(); pg.reload(); return [seen, at, d, deck() == d] == [True, ('Card 3 of 4, 1 remembered', B[1]), [B[0], 'My first?', B[1], 'My second?', B[2]], True] or [seen, at, d]
+        d = deck(); pg.reload(); return [seen, at, d, deck() == d] == [True, ('Card 3 of 4', B[1]), [B[0], 'My first?', B[1], 'My second?', B[2]], True] or [seen, at, d]
     step('mixed with the cards of Bob, and back to the same card', mixed)
     def whole():
         fresh(); add('My first?', 'One', '4'); add('My second?', 'Two'); order = []
         while pg.locator('#card').count():
             order.append(pg.inner_text('.fq')); tag = pg.locator('.ownc').count(); pg.click('#card'); t = app()
             if tag: order[-1] += '|My card' if 'My card' in t else ''; order[-1] += '|page' if 'Page 4 of your notes' in t else ''; order[-1] += '|BAD' if '“”' in t or 'undefined' in t or 'Page  ' in t else ''
-            pg.click('[data-r="0"]'); pg.click('#next')
-        end = 'You got 5 of 5' in app(); pg.click('#other'); return end and 'Done 5 of 5' in app() and order == [B[0], 'My first?|My card|page', B[1], 'My second?|My card', B[2]] or order
+            pg.click('[data-r="0"]')
+        end = 'You got 5 of 5' in app(); return end and order == [B[0], 'My first?|My card|page', B[1], 'My second?|My card', B[2]] or order
     step('a whole round: every card once, no empty page or quote', whole)
     def typed():
-        fresh(True); on = ev(ON_SCREEN, '#add'); add('My first?', 'One'); pg.fill('#t', 'some words here'); rate(0); tag = pg.inner_text('.ownc'); none = pg.locator('#hint').count(); pg.fill('#t', 'my own answer'); pg.reload(); kept = pg.input_value('#t'); pg.click('#add'); pg.click('#other'); kept2 = pg.input_value('#t')
+        fresh(True); on = ev(ON_SCREEN, '#add'); add('My first?', 'One'); pg.fill('#t', 'some words here'); rate(0); tag = pg.inner_text('.ownc'); none = pg.locator('#hint').count(); pg.fill('#t', 'my own answer'); pg.reload(); kept = pg.input_value('#t'); pg.click('#add'); pg.click('#exit'); kept2 = pg.input_value('#t')
         pg.click('#ans'); pg.click('#popyes'); shown = pg.inner_text('#pop'); pg.click('#popno'); pg.click('#open'); t = app(); return [on, tag, none, kept, kept2, 'One' in shown and 'Page' not in shown, 'The answer on your card' in t and 'One' in t and '“”' not in t and 'undefined' not in t] == [True, 'My card', 0, 'my own answer', 'my own answer', True, True]
     step('Type it: the same cards, no invented hint, words are kept', typed)
     def waiting():
-        fresh(); pg.click('#add'); pg.fill('#t', 'Why?'); b = pg.inner_text('#save'); pg.click('#save'); d = len(deck()), 'No answer yet' in say(), pg.inner_text('#count'); pg.reload(); pg.click('#add'); l = 'No answer yet: 1' in app()
+        fresh(); pg.click('#add'); pg.fill('#t', 'Why?'); b = pg.inner_text('#save'); pg.click('#save'); d = len(deck()), 'No answer yet' in app(), pg.inner_text('#count'); pg.reload(); pg.click('#add'); l = 'No answer yet: 1' in app()
         pg.click('[data-n="0"]'); pg.fill('#a', 'Because'); pg.click('#save'); return [b, d, l, len(deck())] == ['Save only the question', (3, True, 'Card 1 of 3'), True, 4]
     step('only a question: it waits, and is not counted', waiting)
     def edit():
-        fresh(); hidden = pg.locator('#edit').count(); pg.click('#card'); had = '“' in app(); seen = ev(ON_SCREEN, '#edit'); pg.click('#edit'); same = pg.input_value('#t'), pg.input_value('#pg'); pg.click('#other'); back = pg.locator('#edit').count(), pg.locator('.ownc').count()
+        fresh(); hidden = pg.locator('#edit').count(); pg.click('#card'); had = '“' in app(); seen = ev(ON_SCREEN, '#edit'); pg.click('#edit'); same = pg.input_value('#t'), pg.input_value('#pg'); pg.click('#exit'); back = pg.locator('#edit').count(), pg.locator('.ownc').count()
         pg.click('#edit'); pg.click('#save'); none = pg.locator('.ownc').count(); pg.click('#edit'); pg.fill('#a', ''); off = pg.inner_text('#save'); pg.fill('#a', 'My words'); pg.click('#save'); t = app(); pg.reload(); pg.click('#card') if pg.locator('button#card').count() else None; t2 = app()
         ok = all('Edited by me' in x and 'My words' in x and 'Page 1 of your notes' in x and '“' not in pg.inner_text('#card') for x in (t, t2)); return [hidden, had, seen, same, back, none, off, ok, ev("SAMPLE[0].recall[0].answer!=='My words'")] == [0, True, True, (B[0], '1'), (1, 0), 0, 'Write the answer first', True, True] or [hidden, had, seen, same, back, none, off, ok]
     step('edit: only after turning over, no old quote, the sample itself is not changed', edit)
@@ -529,13 +532,13 @@ def cards(browser, size):
         return [a, n, b, err, row, full] == [200, '200 of 200', 160, True, True, True] or [a, n, b, err, row, full]
     step('limits: letters, page number, 20 cards', limits)
     def draft():
-        fresh(); pg.click('#add'); pg.fill('#t', 'Half a question'); pg.reload(); a = pg.input_value('#t'); pg.click('#other'); pg.click('#add'); return a == pg.input_value('#t') == 'Half a question'
+        fresh(); pg.click('#add'); pg.fill('#t', 'Half a question'); pg.reload(); a = pg.input_value('#t'); pg.click('#exit'); pg.click('#add'); return a == pg.input_value('#t') == 'Half a question'
     step('a half-written card is kept after a refresh', draft)
     def safe():
-        fresh(); x = '<img src=x onerror="window.bad=1">'; add(x, x); add(x); ev("nav('nrecall',{nt:0})"); rate(0); pg.click('#card'); a = x in pg.inner_text('#card'); pg.click('#edit'); pg.click('#del'); b = x in pg.inner_text('#pop'); pg.click('#popno'); pg.click('#other'); pg.click('[data-r="2"]'); pg.click('#next'); ev("go('stuck')"); pg.click('#app [data-k] >> nth=0'); c = x in app(); return a and b and c and ev('window.bad===undefined')
+        fresh(); x = '<img src=x onerror="window.bad=1">'; add(x, x); add(x); ev("nav('nrecall',{nt:0})"); rate(0); pg.click('#card'); a = x in pg.inner_text('#card'); pg.click('#edit'); pg.click('#del'); b = x in pg.inner_text('#pop'); pg.click('#popno'); pg.click('#exit'); pg.click('[data-r="2"]'); ev("go('stuck')"); pg.click('#app [data-k] >> nth=0'); c = x in app(); return a and b and c and ev('window.bad===undefined')
     step('text from the student is shown as text', safe)
     def old():
-        ev("()=>{S=fresh();N={};S.notes=JSON.parse(JSON.stringify([{id:'n1',name:'Old',theme:'',pages:[{n:1},{n:2}],topics:SAMPLE.slice(0,1),prog:{0:{got:{0:0,2:1},order:false,at:0,done:0}}}]));S.nid='n1';S.nt=0;save()}"); pg.reload(); ev("nav('notes',{nid:'n1',nt:0});study()"); a = 'Done 2 of 3' in app(); ev("nav('nrecall')"); ev('t=>{const q=S.notes[0].topics[0].recall[0];delete q.answer;render()}'); pg.click('#card'); return a and 'Mean: add all the values' in app() and '“' not in pg.inner_text('#card')
+        ev("()=>{S=fresh();N={};S.notes=JSON.parse(JSON.stringify([{id:'n1',name:'Old',theme:'',pages:[{n:1},{n:2}],topics:SAMPLE.slice(0,1),prog:{0:{got:{0:0,2:1},order:false,at:0,done:0}}}]));S.nid='n1';S.nt=0;save()}"); pg.reload(); ev("nav('notes',{nid:'n1',nt:0})"); a = ev("S.notes[0].prog[0].got['2']===1"); ev("nav('nrecall')"); ev('t=>{const q=S.notes[0].topics[0].recall[0];delete q.answer;render()}'); pg.click('#card'); return a and 'Mean: add all the values' in app() and '“' not in pg.inner_text('#card')
     step('old saved notes still open, with their marks', old)
     def reset():
         fresh(); add('A?', 'One'); rate(0); ev("go('map')"); open_settings(pg); pg.click('#reset'); pg.locator('#pop button').last.click(); return ev("deckOf(S.notes[0],0).length===4&&!Object.keys(S.notes[0].prog).length")
@@ -547,7 +550,7 @@ def cards(browser, size):
         fresh(); pg.click('#add'); pg.go_back(); a = ev('S.step'); pg.go_forward(); b = ev('S.step'); ev("go('map')"); pg.go_back(); return [a, b, ev('S.step')] == ['nrecall', 'ncard', 'ncard']
     step('Back and Forward of the browser', back)
     def tabs():
-        fresh(); add('A?', 'One'); rate(0); ev("()=>{const s=JSON.parse(localStorage.getItem(KEY));s.notes[0].cards[0].own=[];localStorage.setItem(KEY,JSON.stringify(s));sync()}"); return pg.inner_text('.fq') == B[1] and pg.inner_text('#count') == 'Card 2 of 3, 1 remembered'
+        fresh(); add('A?', 'One'); rate(0); ev("()=>{const s=JSON.parse(localStorage.getItem(KEY));s.notes[0].cards[0].own=[];localStorage.setItem(KEY,JSON.stringify(s));sync()}"); return pg.inner_text('.fq') == B[1] and pg.inner_text('#count') == 'Card 2 of 3'
     step('a card deleted in another tab', tabs)
     step('no page errors', lambda: not errors or errors); pg.close()
 
@@ -573,50 +576,54 @@ def ask_bob(browser, size):
     good = dict(result='answer', answer='Put them in a line <i>first</i>.', quote='Put them in order.', page=2)
 
     def button():
-        fresh(); a = fits('#dont'); pg.click('#dont'); b = fits('#askgo'); no = pg.inner_text('#askgo') == 'Write a question first'; pg.click('#askgo'); quiet = not sent and ev('document.activeElement.id') == 't'
-        t = paper(); pg.fill('#t', 'x' * 250); long = ev('S.notes[0].ask[0].q.length'); pg.click('#other'); back = ev('S.step') == 'notes' and pg.locator('#dont').count() == 1
+        fresh(); a = fits('#askb'); pg.click('#askb'); b = fits('#askgo'); no = pg.inner_text('#askgo') == 'Write a question first'; pg.click('#askgo'); quiet = not sent and ev('document.activeElement.id') == 't'
+        t = paper(); pg.fill('#t', 'x' * 250); long = ev('S.notes[0].ask[0].q.length'); pg.click('#exit'); back = ev('S.step') == 'notes' and pg.locator('#askb').count() == 1
         return [a, b, no, quiet, 'pages 1 and 2' in t, 'Google' in t, 'page 3' in t, long, back] == [True] * 7 + [200, True] or [a, b, no, quiet, t, long, back]
     step('the button, the empty question, what is sent, 200 letters, Back', button)
     def answer():
-        fresh(); pg.click('#dont'); ask('What is a line?', **good); t = paper(); b = sent[-1]; ok = 'Put them in a line <i>first</i>.' in t and 'page 2' in t and '4 questions left' in box() and pg.locator('.in i').count() == 0
+        fresh(); pg.click('#askb'); ask('What is a line?', **good); t = paper(); b = sent[-1]; ok = 'Put them in a line <i>first</i>.' in t and 'page 2' in t and '4 questions left' in box() and pg.locator('.in i').count() == 0
         shape = sorted(b) == ['own', 'pages', 'question'] and [p['n'] for p in b['pages']] == [1, 2] and len(b['own']) == 6 and all(sorted(o) == ['new_situation', 'question'] for o in b['own'])
         f = fits('#card'); pg.reload(); kept = 'What is a line?' in paper(); pg.click('#card'); card = [pg.input_value('#t'), pg.input_value('#a'), pg.input_value('#pg')]
         return [ok, shape, f, kept, A()['n'], card] == [True] * 4 + [1, ['What is a line?', '', '2']] or [t, shape, f, kept, A(), card]
     step('an answer, only the right things are sent, a refresh, Make it a card with an empty answer', answer)
     def draft():
-        fresh(); ev("S.notes[0].prog[0]={got:{},order:false,at:0,done:0,form:{d:{new:{q:'<b>Old</b> card',a:'half',pg:''}}}}"); pg.click('#dont'); ask('What is a line?', **good); pg.click('#card'); a = '<b>Old</b> card' in pg.inner_text('#pop'); pg.click('#popno'); b = pg.input_value('#t') == '<b>Old</b> card' and pg.input_value('#a') == 'half'
+        fresh(); ev("S.notes[0].prog[0]={got:{},order:false,at:0,done:0,form:{d:{new:{q:'<b>Old</b> card',a:'half',pg:''}}}}"); pg.click('#askb'); ask('What is a line?', **good); pg.click('#card'); a = '<b>Old</b> card' in pg.inner_text('#pop'); pg.click('#popno'); b = pg.input_value('#t') == '<b>Old</b> card' and pg.input_value('#a') == 'half'
         return a and b or [a, b]
     step('a half-written card is not lost', draft)
     def hint():
-        fresh(); pg.click('#dont'); ask('Tell me the mean?', result='hint', about=0); t = paper(); h = ev('S.notes[0].topics[0].recall[0].hints[0]'); an = ev('S.notes[0].topics[0].recall[0].answer'); a = h in t and an not in t and fits('#rec') and pg.locator('#card').count() == 0
+        fresh(); pg.click('#askb'); ask('Tell me the mean?', result='hint', about=0); t = paper(); h = ev('S.notes[0].topics[0].recall[0].hints[0]'); an = ev('S.notes[0].topics[0].recall[0].answer'); a = h in t and an not in t and fits('#rec') and pg.locator('#card').count() == 0
         pg.click('#more'); ask('The shoe shop?', result='hint', about=5); t = paper(); hs = ev('S.notes[0].topics[0].questions[2].hints'); b = not any(x in t for x in hs) and 'page 3' in t and pg.locator('#tea').count() == 1; pg.click('#tea')
         return [a, b, ev('S.step'), A()['n']] == [True, True, 'nteach', 2] or [a, b, t, A()]
     step('one of Bob\'s questions: a small hint, and only the page for the new situation', hint)
     def leak():
-        fresh(); pg.click('#dont'); ask('How do I do both?', **{**good, 'answer': 'For the mean add them and divide. For the median sort them and take the middle.'}); t = paper()
+        fresh(); pg.click('#askb'); ask('How do I do both?', **{**good, 'answer': 'For the mean add them and divide. For the median sort them and take the middle.'}); t = paper()
         return 'one of my questions' in t and 'sort them' not in t or t
     step('an answer that gives a Teach Bob question away is not shown', leak)
     def none():
-        fresh(); pg.click('#dont'); ask('Who found it?', result='none'); a = 'can’t find this' in paper() and pg.locator('#card').count() == 0 and fits('#more'); ev("S.notes[0].ask[0].n=4"); pg.click('#more'); one = '1 more question about' in box(); ask('Again?', result='none'); b = 'last question' in box() and pg.locator('#more').count() == 0
-        pg.click('#other'); pg.click('#dont'); c = 'You asked 5 questions' in paper() and pg.locator('#t').count() == 0; ev("nav('map')"); ev("()=>{S.notes.forEach(s=>s.prog={})}"); left = A()['n']
+        fresh(); pg.click('#askb'); ask('Who found it?', result='none'); a = 'can’t find this' in paper() and pg.locator('#card').count() == 0 and fits('#more'); ev("S.notes[0].ask[0].n=4"); pg.click('#more'); one = '1 more question about' in box(); ask('Again?', result='none'); b = 'last question' in box() and pg.locator('#more').count() == 0
+        pg.click('#exit'); pg.click('#askb'); c = 'You asked 5 questions' in paper() and pg.locator('#t').count() == 0; ev("nav('map')"); ev("()=>{S.notes.forEach(s=>s.prog={})}"); left = A()['n']
         return [a, one, b, c, left] == [True] * 4 + [5] or [a, one, b, c, left]
     step('not in the notes, the fifth question, and no sixth', none)
     def trouble():
-        fresh(); pg.click('#dont'); out = []
+        fresh(); pg.click('#askb'); out = []
         for st, body, w in [(429, {'error': 'busy'}, 'Too many people'), (503, {'error': 'busy'}, 'Too many people'), (504, {'error': 'slow'}, 'too long'), (502, {'error': 'ai'}, 'went wrong'), (413, {}, 'went wrong'), (200, {'odd': 1}, 'went wrong')]:
             ask('Keep me?', st, **body); out.append(w in box() and 'does not count' in box() and pg.input_value('#t') == 'Keep me?' and A()['n'] == 0 and fits('#askgo'))
         fake[0] = 'cut'; pg.click('#askgo'); pg.wait_for_function('()=>!N.wait'); out.append('could not reach' in box() and A()['n'] == 0)
-        for st, e, w in [(503, 'setup', 'not switched on'), (403, 'region', 'your country')]: ask('Keep me?', st, error=e); out.append(w in paper() and A()['n'] == 0); pg.click('#back2'); pg.click('#dont')
+        for st, e, w in [(503, 'setup', 'not switched on'), (403, 'region', 'your country')]: ask('Keep me?', st, error=e); out.append(w in paper() and A()['n'] == 0); pg.click('#back2'); pg.click('#askb')
         return all(out) or out
     step('busy, slow, broken, no internet, no key, region: the question stays and does not count', trouble)
     def away():
-        fresh(); pg.click('#dont'); fake[0] = 'wait'; pg.fill('#t', 'Slow one?'); pg.click('#askgo'); w = pg.is_disabled('#askgo') and 'looking' in box(); pg.click('#other'); pg.wait_for_timeout(100); a = [ev('S.step'), A()['n'], ev('asking')]; pg.click('#dont'); return [w, a, pg.input_value('#t'), pg.inner_text('#askgo')] == [True, ['notes', 0, None], 'Slow one?', 'Ask Bob'] or [w, a]
+        fresh(); pg.click('#askb'); fake[0] = 'wait'; pg.fill('#t', 'Slow one?'); pg.click('#askgo'); w = pg.is_disabled('#askgo') and 'looking' in box(); pg.click('#exit'); pg.wait_for_timeout(100); a = [ev('S.step'), A()['n'], ev('asking')]; pg.click('#askb'); return [w, a, pg.input_value('#t'), pg.inner_text('#askgo')] == [True, ['notes', 0, None], 'Slow one?', 'Ask Bob'] or [w, a]
     step('leaving while Bob looks does not count', away)
     def cannot():
         out = []; n = len(sent)
-        for args, w in [(('undefined', True), 'your own notes'), (('undefined',), 'Upload these notes again'), (('1',), 'no room'), (('({})',), 'can’t look inside')]: fresh(*args); pg.click('#dont'); out.append(w in paper() and pg.locator('#t').count() == 0 and fits('.go'))
-        fresh("{1:'Only this page has words.'}"); pg.click('#dont'); t = paper(); out.append('page 1 of' in t and 'no words from pages 2 and 3' in t); return all(out) and len(sent) == n or [out, t]
-    step('sample file, older notes, full browser, photos', cannot)
+        for args, w in [(('undefined',), 'Upload these notes again'), (('1',), 'no room'), (('({})',), 'can’t look inside')]: fresh(*args); pg.click('#askb'); out.append(w in paper() and pg.locator('#t').count() == 0 and fits('.go'))
+        fresh("{1:'Only this page has words.'}"); pg.click('#askb'); t = paper(); out.append('page 1 of' in t and 'no words from pages 2 and 3' in t); return all(out) and len(sent) == n or [out, t]
+    step('older notes, full browser, photos', cannot)
+    def sample():
+        n = len(sent); fresh('undefined', True); pg.click('#askb'); q = pg.input_value('#t'); pg.click('#askgo'); pg.wait_for_function('()=>!N.wait&&S.notes[0].ask[0].n===1'); t = paper()
+        return len(sent) == n and len(q) > 5 and 'I found it in your notes' in t or [q, t, len(sent) - n]
+    step('sample notes: a ready question with a ready answer, and nothing is sent', sample)
     def upload():
         ev("()=>{S=fresh();N={};S.step='upload';openSample();const t=S.notes[0].topics;S.notes=[];S.step='upload';job={name:'New',thumbs:[1,2,3,4].map(n=>({n})),topics:t.slice(0,1),pages:[{n:1,text:'One   page with real words on it'},{n:2,text:''},{n:3,text:'y'.repeat(9000)},{n:4,text:'This page is in no topic at all.'}]};keepNotes(job)}")
         T = ev('S.notes[0].pgText'); a = sorted(T) == ['1', '3'] and T['1'] == 'One page with real words on it' and len(T['3']) == 8000
@@ -654,9 +661,9 @@ def mind_map(browser, size):
     fits = lambda: ev("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.mbar button,.zoom button,.box button')].every(b=>{const r=b.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.contains(x)})")
 
     def button():
-        ev("()=>{S=fresh();N={};openSample()}"); seen = ev(ON_SCREEN, '#mymap'); none = not any('mind-elixir' in u for u in asked); pg.click('#mymap'); ready(); d = drawn(); f = fits(); s = [on(x) for x in ('#medit', '#mdel', '#mundo', '#mhide')]; pg.click('#road')
-        return [seen, none, sorted(d), f, s, 'Your roadmap' in pg.inner_text('#app'), ev('S.notes[0].map===undefined')] == [True, True, sorted(T), True, [False] * 4, True, True] or [seen, none, d, f, s]
-    step('from the roadmap: only the names, the library loads only now, Back', button)
+        ev("()=>{S=fresh();N={};openSample()}"); seen = pg.locator('#mymap').count() == 0; none = not any('mind-elixir' in u for u in asked); ev("nav('nmap')"); ready(); d = drawn(); f = fits(); s = [on(x) for x in ('#medit', '#mdel', '#mundo', '#mhide')]; pg.click('#road')
+        return [seen, none, sorted(d), f, s, ev('S.step') == 'notes', ev('S.notes[0].map===undefined')] == [True, True, sorted(T), True, [False] * 4, True, True] or [seen, none, d, f, s]
+    step('not on a button now, only the names, the library loads only now, Back', button)
     def make():
         fresh(); pg.click('#madd'); tip = 'Pick a topic' in say() and pg.locator('#pop').count() == 0
         for t in ('t0', 't1', 't2', 'n'): add(t, 'on ' + t)
@@ -872,26 +879,29 @@ def palace(browser, size):
     step('no page errors', lambda: not errors or errors); pg.close()
 
 def map_moves(browser, size, motion):
-    """The island map has two layers, background and islands. Opened from another page it stands still at once; on the map both layers slide together."""
+    """From the story to the map the camera flies back to Bob's island. With less motion there is no flight. After it nothing is left behind."""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion=motion); pg.set_default_timeout(10000)
-    errors = []; pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.route(re.compile('^https://'), lambda r: r.abort()); pg.goto(URL)
-    def press(setup, sel):   # press the button like a person does (it has the focus), then look at once: how many layers slide, and are they in the same place
-        pg.evaluate("s=>{S=fresh();N={};mapAt=0;openSample();(0,eval)(s);document.getAnimations().forEach(a=>{try{a.finish()}catch{}})}", setup)
-        if sel == '#navMap' and not pg.is_visible(sel): pg.click('#menu')
-        return pg.evaluate("""s=>{const b=document.querySelector(s);b.focus();b.click();const T=[...document.querySelectorAll('main .track')],x=T.map(t=>Math.round(new DOMMatrix(getComputedStyle(t).transform).m41));
-            return{step:S.step,at:mapAt,slides:document.getAnimations().filter(a=>a.transitionProperty==='transform'&&T.includes(a.effect.target)).length,together:x.length===2&&x[0]===x[1],moved:x[0]<0}}""", sel)
-    name = lambda t: f'[{size[0]}{", less motion" if motion == "reduce" else ""}] map: {t}'
-    def check(t, ok):
-        print(('PASS ' if ok else 'FAIL ') + name(t))
-        if not ok: failed.append(name(t))
-    for t, setup, sel in [('Go to my notes in the journal', "S.last='notes';go('card')", '#go'), ('Go to the islands on Home', "mapAt=1;go('home')", '#explore'), ('Back from My mix-ups', "mapAt=1;nav('stuck',{back:'map'})", '#back'),
-                          ('Island Map tab', "mapAt=1;go('card')", '#navMap'), ('Island Map tab from the notes', "mapAt=1;openSet(S.notes[0])", '#navMap')]:
-        check(t + ': the notes islands are there at once', press(setup, sel) == dict(step='map', at=1, slides=0, together=True, moved=True))
-    for t, at, sel in [('My notes island', 0, '#mynotes'), ('right arrow', 0, '#sr'), ('left arrow', 1, '#sl')]:
-        r = press(f"mapAt={at};go('map')", sel)
-        check(t + (': no slide' if motion == 'reduce' else ': both layers slide together'), r['together'] and r['at'] == 1 - at and r['slides'] == (0 if motion == 'reduce' else 2))
-    check('no page errors', not errors); pg.close()
+    errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route(re.compile('^https://'), lambda r: r.abort()); pg.goto(URL); ev = pg.evaluate
+    def check(name, ok):
+        name = f'[{size[0]}{", less motion" if motion == "reduce" else ""}] map: {name}'; print(('PASS ' if ok else 'FAIL ') + name)
+        if not ok: failed.append(name)
+    pg.fill('#user', 'Kim'); pg.click('#begin'); pg.click('#skip'); fly = pg.locator('.trip').count()
+    check('no flight' if motion == 'reduce' else 'the camera flies to the map', ev('S.step') == 'map' and fly == (0 if motion == 'reduce' else 1))
+    pg.wait_for_function("()=>!document.querySelector('.trip')"); check('all four places can be clicked', all(ev(ON_SCREEN, x) for x in ('#mynotes img', '#stuckbtn img', '#upl img', '#cont')) and pg.locator('#house').count() == 1)
+    for sel, to in [('#mynotes', 'mynotes'), ('#house', 'house'), ('#stuckbtn', 'card'), ('#upl', 'upload')]:
+        ev("go('map')"); pg.click(sel if sel != '#house' or ev('phone()') else '#house .hit'); check(f'{sel} opens {to}', ev('S.step') == to)
+    ev("go('home')"); pg.click('#begin'); ev("go('mynotes')"); pg.wait_for_timeout(100); check('another page before the flight ends: nothing is left', pg.locator('.trip').count() == 0)
+    check('no page errors ' + '; '.join(errors), not errors); pg.close()
+
+def closed(browser, size):
+    """My Mind Map and Memory Palace are closed: older saved progress opens the map, and nothing the student made there is lost"""
+    pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.goto(URL); got = []
+    for st in ('nmap', 'nhall', 'nroom'):
+        pg.evaluate("s=>{S=fresh();N={};openSample();S.notes[0].pal={0:{0:{c:0,w:'my story'}}};S.notes[0].map={kids:{0:[{id:'b1',x:'my branch',c:[]}]},next:2};nav(s,{nt:0})}", st); pg.reload()
+        got.append(pg.evaluate("S.step==='map'&&/my story/.test(JSON.stringify(S))&&/my branch/.test(JSON.stringify(S))"))
+    ok = got == [True] * 3; print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] closed pages: old progress opens the map, nothing is lost')
+    if not ok: failed.append('closed pages')
+    pg.close()
 
 def symbols(browser, size):
     """Signs from the Symbol and Wingdings fonts of a PDF: the real sign, not an empty box. Also in notes that were saved before."""
@@ -939,29 +949,29 @@ def results(browser, size):
     paper = lambda: pg.inner_text('.paper'); board = lambda: pg.inner_text('.board'); T = ev('SAMPLE.findIndex(t=>t.steps)'); t = ev('SAMPLE')[T]; R = t['recall']; Q = t['questions']; S = t['steps']['items']
     tags = lambda: pg.eval_on_selector_all('.rlist em', 'x=>x.map(e=>e.textContent)'); step = lambda: ev('S.step')
     def go(p): ev("([p,T])=>nav(p,{nt:T})", [p, T])
-    def study(): go('notes'); ev("()=>{N={study:true};render()}")
+    warm = lambda: pg.inner_text('.fc')
     def rate(i, words='some words I typed'):
         if pg.locator('#t').count(): pg.fill('#t', words); pg.click('#open')
         else: pg.click('#card')
-        pg.click(f'[data-r="{i}"]'); pg.click('#next')
+        pg.click(f'[data-r="{i}"]')
     ev("()=>{S=fresh();N={};openSample()}")
 
     # Recall
-    ev('S.typing=true'); go('nrecall'); rate(1, 'my <b>typed</b> words'); study(); pg.click('[data-m="0"]')
-    check('not finished: no results yet, the card is not green', step() == 'notes' and pg.locator('.q.fin').count() == 0 and 'recall' in pg.inner_text('#next'))
+    ev('S.typing=true'); go('nrecall'); rate(1, 'my <b>typed</b> words'); pg.click('#exit')
+    check('not finished: no results yet', step() == 'notes' and pg.locator('#lookb').count() == 0)
     ev("()=>nav('nres',{lw:0})"); check('not finished: the page cannot be opened', step() == 'notes')
     go('nrecall'); [rate(2 if k == 0 else 0) for k in range(len(R) - 1)]; rate(2)
-    want = ['Partly', 'Not yet'] + ['Got it'] * (len(R) - 2)
+    want = ['Almost', 'Not yet'] + ['Got it'] * (len(R) - 2)
     check('Recall ends on the list: every question, how it went', step() == 'nres' and tags() == want and all(q['question'] in board() for q in R) and f'You got {len(R) - 2} of {len(R)}' in paper())
     check('on screen: the score, the main button, the hard cards button', all(ev(ON_SCREEN, x) for x in ('.in h1', '#teach', '#retry')) and 'hard cards' in pg.inner_text('#retry'))
     pg.click('[data-k="0"]'); check('a question shows my words, the answer and the page', all(x in paper() for x in (R[0]['question'], 'my <b>typed</b> words', R[0]['answer'], R[0]['quote'])) and pg.locator('[data-k="0"][aria-pressed=true]').count() == 1)
     pg.click('#score'); check('back to the score', 'your results' in paper()); pg.reload(); check('a refresh stays on the results', step() == 'nres' and tags() == want)
-    pg.click('#retry'); check('the hard cards only', 'Question 1 of 2' in pg.inner_text('#count') and R[0]['question'] in paper())
-    pg.fill('#t', 'half an answer'); pg.reload(); check('a refresh keeps the short round and my text', 'Question 1 of 2' in pg.inner_text('#count') and pg.input_value('#t') == 'half an answer')
+    pg.click('#retry'); check('the hard cards only', 'Card 1 of 2' in pg.inner_text('#count') and R[0]['question'] in warm())
+    pg.fill('#t', 'half an answer'); pg.reload(); check('a refresh keeps the short round and my text', 'Card 1 of 2' in pg.inner_text('#count') and pg.input_value('#t') == 'half an answer')
     rate(0); rate(0); check('then the full list again, all right', step() == 'nres' and tags() == ['Got it'] * len(R) and pg.inner_text('#retry') == 'Practise again')
-    pg.click('#retry'); check('Practise again asks every card', f'Question 1 of {len(R)}' in pg.inner_text('#count')); ev('S.typing=false')
-    study(); check('a finished way is green, without a Look back button', pg.locator('.q.fin').count() == 1 and 'Look back' not in pg.inner_text('#app')); pg.click('[data-m="0"]'); check('and it opens the results', step() == 'nres')
-    pg.click('#add'); pg.fill('#t', 'My new card?'); pg.fill('#a', 'Yes'); pg.click('#save'); check('a new card opens Recall again', step() == 'notes' and pg.locator('.q.fin').count() == 0)
+    pg.click('#retry'); check('Practise again asks every card', f'Card 1 of {len(R)}' in pg.inner_text('#count')); ev('S.typing=false')
+    ev("()=>nav('nres',{lw:0})")
+    pg.click('#add'); pg.fill('#t', 'My new card?'); pg.fill('#a', 'Yes'); pg.click('#save'); check('a new card opens the warm-up again', step() == 'notes' and not ev('allDone(S.notes[0],S.nt)[0]'))
     ev("T=>{delete S.notes[0].cards;S.notes[0].prog[T].got={...S.notes[0].prog[T].got,0:2};save()}", T); ev("()=>nav('nres',{lw:0})"); pg.click('#retry'); pg.click('#add'); pg.fill('#t', 'My new card?'); pg.fill('#a', 'Yes'); pg.click('#save')
     check('a card made in the short round joins it', 'of 2' in pg.inner_text('#count')); rate(0); rate(0); check('and is in the list', step() == 'nres' and len(tags()) == len(R) + 1 and 'My new card?' in board())
     pg.click('.rlist button:has-text("My new card?")'); check('my own card has no quote from the notes', 'undefined' not in paper() and 'of your notes:' not in paper() and 'Yes' in paper()); ev("()=>{delete S.notes[0].cards;save()}")
@@ -975,37 +985,40 @@ def results(browser, size):
 
     # Teach Bob: tries are counted, also after a refresh
     go('nteach'); odd = 'zzz qqq www xxx yyy zzz qqq'; pg.fill('#t', odd); pg.click('#tell'); pg.reload(); pg.fill('#t', Q[0]['answer']); pg.click('#tell')
-    check('while teaching, old questions are not buttons', pg.locator('.qs button').count() == 0 and pg.locator('.qs .ok').count() == 1); pg.click('#next')
+    check('while teaching, old questions are not buttons', pg.locator('.fch .nums button').count() == 0 and pg.locator('.fch .nums .ok').count() == 1); pg.click('#next')
     for i in range(1, len(Q)):
         if i == len(Q) - 1: pg.click('#ans'); pg.click('#popyes'); pg.click('#popno')
         pg.fill('#t', Q[i]['answer']); pg.click('#tell'); i < len(Q) - 1 and pg.click('#next')
-    check('Teach Bob: the last page leads to the results', 'results' in pg.inner_text('#next') and ev(ON_SCREEN, '#next')); pg.click('#next')
+    check('Teach Bob: the last page leads to the roof', 'roof' in pg.inner_text('#next') and ev(ON_SCREEN, '#next')); pg.click('#next'); check('and the roof is fixed', step() == 'house' and 'You fixed my roof' in paper())
+    go('notes'); pg.click('#lookb')
     check('tries, and an answer that was opened', tags() == ['2 tries'] + ['First try'] * (len(Q) - 2) + ['Saw the answer'])
     pg.click(f'[data-k="{len(Q) - 1}"]'); check('the new situation: my words and the answer', 'New situation' in paper() and 'What you told Bob' in paper() and pg.inner_text('.in .y p') == Q[-1]['answer'])
     check('nothing is changed by looking', ev("T=>{const p=S.notes[0].prog[T];return p.done>0&&!p.draft&&Object.keys(p.words).length}", T) == len(Q))
-    pg.click('#road'); check('roadmap: the finished topic has a tick', pg.locator('.road .dn svg').count() == 1 and 'Order done. Bob taught' in paper())
-    study(); check('all three ways are green', pg.locator('.q.fin').count() == 3)
+    pg.click('#exit'); check('Back opens the topics, and the topic says Bob knows it', step() == 'notes' and pg.locator('.top3.t').count() == 1)
+    pg.click('#lookb'); pg.click('#retry'); check('Teach Bob again starts the questions', step() == 'nteach')
+    journal(pg, 'Statistics'); pg.click('[data-look]'); a = step(); pg.click('#exit'); check('Look back in the journal, and Back to the same page', a == 'nres' and step() == 'card')
 
     # topics finished before this page existed: no first try is made up
     ev("T=>{const p=S.notes[0].prog[T];delete p.tries;delete p.words;delete p.ord;delete p.peek;save()}", T); ev("()=>nav('nres',{lw:2})"); a = tags(); b = paper(); pg.click('[data-k="0"]'); c = paper(); ev("()=>nav('nres',{lw:1})")
     check('older notes: Taught and In order, nothing more', a == ['Taught'] * len(Q) and 'first' not in b.lower() and 'What you told Bob' not in c and tags() == ['In order'] * n and 'first' not in paper().lower())
-    ev("T=>{S.notes[0].prog[T].first=S.notes[0].prog[T].done=Date.now()-40*864e5;save()}", T); go('notes'); ev('()=>{N={};render()}'); a = pg.locator('.road .dn').count() == 0 and 'Time to teach Bob again' in paper(); study(); pg.click('[data-m="2"]'); check('time to teach again: not green, and it starts the review', a and step() == 'notes' and 'teach Bob' in pg.inner_text('#next'))
+    ev("T=>{S.notes[0].prog[T].first=S.notes[0].prog[T].done=Date.now()-40*864e5;save()}", T); go('notes'); check('time to teach again: no Look back, and the button starts the review', pg.locator('#lookb').count() == 0 and 'Review with Bob' in pg.inner_text('#next')); pg.click('#next'); check('the review is the new situation', step() == 'nteach' and ev('topicNow().questions[N.at].new_situation'))
     check('no page errors ' + '; '.join(errors), not errors); pg.close()
 
 with sync_playwright() as p:
     browser = getattr(p, args.browser).launch()
+    GROUPS = [run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves]
+    # My Mind Map and Memory Palace have had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
+    # Their old checks run only by name. The ones that refresh the page or use the old buttons fail until the pages are opened again
+    if args.only in ('mind_map', 'palace'): GROUPS = [mind_map, palace]
+    else: GROUPS.append(closed)
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
-        run(browser, size)
-        serious(browser, size)
-        rest(browser, size)
-        cards(browser, size)
-        mind_map(browser, size)
-        ask_bob(browser, size)
-        symbols(browser, size)
-        skipped(browser, size)
-        results(browser, size)
-        palace(browser, size)
-        for motion in ('no-preference', 'reduce'): map_moves(browser, size, motion)
+        for f in GROUPS:
+            if args.only and f.__name__ != args.only: continue
+            try:
+                if f is map_moves: [f(browser, size, m) for m in ('no-preference', 'reduce')]
+                else: f(browser, size)
+            except Exception as e:   # one group that stops does not hide the others
+                print(f'FAIL [{size[0]}] {f.__name__} stopped at line {[x.lineno for x in __import__("traceback").extract_tb(e.__traceback__) if x.filename.endswith("test_pages.py")][-1]}: {str(e)[:300]}'); failed.append(f.__name__)
     browser.close()
 
 print(f'\n{len(failed)} failed' if failed else '\nAll checks passed')

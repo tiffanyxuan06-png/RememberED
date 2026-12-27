@@ -51,6 +51,19 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [x] Phase 2 and 3 tests pass again
 - [x] Sideways phone layout (by yj): both cases and own notes run through, nothing overflows
 
+## One path: new flow (27 Dec, decided by Tiffany)
+- [x] Nickname start and a demo that is kept apart; older saved progress goes to the first nickname
+- [x] Map with four places and one Continue button; My notes is a page of its own
+- [x] One path for each topic: warm-up, Teach Bob, new situation, then the roof
+- [x] My journal as a book with three tabs; Bob's room gets a new thing for each topic
+- [x] Exit or Back on every page leads to the map (checked by a test)
+- [x] Page and local server work together, with a stand-in for Google (`tests/test_live.py`)
+- [x] Tests pass at 1280 x 800, 844 x 390 and 568 x 320
+- [ ] A person played it on a real phone
+- [ ] A person listened to the songs and sounds
+- [ ] The team's tutorial animation is in (third page of Bob's story)
+- [ ] Deployed by yj
+
 ## Phase 5: pre-launch check on localhost (27 Dec morning) - prompt 05
 - [ ] Every page tried on a real phone held sideways and a second browser
 - [x] Error and empty states work

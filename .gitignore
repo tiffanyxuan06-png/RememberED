@@ -6,3 +6,4 @@ graphify-out/
 .vercel
 .env*
 testing/ANSWERS.md
+prompts/one-path-preview/

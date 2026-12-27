@@ -2,6 +2,25 @@
 
 **Owner: yj.** Picture reference: the design canvas (36 pages for computer, the same 36 for phone, 24 wireframes). The app's `case` and `diag` pages share one picture there.
 
+## One path (27 Dec 2026, decided by Tiffany): this part wins where the older text below says something else
+The art, colours and fonts stay. What changed:
+
+| Page | Now |
+|---|---|
+| Top bar | Map: Mute, Help, Settings (on phones Mute and Settings are in ☰). Other pages: Back or Exit at the top left, the steps in the middle, Help at the right. No tabs |
+| `home` | Nickname and Start; Open the demo below it |
+| `story` | Bob's house loses two roof plates; plates and rain really move. The way to the map is one camera move |
+| `map` | Four places: My notes (gate), Bob's house, My journal (book), Upload my notes (raft). They light up on hover, focus and touch. One main button: Continue |
+| `mynotes` | A page of its own, with one island for each set of notes and the two mysteries |
+| `notes` | Topics on the left, the chosen topic with its three steps on the right |
+| `nrecall` | One large card in the middle; the small actions are above and below it. No box of Bob |
+| `nteach` | Bob asks in a speech bubble; the student's words are the largest part; after the answer her page opens beside them |
+| `card`, `stuck`, `dates` | One open book with three tabs; pages turn |
+| `house` | Bob's room with one new thing for each topic, or the fixed roof right after a new situation |
+| Settings | Sound and motion, My progress, About |
+
+Still true for each page: 1280 x 800, 844 x 390 and 568 x 320, no page scroll, the main button on screen, 44 px buttons, everything works with the keyboard and with less motion.
+
 ## Design
 
 ### Colours

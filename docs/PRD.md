@@ -2,7 +2,7 @@
 
 ## Product and problem
 
-RememberEd is a learning game for university and college students aged 18 and over: they work backwards to find the cause of a case, then teach it to Bob, a turtle classmate. **Main feature: students upload their own notes and teach them to Bob**, so the game works for the course they are really taking. Two demo subjects, Data Wrangling and Plants, let anyone try it without a file. In the prototype, both demo subjects and uploading your own notes are built. Target competition: ConstructEd 2026.
+RememberEd is a learning game for university and college students aged 18 and over: they work backwards to find the cause of a case, then teach it to Bob, a turtle classmate. **Main feature: students upload their own notes and teach them to Bob**, so the game works for the course they are really taking. Two demo subjects, Data Wrangling and Plants, let anyone try it without a file. In the prototype, both demo subjects and uploading your own notes are built. A student starts with a nickname and an empty house; **Open the demo** shows the same game with sample notes and the two demo subjects inside. Target competition: ConstructEd 2026.
 
 **Problem statement:** Students often cannot tell the difference between recognizing course material and being able to recall, explain, and apply it on their own. They find out only when they have to apply it, and when stuck they do not know where they went wrong.
 
@@ -47,9 +47,11 @@ RememberEd is a learning game for university and college students aged 18 and ov
 | 5 Record and review | See the record card, teach again when due | Lenient grades, forgetting | Still remembers |
 | 6 After class | See your own mix-ups and practise one | Students do not know where they went wrong | Own wrong answers, kept in the browser |
 
-The mystery creates suspense, teaching Bob forces a clear explanation, and running the rule exposes what was explained wrongly. A Tutorial button on every page explains that page, and opens the full tutorial.
+The mystery creates suspense, teaching Bob forces a clear explanation, and running the rule exposes what was explained wrongly. A Help button at the top right explains the page. The full tutorial is in Settings, under About.
 
-**Designed but not yet in the prototype** (everything below on these is a proposal): Bob’s follow-up questions. Built since 25 December: the Plants case, Bob’s mistake on purpose, review after 1/3/7/14 days with dates the student can move, uploading your own notes, the Tutorial button, three-level hints, and the My mix-ups page (it replaced the sample stuck-points page).
+**One path (27 December):** at every moment there is one clear next step, and it leads to teaching Bob. The map has one main button, Continue, with what it opens written on it. A topic from the student’s own notes has a fixed order: warm-up, Teach Bob, new situation.
+
+**Designed but not yet in the prototype** (everything below on these is a proposal): Bob’s follow-up questions. Built since 25 December: the Plants case, Bob’s mistake on purpose, review after 1/3/7/14 days with dates the student can move, uploading your own notes, the Help button, three-level hints, Bob’s story at the start, a nickname for each player, a demo that is kept apart, things for Bob’s room, sound, and the My mix-ups page (it replaced the sample stuck-points page).
 
 The sections below follow the order of the flow. The current prototype implements only part of it (see MVP scope).
 
@@ -60,20 +62,21 @@ The sections below follow the order of the flow. The current prototype implement
 1. **See the limits first:** up to 20 MB, PDF, JPG or PNG, no password. One chapter or one week works best.
 2. **Name the notes:** the file name is filled in, and the student can change it. The name shows on the island map and in the review dates. The student can also choose the island’s look: Desk (the default), Forest, Beach, Snow, Night sky or Science lab. It can be changed at any time and has no effect on learning or progress.
 3. **Check the pages:** if Bob cannot read a page, she asks for a clearer one, reads it, and puts it in place of the old one. The student can also go on without it. She never guesses or invents a page number.
-4. **Follow the roadmap:** Bob lists the topics she found in a suggested order, with one short reason for each, up to 8 topics. The student can start with any topic.
-5. **Choose how to study, with the notes closed:**
-   - **Recall:** use flashcards (the default) or type the answer. With flashcards, the student thinks of the answer, then turns the card over: a short answer, the page number and the words from the page. With typing, they write what they remember, then open the page. Both ways, they say how much they remembered. “Not yet” brings the question back once at the end. A topic has about 8 to 10 cards, fewer for short notes.
-   - **My own cards (optional, in Recall):** the student writes a question and an answer, page number optional, up to 20 cards for each topic. These cards are mixed with Bob’s, one of each in turn, in flashcards and in typing. A card without an answer waits in a “No answer yet” list and is not counted. Any card can be changed or deleted after it is turned over. Bob does not check these cards and says so; after a change, the old quote is not shown as proof. No AI is used.
-   - **My Mind Map (optional, from the roadmap):** one map for each set of notes. It starts with the notes’ name and the topic names only. The student adds branches in their own words, and can edit, delete, undo, and drag on a computer. “Ask for Bob’s suggestion” offers Bob’s saved Recall questions and answers for that topic, labelled “Bob” with the page number; it never shows Teach Bob answers. “Hide my branches” turns branches into “?” for practice. “Save as PDF” prints the map on one A4 page. No new AI request is made, and the map does not repair the roof.
-   - **Ask Bob (optional, “I don’t get this part” on the page “How do you want to study?”):** one question at a time, at most 200 letters, 5 for each topic. It is not an AI tutor chat box. Gemini looks only in this topic’s pages. Bob gives one of three replies: a short answer with the page and the exact quote; a small hint, if it is one of her own questions (only the page for the new situation); or “I can’t find this in your notes”. After an answer the student can make a card, and the answer box is empty. Tested with fake replies only; no real Gemini test yet.
-   - **Memory palace (optional, “Go inside” on Bob’s Home, or from “How do you want to study?”):** each set of notes has a door in Bob’s hall, and so does each demo, and each topic has a room (bedroom, kitchen, living room, garden, then again in new colours). The student puts up to 5 cards on Bob’s things and writes a strange little story for each. On the walk the answer is hidden: the student remembers, looks, and says “I remembered” or “Not yet”. No AI, no judging, and it does not repair the roof.
-   - **Put in order:** put the steps from the notes in the right order. If the topic has no steps, this mode is switched off and Bob does not make any up.
-   - **Teach Bob:** Bob asks questions, each with the page it came from. Then the page opens, and the student can correct what Bob heard.
+4. **Pick a topic:** Bob lists the topics she found in a suggested order, up to 8. The next one is already chosen, and the three steps are shown beside it. The student can pick any other topic.
+5. **Warm-up, then Teach Bob, with the notes closed.** The warm-up can be skipped:
+   - **Warm-up with cards (Recall):** use flashcards (the default) or type the answer. With flashcards, the student thinks of the answer, then turns the card over: a short answer, the page number and the words from the page. With typing, they write what they remember, then open the page. Both ways, they say how much they remembered. “Not yet” brings the question back once at the end. A topic has about 8 to 10 cards, fewer for short notes.
+   - **My own cards (optional, in the warm-up):** the student writes a question and an answer, page number optional, up to 20 cards for each topic. These cards are mixed with Bob’s, one of each in turn, in flashcards and in typing. A card without an answer waits in a “No answer yet” list and is not counted. Any card can be changed or deleted after it is turned over. Bob does not check these cards and says so; after a change, the old quote is not shown as proof. No AI is used.
+   - **My Mind Map (finished, but closed since 27 December: no button opens it, so that the path stays short; the group has not decided if it comes back):** one map for each set of notes. It starts with the notes’ name and the topic names only. The student adds branches in their own words, and can edit, delete, undo, and drag on a computer. “Ask for Bob’s suggestion” offers Bob’s saved Recall questions and answers for that topic, labelled “Bob” with the page number; it never shows Teach Bob answers. “Hide my branches” turns branches into “?” for practice. “Save as PDF” prints the map on one A4 page. No new AI request is made, and the map does not repair the roof.
+   - **Ask Bob (optional, on the page with the topics):** one question at a time, at most 200 letters, 5 for each topic. It is not an AI tutor chat box. Gemini looks only in this topic’s pages. Bob gives one of three replies: a short answer with the page and the exact quote; a small hint, if it is one of her own questions (only the page for the new situation); or “I can’t find this in your notes”. After an answer the student can make a card, and the answer box is empty. Sample notes have one ready question with a ready answer, and send nothing. Tested with fake replies only; no real Gemini test yet.
+   - **Memory palace (finished, but closed since 27 December, like My Mind Map):** each set of notes has a door in Bob’s hall, and so does each demo, and each topic has a room (bedroom, kitchen, living room, garden, then again in new colours). The student puts up to 5 cards on Bob’s things and writes a strange little story for each. On the walk the answer is hidden: the student remembers, looks, and says “I remembered” or “Not yet”. No AI, no judging, and it does not repair the roof.
+   - **Put in order:** if a topic has steps, this is its warm-up: put the steps from the notes in the right order. If it has no steps, Bob does not make any up, and the warm-up is the cards.
+   - **Teach Bob:** Bob asks questions, each with the page it came from. Then the page opens beside the student’s own words, and the student can correct what Bob heard.
+   - **Results and Look back:** after the warm-up, one list shows how each question went, and the hard cards can be tried again. A finished topic has “Look back”, with the student’s own words and the answers.
 6. **Use it somewhere new:** the last question in Teach Bob is always a **new situation** that is not in the notes. For example, if the notes say why plants need light: “A plant is moved into a dark cupboard for two weeks. What happens to it, and why?”
 
-Recall and Put in order are practice. In Teach Bob, the normal questions show “can explain” and the new situation shows “can apply”. With both, Bob’s roof is repaired, as in the demo subjects.
+The warm-up is practice. In Teach Bob, the normal questions show “can explain” and the new situation shows “can apply”. With both, Bob’s roof is repaired and she gets something new for her room, as in the demo subjects.
 
-**Status:** built and tried on one typed set of notes and one handwritten page. Google Gemini’s free API reads the file through `/api/notes`; answers are then checked in the browser by keyword, without AI. It needs a Vercel project with a Gemini key, so it does not work on GitHub Pages. No students have tested it yet, and nobody has checked the questions it writes for other subjects.
+**Status:** built and tried on one typed set of notes and one handwritten page. Google Gemini’s free API reads the file through `/api/notes`; answers are then checked in the browser by keyword, without AI. On 27 December the way from the page to the server and back was tested on a computer with a stand-in for Google (`tests/test_live.py`). It needs a Vercel project with a Gemini key, so it does not work on GitHub Pages. No students have tested it yet, and nobody has checked the questions it writes for other subjects.
 
 ### 1 Before class
 
@@ -105,7 +108,11 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 
 **Understanding record card:** no score per concept, only whether three pieces of evidence are there: **can explain** (taught Bob with notes closed), **can apply** (new-situation task), **still remembers** (teach again 3 days later). The competition version shows the third with a labelled simulated date. This is a design proposal; its effect has not been tested.
 
-**Bob’s home:** a damaged house is a reminder. It is broken until there is evidence for “can explain” and “can apply”, then repaired. Any island can repair it, including the student’s own notes; cracks return when the 3-day review is due. Wrong guesses, retries and days away cost nothing extra, and it can be repaired at any time.
+**Bob’s home:** a damaged house is a reminder. It is broken until there is evidence for “can explain” and “can apply”, then repaired. Any island can repair it, including the student’s own notes; cracks return when the 3-day review is due. Wrong guesses, retries and days away cost nothing extra, and it can be repaired at any time. When Bob forgets, a roof plate slips and her things get dusty.
+
+**Bob’s room:** it starts empty. Each topic that is taught and used somewhere new gives her one thing: a bed, a sofa, a bookshelf, a window, a clock. There is no shop and there are no points: the only way to get a thing is to teach.
+
+**Bob’s story:** before the first visit to the map, two short pages show why the roof is broken: each plate is something Bob knew, and then she forgot. A third page says how the student helps. It can be skipped.
 
 **Review schedule:** a hard topic is reviewed the next day, then after 3, 7 and 14 days once familiar. Students can change dates and enter an exam date; no pre-exam review is scheduled after the exam.
 
@@ -113,7 +120,12 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 
 ### 6 After class: my mix-ups
 
-**My mix-ups page:** each wrong answer leaves a mark next to the idea it belongs to, for example “left or right”. The student picks one, thinks about a short question, and goes straight to the step that practises it. A “Back to my journal” button returns to the card the student came from; opened from the map, it says “Back to the island map”. The marks stay in the student’s own browser. Nothing is shared with a class, because the app has no accounts.
+**My mix-ups page:** each wrong answer leaves a mark next to the idea it belongs to, for example “left or right”. The student picks one, thinks about a short question, and goes straight to the step that practises it. It is a part of My journal, a book with three tabs: My journey (one page for each set of notes or demo), My mix-ups and Review dates. The marks stay in the student’s own browser. Nothing is shared with a class, because the app has no accounts online.
+
+### Nickname and demo
+
+- **Start:** the student types a nickname. There is no password and no email, and nothing is sent. Progress stays in this browser, one place for each nickname. Anyone on the same browser who types the same nickname opens that progress; the page says so.
+- **Open the demo:** the same places, with three sets of sample notes and both mysteries inside, each at another point. It starts fresh each time and never touches a player’s progress. Everything in it is labelled as a sample, and nothing is sent to Google.
 
 ### Throughout
 
@@ -121,7 +133,7 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 
 ## MVP scope and levels
 
-**Competition scope (updated 2026-12-25):** uploading your own notes is a main feature, together with one complete case about Mei. Both are built. The plant case is the second demo subject, also built; its science still needs a check by someone who knows the subject. The prototype (`index.html`) has: the full Mei flow, Bob merging data by the chosen rule, the understanding record card, the My mix-ups page, and note upload with three ways to study. An AI model only reads uploaded notes; explanations are checked by keyword.
+**Competition scope (updated 2026-12-25):** uploading your own notes is a main feature, together with one complete case about Mei. Both are built. The plant case is the second demo subject, also built; its science still needs a check by someone who knows the subject. The prototype (`index.html`) has: the full Mei flow, Bob merging data by the chosen rule, the understanding record card, the My mix-ups page, and note upload with a fixed path for each topic. On 27 December the flow was made shorter (“One path”). An AI model only reads uploaded notes; explanations are checked by keyword.
 
 |  | Mei case |
 |---|---|
@@ -136,19 +148,19 @@ Trap: two students are both called Ali, so merging on name mixes their scores. C
 
 | Feature | Priority |
 |---|---|
-| Upload several sets of notes (PDF, JPG or PNG), each with its own name, island and island look; the island map slides sideways when there are more; follow a suggested roadmap, choose Recall, Put in order or Teach Bob, get questions with page numbers; ask for another page if unreadable, never invent page numbers (built) | Must |
+| Upload several sets of notes (PDF, JPG or PNG), each with its own name, island and island look; the island map slides sideways when there are more; follow a suggested order, warm up, teach Bob, get questions with page numbers; ask for another page if unreadable, never invent page numbers (built) | Must |
 | Map, one complete Mei case, teaching Bob, key-point feedback, guess before class, prerequisite check, confidence check, my mix-ups page (own wrong answers), understanding record card | Must |
 | Case 1 verified by running pandas in the browser | Must |
 | Bob’s home: one item damaged and repaired | Must |
 | Pre-test, post-test and learning records | Must |
-| Tutorial button on every page, with a full tutorial; review dates | Should |
+| Help on every page, with a full tutorial; review dates; music, study sounds and button sounds with a mute button (built) | Should |
 | More ways to study your own notes: Investigation and Problem Solving modes; choosing how to guess (multiple choice, typing or arranging blocks); Exam Mode with practice questions and mistake analysis | Later |
-| Login, library, dashboard, smart notebook, outside research, progress report, class and lecturer view of stuck points (needs accounts) | Later |
+| Accounts with a password, progress on several devices, library, dashboard, smart notebook, outside research, progress report, class and lecturer view of stuck points (needs accounts) | Later |
 | Multiplayer, leaderboard, shop, phone app | Will not do |
 
 The clues and answers for the Mei case are written in advance, so the demo does not depend on AI making questions live. Someone who knows the subject still has to check them before submission (not done yet).
 
-**Demo order:** prerequisite check → one wrong guess → find clues → give Bob a wrong rule and see the result → correct it → new-situation task → understanding record card.
+**Demo order:** Open the demo → Bob’s story → prerequisite check → one wrong guess → find clues → give Bob a wrong rule and see the result → correct it → new-situation task → Bob’s roof is fixed → My journal.
 
 ## Technical approach and DeepTutor
 

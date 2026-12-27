@@ -2,7 +2,7 @@
 
 RememberEd is a browser game for university students. You solve a small mystery, then teach the answer to Bob, a sea turtle who knows nothing. If Bob does not hear enough of the key ideas in your words, she asks you to say more. In the Mei case she also runs the rule you give her, so you see the result.
 
-- Play it: https://remembered-chi.vercel.app (no sign-in; on a phone, turn it sideways)
+- Play it: https://remembered-chi.vercel.app (type any nickname or open the demo; no password; on a phone, turn it sideways)
 - Code: https://github.com/tiffanyxuan06-png/RememberED
 
 ## The educational problem
@@ -27,6 +27,8 @@ One research idea also shaped the design. In Betty's Brain, school pupils teach 
 
 ## What we built
 
+A student starts with a nickname and an empty house. Bob's story shows why her roof is broken: each plate was something she knew, and then she forgot. From then on, the map has one main button for the next step. **Open the demo** shows the same game with sample notes and two demo cases inside.
+
 There are two demo cases. In **Data Wrangling**, Mei is on the class list but missing from the report. In **Plants**, the crops in a heated shed lose weight. Each case has the same steps:
 
 1. **Guess.** Answer two basic questions, then guess the cause. A wrong guess costs nothing.
@@ -36,9 +38,9 @@ There are two demo cases. In **Data Wrangling**, Mei is on the class list but mi
 5. **Use it somewhere new.** Solve a different situation, such as a library list. If you get it wrong, the task changes before you try again.
 6. **See your evidence.** My Journal shows "Can explain", "Can apply" and "Still remembers", with no score. It puts your 1 to 5 rating next to the number of tries you needed.
 
-Bob's broken roof is repaired when you have explained the idea and used it somewhere new. Review dates follow after 3, 7 and 14 days, with an extra review after 1 day if the topic was hard. Hints have three levels. A page called My mix-ups collects your own wrong answers so you can practise them.
+Bob's broken roof is repaired when you have explained the idea and used it somewhere new, and she gets one new thing for her empty room. There are no points and no shop: the only way to get it is to teach. Review dates follow after 3, 7 and 14 days, with an extra review after 1 day if the topic was hard. Hints have three levels. A part of the journal called My mix-ups collects your own wrong answers so you can practise them.
 
-**Your own notes.** Students can also upload a PDF or photos of their notes. The game is built to turn them into topics with page numbers and three ways to study: Recall, Put in order (when the notes contain steps) and Teach Bob. A labelled sample file lets anyone see these pages without uploading anything. We have no recorded test of this with the real AI service yet.
+**Your own notes.** Students can also upload a PDF or photos of their notes. The game is built to turn them into topics with page numbers. Each topic has one path: a short warm-up with cards (or putting steps in order, when the notes contain steps), then teaching Bob, then a new situation. The demo has labelled sample notes, so anyone can see these pages without uploading anything. We have no recorded test of this with the real AI service yet.
 
 ## What is original
 
@@ -51,11 +53,11 @@ Teaching a computer character is not a new idea. Our contribution is how we comb
 
 ## How we made it
 
-The game is one HTML page with plain JavaScript and no build step. Real pandas runs inside the browser through Pyodide. If it cannot load, the game uses a JavaScript imitation and says so. Progress stays in the student's browser, and there are no accounts.
+The game is one HTML page with plain JavaScript and no build step. Real pandas runs inside the browser through Pyodide. If it cannot load, the game uses a JavaScript imitation and says so. Progress stays in the student's browser under a nickname. There are no passwords and no online accounts.
 
 Only the notes upload and Ask Bob use AI. A small server function sends the pages to Google Gemini and asks for topics and questions. Our code then checks the reply. On pages with readable text, it rejects questions whose supporting words are not on the page. Photos have no text to compare, so the student is asked to check what Bob read. After that, studying needs no AI. Ask Bob is optional: the student asks one question about a topic, and Google Gemini looks for the answer in those pages. Our code shows an answer only if its quote is really on the page. The two demo cases never use it.
 
-My Mind Map is drawn with [Mind Elixir](https://github.com/SSShooter/mind-elixir-core), an open-source library by DjZhou (MIT License).
+Two extra pages, a mind map and a memory palace, are in the code but closed in this version, because we wanted one clear path. The mind map uses [Mind Elixir](https://github.com/SSShooter/mind-elixir-core), an open-source library by DjZhou (MIT License).
 
 **AI tools we used to build it.** We used Claude Code, an AI coding assistant, to help write and test code, to write project documents and to draft this write-up. We also used Claude chat to plan the work, check results and write some of our prompts. We used ChatGPT to make images and help with the design, and Claude to improve the design. Our prompts are in the public repository.
 
@@ -71,7 +73,7 @@ Bob therefore tells students that she can miss good wording. If the rule is righ
 
 **No students have tested RememberEd yet.** We do not know if it improves learning.
 
-We have run automated tests of both cases and the notes pages, including error messages and small screens. They pass, but they only show that the software works as we designed it. The tests of the notes reader use fake AI replies.
+We have run automated tests of both cases and the notes pages, including error messages and small screens. One test sends a PDF from the real page through our real server and back. They pass, but they only show that the software works as we designed it. All tests use fake AI replies.
 
 Other limits:
 

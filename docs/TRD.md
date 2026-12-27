@@ -1,7 +1,7 @@
 # RememberEd: Technical Requirements (TRD)
 
 ## 1. Scope
-Two cases (Mei disappears from a merged report; the crops got lighter) must run from start to finish in the browser, without an account or AI. Students can also upload their own notes; for that part only, one server function asks Google Gemini to read them.
+Two cases (Mei disappears from a merged report; the crops got lighter) must run from start to finish in the browser, without an online account or AI. Students can also upload their own notes; for that part only, one server function asks Google Gemini to read them.
 Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 
 | Feature | This prototype | Future (not built) |
@@ -9,19 +9,19 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 | Learning flow | Built, 2 cases | More cases and subjects |
 | Judging the explanation | Keyword check, also for uploaded notes | AI model with follow-up questions |
 | Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved; a simulate button for demos | Reminders outside the app |
-| Progress | Browser localStorage | Accounts and database |
-| Upload own notes | Built and online, with the key in Vercel; not yet tried with real notes. A labelled sample file works without AI | Accounts, sharing |
+| Progress | Browser localStorage, one place for each nickname; no password | Accounts and database |
+| Upload own notes | Built and online, with the key in Vercel; no recorded test with real notes and real Gemini. The demo has labelled sample notes that work without AI | Accounts, sharing |
 | My mix-ups | The student's own wrong answers, kept in the browser | Anonymous class totals |
 
 ## 2. Architecture
-`index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts and drawn scenes are files in `art/`. There is no build step.
-The page loads Pyodide 0.26.4 with pandas, PDF.js for uploaded PDFs, and Mind Elixir 6.0.4 (MIT) when My Mind Map opens, from `cdn.jsdelivr.net`.
+`index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts, sounds (`art/sound/`, about 6 MB, loaded only when they play) and drawn scenes are files in `art/`. There is no build step.
+The page loads Pyodide 0.26.4 with pandas, PDF.js for uploaded PDFs, and Mind Elixir 6.0.4 (MIT) when My Mind Map opens (closed now), from `cdn.jsdelivr.net`.
 `api/notes.js` is one Vercel function. It holds no notes: it sends the text or page pictures to Google Gemini and returns topics, questions, key points and hints. The key is `GEMINI_API_KEY`: in `.env` on localhost, in Vercel's settings on the public site.
 `api/notes-ask.js` is the second function (Ask Bob). It uses the same key, model and safety checks. It gets this topic's page text, the question and Bob's own questions without their answers, and returns `answer`, `hint` or `none`.
 
-Upload flow: the browser turns the file into text or small page pictures -> `/api/notes` -> Gemini -> the function drops anything without a page number or quote -> the browser saves the result -> Recall, Put in order and Teach Bob run without AI.
+Upload flow: the browser turns the file into text or small page pictures -> `/api/notes` -> Gemini -> the function drops anything without a page number or quote -> the browser saves the result -> the warm-up and Teach Bob run without AI. `tests/test_live.py` checks this whole way, and Ask Bob, with a real PDF, the real page and the real local server; only Google is a stand-in (`tests/fake-google.mjs`).
 
-Flow: student writes an explanation and picks a rule -> pandas runs the merge -> code checks the result and keywords -> Bob replies -> understanding card and house update -> state saved to localStorage (`remembered-v1`).
+Flow: student writes an explanation and picks a rule -> pandas runs the merge -> code checks the result and keywords -> Bob replies -> house update and journal -> state saved to localStorage (`remembered-v1`).
 
 ## 3. Features and acceptance criteria
 
@@ -34,25 +34,30 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F5 | Read and self-rate | A 1-5 confidence rating is required | Built |
 | F6 | Teach Bob | Explanation of at least 20 characters; runs the chosen rule and shows the table | Built |
 | F7 | New situation | Table order swaps on each retry | Built |
-| F8 | Understanding card | Three pieces of evidence and attempt counts, no score | Built |
-| F9 | Bob's house | Damaged -> repaired -> cracked when review is due | Built |
+| F8 | Understanding card (a page of My journal) | Three pieces of evidence and attempt counts, no score | Built |
+| F9 | Bob's house | Damaged -> repaired -> a plate slips when review is due. Bob's room gets one thing for each topic taught | Built |
 | F10 | Review | Works after simulate button or 3 real days | Built |
 | F11 | My mix-ups | One mark for each of the student's own wrong answers; no class data | Built |
-| F12 | Copy session log | Copies JSON; shows a text box if the clipboard is unavailable | Built |
+| F12 | Copy my answers (Settings, About) | Copies JSON; shows a text box if the clipboard is unavailable | Built |
 | F13 | Three-level hints and Show answer | Hints escalate; Show answer asks first and is noted on the card | Built |
 | F14 | Upload own notes | PDF, JPG or PNG up to 20 MB; clear message for a wrong, big or locked file, a page that can't be read, and a busy or offline AI | Built |
-| F15 | Study own notes | Roadmap; Recall with flashcards or typing; Put in order; Teach Bob with a new situation last | Built |
-| F20 | My own cards | In Recall: add, change, delete; “No answer yet” list; mixed with Bob’s cards by `deckOf()`. No AI | Built |
-| F21 | My Mind Map | Add, edit, delete, undo; Bob’s suggestion from saved cards; hide and check; one-page PDF; kind message if the library can’t load. No AI | Built |
-| F22 | Ask Bob | One question at a time, 5 per topic; quote checked on the page; hint for Bob’s own questions; a failed try does not count | Built, tested with fake Gemini replies only |
-| F23 | Memory palace | In Bob’s house: a hall with a door for each set of notes and each demo (the wall slides when there are more than 3), a room for each topic, 5 places for cards in each room, a story for each card, and a walk to remember them. A door leads to the next room. No AI, and it never repairs the roof | Built |
-| F16 | Several sets of notes | One island for each set, own name and look; the map slides | Built |
+| F15 | Study own notes | One path for each topic: warm-up (Put in order if the topic has steps, else flashcards or typing; can be skipped), Teach Bob, new situation; then the roof. Results and Look back | Built |
+| F20 | My own cards | In the warm-up: add, change, delete; “No answer yet” list; mixed with Bob’s cards by `deckOf()`. No AI | Built |
+| F21 | My Mind Map | Add, edit, delete, undo; Bob’s suggestion from saved cards; hide and check; one-page PDF; kind message if the library can’t load. No AI | Built, closed since 27 Dec (no button) |
+| F22 | Ask Bob | One question at a time, 5 per topic; quote checked on the page; hint for Bob’s own questions; a failed try does not count. Sample notes use a ready answer and send nothing | Built, tested with fake Gemini replies only |
+| F23 | Memory palace | In Bob’s house: a hall with a door for each set of notes and each demo (the wall slides when there are more than 3), a room for each topic, 5 places for cards in each room, a story for each card, and a walk to remember them. A door leads to the next room. No AI, and it never repairs the roof | Built, closed since 27 Dec (no button) |
+| F16 | Several sets of notes | Page My notes: one island for each set, own name and look, five at a time | Built |
 | F17 | Plants case | The same steps as the Mei case; each retry of the new situation changes the place. Weights are made up and labelled | Built |
 | F18 | My review dates | Dates move one day at a time and are saved at once; nothing is due after the exam date | Built |
 | F19 | Bob's mistake on purpose | After a correct rule and reason, the student must find the one wrong sentence before going on | Built |
+| F24 | Nickname and demo | A name is needed to start; players and the demo never see each other's progress; older progress goes to the first nickname; if the browser is full, nobody is switched and nothing is lost | Built |
+| F25 | One next step | Continue on the map opens the one next step: review due, half-finished work, next topic, or upload | Built |
+| F26 | Bob's story | Three pages before the first map, can be skipped; opens again from Bob's house. The third page waits for the team's animation and shows three pictures until then | Built |
+| F27 | Sound | Songs, study sounds, button and answer sounds, volumes and Mute; no sound before the first click; the game works without sound | Built; nobody has written down a listening check |
 
 ## 4. State
-`pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, keep18, saw, re, first, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
+`pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, keep18, name, demo, seen, set{calm, sound}, saw, re, first, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
+Players: the storage key `remembered-v1` holds the player who is in now, `remembered-v1-own:<nickname>` each other player. `S.demo` marks the demo: it is made new by `demoData()` each time and is not kept. `seen` is the number of things in Bob's room that the student has seen. `set` stays the same when players change.
 Own cards: `notes[].cards[topic] = {own:[{id,q,a,pg}], next, edit:{Bob’s card: {q,a,pg}}, gone:[Bob’s cards]}`. `topics[].recall` never changes. Bob’s card has its place in `recall` as ID, as in older saved notes; the student’s cards are `m1`, `m2`... and an ID is never used twice, so `prog[topic].got` and the log stay on the right card. `prog[topic].form` keeps a half-written card.
 Ask Bob: `notes[].pgText = {page: text}` holds the words of the topics' pages (8,000 letters a page, 300,000 in all). It is missing in older notes, and `1` when the browser had no room. `notes[].ask[topic] = {n, q, open, last}`: questions used, the typed question, and the last reply. Reset keeps it, so it gives no new questions. Three guards protect Bob's questions: the server compares the words before it asks Gemini, Gemini names the matching question, and the page hides an answer that has every key point of a Teach Bob question. The hint is Bob's saved first hint, not new AI text.
 
@@ -82,9 +87,10 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 - Honesty: label simulated dates, sample data and the imitated merge.
 
 ## 7. Still to verify
+- [x] Page and local server work together: upload of a PDF, Ask Bob, no key, every picture and sound (27 Dec, `tests/test_live.py`, Google is a stand-in)
 - [x] Real pandas loads on localhost (full flow passed on 25 Dec; first load 13 s in one try)
 - [ ] Real Pyodide and pandas load on the public site
-- [ ] Upload with a real PDF on the public site with the new look
+- [ ] Upload with a real PDF on the public site with the new flow
 - [ ] A phone and a second browser
 - [ ] Someone who knows pandas checks the case
 - [ ] About 5 university students: pre-test, play, post-test

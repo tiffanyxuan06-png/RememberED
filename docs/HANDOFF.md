@@ -1,12 +1,28 @@
 # Handoff: read this first
 
-For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part. Updated on 26 Dec after the final check (prompt 08).
+For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part. Updated on 26 Dec after the final check (prompt 08), and on 27 Dec for the new flow “One path”.
 
 - Live game: https://remembered-chi.vercel.app
 - Contest page: https://constructed-2026.devpost.com/
 - **Submit on the evening of 28 Dec.** The deadline is 29 Dec 2026, 1:45 pm Malaysia time.
 
 **Do this next:** the checks in part 6, done by a person: a real phone, one real upload, the video and Devpost.
+
+## 0. New on 27 Dec: “One path”
+
+Tiffany (group leader) decided a new flow. **It is in the code, but not on the live site until yj deploys.** Run `git pull` before you edit `index.html`.
+
+- Start with a nickname (no password, nothing is sent), or **Open the demo**: sample notes and both mysteries, fresh each time.
+- The map has four places and one main button, **Continue**.
+- A topic from the notes has one path: warm-up, Teach Bob, new situation, then Bob's roof is fixed.
+- My journal is a book with My journey, My mix-ups and Review dates. Bob gets something new for her room for each topic.
+- The results page made on 27 Dec is used after the warm-up and as **Look back**.
+- My Mind Map and Memory Palace are **closed, not deleted**: no button opens them, their code and saved data stay. Tiffany has not decided if they come back.
+- `docs/APP_FLOW.md` has all pages. `docs/RESTORE.md` says how to go back.
+
+**Still needs a person:** a real phone, listening to the sounds, the animation for “How you help Bob” (`prompts/tutorial-animation/SCRIPT.md`), the team names in the credits, and everything in part 6.
+
+Part 1 below is the state of 26 Dec.
 
 ## 1. Where we are
 
@@ -119,13 +135,13 @@ You need Node 22 or newer. To check, type `node -v`.
 7. To stop, click in the terminal and press **Ctrl + C**.
 
 Good to know:
-- **You do not need a Gemini key.** Do not ask yj for it. Without a key, everything works except reading your own uploaded notes. An upload then says "Uploading is not switched on". To see the notes pages, click **Try a sample file** on the upload page. It uploads nothing.
+- **You do not need a Gemini key.** Do not ask yj for it. Without a key, everything works except reading your own uploaded notes. An upload then says "Uploading is not switched on". To see the notes pages, click **Open the demo** on the first page. It uploads nothing.
 - If your computer has a `.env` file with a key, an upload here goes to real Gemini. Ask the team first.
 - If you see `EADDRINUSE`, the game is already running in another terminal. Use that one, or stop it first.
 
 #### C. How to debug
 
-1. Play the whole game: Mei, Plants, the island map, My Journal, and the pages for uploaded notes (use the sample file).
+1. Play the whole game: the start with a nickname, then the demo with Mei, Plants, the map, My journal and the sample notes.
 2. For each bug, write down:
    - which page
    - what you clicked
@@ -149,10 +165,11 @@ Then, after each fix:
 ```
 .venv\Scripts\python tests/test_flow.py
 .venv\Scripts\python tests/test_pages.py
+.venv\Scripts\python tests/test_live.py
 node --test tests/*.test.mjs
 ```
 
-The first two must end with "All checks passed". The last one must say `fail 0`. These tests send nothing to Gemini.
+The first three must end with "All checks passed". The last one must say `fail 0`. These tests send nothing to Gemini. `test_live.py` starts the real server with a stand-in for Google. To test one part of the pages faster, add for example `--only cards --size 844x390`.
 
 ## 6. A person must still check
 

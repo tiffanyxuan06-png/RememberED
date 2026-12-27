@@ -58,7 +58,7 @@ Answer:
 
 1. Open this link: https://remembered-chi.vercel.app
 2. On a phone, turn off the rotation lock and **hold the phone sideways**. A computer works too.
-3. Open the island map and choose **Data Wrangling**. Play until you reach My Journal with the library task finished.
+3. Click **Open the demo**, look at Bob's story, then click **Play Data Wrangling** on the map. Play until the library task is finished and you see “You fixed my roof!”.
 4. Say out loud what you are thinking, if you are comfortable with that. Use the hints in the game when you are stuck.
 
 ## 4. After the game
@@ -104,11 +104,11 @@ Answer:
 
 ## For the person running the test
 
-- Before each tester, open the island map and press **Reset my progress**. On a tester's own phone this is not needed the first time.
+- Before each tester, open the first page and click **Open the demo**. The demo starts fresh each time.
 - Give Part 2 before the tester sees the game, and Part 4 only after they close it. Do not show the answers or say whether an answer is right until Part 5 is done.
 - Do not help during the game. If you have to, write down the step and what you said.
 - If the tester presses **I explained it, continue**, write "continued without Bob" and the case under Help given. Bob missed their words twice, so read what they wrote before you decide if it was right.
-- If the tester agreed to share the log, open **My Journal**, press **Copy my log** and save the text under the tester's code.
+- If the tester agreed to share the log, stay in the demo, open the map, then **Settings**, **About**, press **Copy my answers** and save the text under the tester's code. Do this before anyone opens the demo again.
 - Write down exact words for quotes. Leave the quote empty if the tester did not tick the quote box.
 - Mark with [ANSWERS.md](ANSWERS.md). Do not show that file to testers.
 
