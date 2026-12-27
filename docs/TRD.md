@@ -15,7 +15,7 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 
 ## 2. Architecture
 `index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts, sounds (`art/sound/`, about 6 MB, loaded only when they play) and drawn scenes are files in `art/`. There is no build step.
-The page loads Pyodide 0.26.4 with pandas, PDF.js for uploaded PDFs, and Mind Elixir 6.0.4 (MIT) when My Mind Map opens (closed now), from `cdn.jsdelivr.net`.
+The page loads Pyodide 0.26.4 with pandas, PDF.js for uploaded PDFs, and Mind Elixir 6.0.4 (MIT) when My Mind Map opens, from `cdn.jsdelivr.net`.
 `api/notes.js` is one Vercel function. It holds no notes: it sends the text or page pictures to Google Gemini and returns topics, questions, key points and hints. The key is `GEMINI_API_KEY`: in `.env` on localhost, in Vercel's settings on the public site.
 `api/notes-ask.js` is the second function (Ask Bob). It uses the same key, model and safety checks. It gets this topic's page text, the question and Bob's own questions without their answers, and returns `answer`, `hint` or `none`.
 
@@ -42,7 +42,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F14 | Upload own notes | PDF, JPG or PNG up to 20 MB; clear message for a wrong, big or locked file, a page that can't be read, and a busy or offline AI | Built |
 | F15 | Study own notes | One path for each topic: warm-up (Put in order if the topic has steps, else flashcards or typing; can be skipped), Teach Bob, new situation; then the roof. Results and Look back | Built |
 | F20 | My own cards | In the warm-up: add, change, delete; “No answer yet” list; mixed with Bob’s cards by `deckOf()`. No AI | Built |
-| F21 | My Mind Map | Add, edit, delete, undo; Bob’s suggestion from saved cards; hide and check; one-page PDF; kind message if the library can’t load. No AI | Built, closed since 27 Dec (no button) |
+| F21 | My Mind Map | Add, edit, delete, undo; Bob’s suggestion from saved cards; hide and check; one-page PDF; kind message if the library can’t load. No AI | Built, open again since 28 Dec (button `#mymap` on the topics page) |
 | F22 | Ask Bob | One question at a time, 5 per topic; quote checked on the page; hint for Bob’s own questions; a failed try does not count. Sample notes use a ready answer and send nothing | Built, tested with fake Gemini replies only |
 | F23 | Memory palace | In Bob’s house: a hall with a door for each set of notes and each demo (the wall slides when there are more than 3), a room for each topic, 5 places for cards in each room, a story for each card, and a walk to remember them. A door leads to the next room. No AI, and it never repairs the roof | Built, closed since 27 Dec (no button) |
 | F16 | Several sets of notes | Page My notes: one island for each set, own name and look, five at a time | Built |

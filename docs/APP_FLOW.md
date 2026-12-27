@@ -54,10 +54,10 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 | `nrecall` | Warm-up with flashcards or typing. After the answer, a card can be turned back to the question and over again. Rating a card goes on to the next one. “Skip to Teach Bob” is always there | "Not yet" cards came back once |
 | `nres` | Results: every question in one list. After the warm-up the main button is “Now teach Bob”. As “Look back” (from `notes` and the journal) it shows a finished topic | Opens only when all questions of that way are finished |
 | `ncard` | Adds, changes or deletes a warm-up card, written on its two sides. “All cards” lists them, with the questions that wait for an answer. Opened from `nrecall` or `nask`; Back leads there | The card is saved, or the question waits for its answer |
-| `nmap` | **Closed since 27 Dec: no button, and old saved progress on this page opens the map.** Makes a mind map in their own words, asks for Bob’s suggestion, hides branches to practise, saves it as a PDF. | - |
+| `nmap` | Optional, from the tab “My Mind Map” beside “Topics” on `notes`. The topic that was picked is already picked on the map. Makes a mind map in their own words, asks for Bob’s suggestion, hides branches to practise, saves it as a PDF. “Back” leads to `notes` | - |
 | `nask` | Optional: asks one question about the topic. Opened with “Ask Bob” on `notes`; Back leads there. A click on a slide opens all slides to scroll through. Sample notes have one ready question, and nothing is sent. “Make it a card” opens `ncard` | - |
-| `nhall` | **Closed, like `nmap`.** Chooses a set of notes or a demo in the hall of Bob’s memory palace. Every door opens its own rooms, and the student stays in the palace until “Back outside”. | - |
-| `nroom` | **Closed, like `nmap`.** Puts up to 5 cards of one topic on Bob’s things with a story, then walks past them and remembers. The yellow door leads to the next topic, the blue door in the last room to `nhall` | - |
+| `nhall` | **Closed since 27 Dec: no button, and old saved progress on this page opens the map.** Chooses a set of notes or a demo in the hall of Bob’s memory palace. Every door opens its own rooms, and the student stays in the palace until “Back outside”. | - |
+| `nroom` | **Closed, like `nhall`.** Puts up to 5 cards of one topic on Bob’s things with a story, then walks past them and remembers. The yellow door leads to the next topic, the blue door in the last room to `nhall` | - |
 | `norder` | The warm-up of a topic with steps: puts them in order | order is right |
 | `nteach` | Explains from memory; the last question is a new situation | key points found; this repairs the roof, then `house` opens |
 

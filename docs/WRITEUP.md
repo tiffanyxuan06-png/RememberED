@@ -57,7 +57,7 @@ The game is one HTML page with plain JavaScript and no build step. Real pandas r
 
 Only the notes upload and Ask Bob use AI. A small server function sends the pages to Google Gemini and asks for topics and questions. Our code then checks the reply. On pages with readable text, it rejects questions whose supporting words are not on the page. Photos have no text to compare, so the student is asked to check what Bob read. After that, studying needs no AI. Ask Bob is optional: the student asks one question about a topic, and Google Gemini looks for the answer in those pages. Our code shows an answer only if its quote is really on the page. The two demo cases never use it.
 
-Two extra pages, a mind map and a memory palace, are in the code but closed in this version, because we wanted one clear path. The mind map uses [Mind Elixir](https://github.com/SSShooter/mind-elixir-core), an open-source library by DjZhou (MIT License).
+One extra page is a mind map: students build one map of all their topics in their own words, hide the branches to test themselves, and save it as a PDF. It is optional, so the path stays clear. Another page, a memory palace, is in the code but closed in this version. The mind map uses [Mind Elixir](https://github.com/SSShooter/mind-elixir-core), an open-source library by DjZhou (MIT License).
 
 **AI tools we used to build it.** We used Claude Code, an AI coding assistant, to help write and test code, to write project documents and to draft this write-up. We also used Claude chat to plan the work, check results and write some of our prompts. We used ChatGPT to make images and help with the design, and Claude to improve the design. Our prompts are in the public repository.
 

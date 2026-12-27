@@ -17,7 +17,8 @@ Tiffany (group leader) decided a new flow. **It is in the code, but not on the l
 - A topic from the notes has one path: warm-up, Teach Bob, new situation, then Bob's roof is fixed.
 - My journal is a book with My journey, My mix-ups and Review dates. Bob gets something new for her room for each topic.
 - The results page made on 27 Dec is used after the warm-up and as **Look back**.
-- My Mind Map and Memory Palace are **closed, not deleted**: no button opens them, their code and saved data stay. Tiffany has not decided if they come back.
+- **My Mind Map is open again** (yj, 28 Dec): a yellow tab beside “Topics” in each set of notes. It is optional and does not change the roof.
+- Memory Palace is **closed, not deleted**: no button opens it, its code and saved data stay.
 - **Show me around** is a guided tour of the map (four stops). It starts from the last page of Bob's story, Help on the map, or Settings. How to play has five new pages.
 - `docs/APP_FLOW.md` has all pages. `docs/RESTORE.md` says how to go back.
 

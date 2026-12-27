@@ -1,7 +1,7 @@
 """The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, the film.
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
-  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, film, all_topics, closed
+  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, mind_map, film, all_topics, closed
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
@@ -669,11 +669,11 @@ def mind_map(browser, size):
     fits = lambda: ev("document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.mbar button,.zoom button,.box button')].every(b=>{const r=b.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.contains(x)})")
 
     def button():
-        ev("()=>{S=fresh();N={};openSample()}"); seen = pg.locator('#mymap').count() == 0; none = not any('mind-elixir' in u for u in asked); ev("nav('nmap')"); ready(); d = drawn(); f = fits(); s = [on(x) for x in ('#medit', '#mdel', '#mundo', '#mhide')]; pg.click('#road')
+        ev("()=>{S=fresh();N={};openSample();nav('notes',{nt:1})}"); seen = ev(ON_SCREEN, '#mymap') and ev(ON_SCREEN, '#next'); none = not any('mind-elixir' in u for u in asked); pg.click('#mymap'); ready(); d = drawn(); f = fits() and ev('N.pick') == 't1' and 'Add a branch' in say(); s = [on(x) for x in ('#medit', '#mdel', '#mundo', '#mhide')]; pg.click('#exit')
         return [seen, none, sorted(d), f, s, ev('S.step') == 'notes', ev('S.notes[0].map===undefined')] == [True, True, sorted(T), True, [False] * 4, True, True] or [seen, none, d, f, s]
-    step('not on a button now, only the names, the library loads only now, Back', button)
+    step('tab beside Topics, the picked topic is ready, only the names, the library loads only now, Back', button)
     def make():
-        fresh(); pg.click('#madd'); tip = 'Pick a topic' in say() and pg.locator('#pop').count() == 0
+        fresh(); ev('mind.clearSelection()'); pg.click('#madd'); tip = 'Pick a topic' in say() and pg.locator('#pop').count() == 0
         for t in ('t0', 't1', 't2', 'n'): add(t, 'on ' + t)
         add('on t0', 'deep'); add('on t0', 'deeper'); a = tree(); r = pg.inner_text('.say'); pg.reload(); ready(); return [tip, a, tree(), sorted(drawn()), fits()] == [True, {'n': ['on n'], '0': [['on t0', ['deep', 'deeper']]], '1': ['on t1'], '2': ['on t2']}, a, sorted(T + ['on n', 'on t0', 'deep', 'deeper', 'on t1', 'on t2']), True] or [tip, a, r]
     step('add to every topic, the name and a branch; kept after a refresh', make)
@@ -732,7 +732,7 @@ def mind_map(browser, size):
         fresh(); pg.go_back(); a = ev('S.step'); pg.go_forward(); ready(); b = ev('S.step'); return [a, b] == ['notes', 'nmap']
     step('Back and Forward of the browser', back)
     def no_net():
-        offline[0] = True; ev("()=>{S=fresh();N={};openSample();S.notes[0].map={kids:{0:[{id:'b1',x:'safe',c:[]}]},next:2};save()}"); pg.reload(); pg.click('#tut') if pg.is_visible('#tut') and False else None; ev("nav('nmap')"); pg.wait_for_selector('#retry'); a = 'can’t open right now' in pg.inner_text('#app') and pg.locator('#road').count() == 1 and fits(); offline[0] = False; pg.click('#retry'); ready(); b = 'safe' in drawn(); pg.click('#road'); return a and b and ev('S.step') == 'notes' or [a, b]
+        offline[0] = True; ev("()=>{S=fresh();N={};openSample();S.notes[0].map={kids:{0:[{id:'b1',x:'safe',c:[]}]},next:2};save()}"); pg.reload(); pg.click('#tut') if pg.is_visible('#tut') and False else None; ev("nav('nmap')"); pg.wait_for_selector('#retry'); a = 'can’t open right now' in pg.inner_text('#app') and pg.is_visible('#exit') and fits(); offline[0] = False; pg.click('#retry'); ready(); b = 'safe' in drawn(); pg.click('#exit'); return a and b and ev('S.step') == 'notes' or [a, b]
     step('no internet: a kind message, Back, and Try again works', no_net)
     step('no page errors', lambda: not errors or errors); pg.close()
 
@@ -1004,12 +1004,12 @@ def film(browser, size):
     check(f'no page errors {errors}', not errors)
 
 def closed(browser, size):
-    """My Mind Map and Memory Palace are closed: older saved progress opens the map, and nothing the student made there is lost"""
+    """Memory Palace is closed: older saved progress opens the map, and nothing the student made there is lost"""
     pg = browser.new_page(viewport={'width': size[0], 'height': size[1]}, reduced_motion='reduce'); pg.goto(URL); got = []
-    for st in ('nmap', 'nhall', 'nroom'):
+    for st in ('nhall', 'nroom'):
         pg.evaluate("s=>{S=fresh();N={};openSample();S.notes[0].pal={0:{0:{c:0,w:'my story'}}};S.notes[0].map={kids:{0:[{id:'b1',x:'my branch',c:[]}]},next:2};nav(s,{nt:0})}", st); pg.reload()
         got.append(pg.evaluate("S.step==='map'&&/my story/.test(JSON.stringify(S))&&/my branch/.test(JSON.stringify(S))"))
-    ok = got == [True] * 3; print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] closed pages: old progress opens the map, nothing is lost')
+    ok = got == [True] * 2; print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] closed pages: old progress opens the map, nothing is lost')
     if not ok: failed.append('closed pages')
     pg.close()
 
@@ -1117,10 +1117,10 @@ def results(browser, size):
 with sync_playwright() as p:
     browser = getattr(p, args.browser).launch()
     GROUPS = [run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves]
-    # My Mind Map and Memory Palace have had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
-    # Their old checks run only by name. The ones that refresh the page or use the old buttons fail until the pages are opened again
-    if args.only in ('mind_map', 'palace'): GROUPS = [mind_map, palace]
-    else: GROUPS += [closed, tour, film, all_topics]
+    # Memory Palace has had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
+    # Its old checks run only by name. The ones that refresh the page or use the old buttons fail until the page is opened again
+    if args.only == 'palace': GROUPS = [palace]
+    else: GROUPS += [mind_map, closed, tour, film, all_topics]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue
