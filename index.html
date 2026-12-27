@@ -2084,12 +2084,12 @@ const MORE = [
 demoData = () => {
   const ago = n => Date.now() - n * DAY, at = n => new Date(ago(n)).toISOString(), done = (n, words) => ({ got: {}, order: true, at: 0, warm: true, done: ago(n), first: ago(n), words });
   openSample(); const st = noteSet(); st.since = at(9); st.theme = "stars";
-  Object.assign(progOf(st, 0), done(2, { 0: "Add the amounts and divide by three. For the median, sort them and take the middle one." })); Object.assign(progOf(st, 1), done(1));
+  Object.assign(progOf(st, 0), done(2, { 0: "Add the amounts and divide by three. For the median, sort them and take the middle one." }));   // Outliers and Spread are not started, so the demo can show Put in order
   for (const m of MORE) allNotes().push({ ...JSON.parse(JSON.stringify(m)), sample: true, since: at(9), prog: {}, pages: m.pages.map((t, i) => ({ n: i + 1, t })) });
   const [, bio] = S.notes; bio.prog[0] = done(1, { 0: "Many perfume particles are in the corner, so they spread to where there are few." }); bio.prog[1] = { got: {}, order: true, at: 1, done: 0, warm: true };
   const miss = (n, what, val) => S.log.push({ t: at(n), what, val: { ...val, sample: true } });
-  miss(1, "notes-teach", { set: "sample", topic: 1, question: 0, passed: false }); miss(1, "notes-teach", { set: "sample", topic: 1, question: 0, passed: false }); miss(1, "notes-teach", { set: bio.id, topic: 1, question: 0, passed: false });
-  S.exam = Date.now() + 12 * DAY; S.demo = true; S.seen = 3; S.last = "";
+  miss(2.1, "notes-teach", { set: "sample", topic: 0, question: 0, passed: false }); miss(2.1, "notes-teach", { set: "sample", topic: 0, question: 0, passed: false }); miss(1, "notes-teach", { set: bio.id, topic: 1, question: 0, passed: false });
+  S.exam = Date.now() + 12 * DAY; S.demo = true; S.seen = learned().length; S.last = "";
 };
 
 /* ---------- from Bob's story to the map: one camera. The rain stops, then we fly back until Bob's house stands on its island ---------- */

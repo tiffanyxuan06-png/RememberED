@@ -1,7 +1,7 @@
 """The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, the film.
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
-  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, mind_map, film, all_topics, closed
+  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, mind_map, film, all_topics, closed, demo_order
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
@@ -951,6 +951,25 @@ def all_topics(browser, size):
     ev("nav('nall')"); pg.reload(); check('a refresh starts a new round', pg.inner_text('.fch .fcn') == f'Card 1 of {n}'); pg.keyboard.press('Space') if ev("document.activeElement.blur(),1") else None; pg.keyboard.press('3'); check('keys work: Space, then 3', pg.inner_text('.fch .fcn') == f'Card 2 of {n}')
     check(f'no page errors {errors}', not errors); pg.close()
 
+def demo_order(browser, size):
+    """A new demo, by clicking only: Outliers is not started, so Put in order can be shown. A nickname keeps its own progress"""
+    w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(10000); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); ev = pg.evaluate; pg.goto(URL)
+    def check(name, ok): print(('PASS ' if ok else 'FAIL ') + f'[{w}] demo order: {name}'); ok or failed.append(name)
+    btn = lambda t: pg.locator('#app button', has_text=t).first; text = lambda: pg.inner_text('#app')
+    pg.fill('#user', 'Kim'); pg.click('#begin'); pg.click('#skip'); ev("()=>{openSample();Object.assign(progOf(S.notes[0],1),{done:Date.now(),warm:true,order:true});save();go('home')}"); mine = ev('JSON.stringify(S.notes)'); pg.click('#switch')
+    pg.click('#demo'); pg.click('#skip'); pg.click('#mynotes'); btn('Statistics week 3').click()
+    check('only the first topic is finished', ['Bob knows it' in btn(t).inner_text() for t in ('Mean, median and mode', 'Outliers', 'Spread')] == [True, False, False])
+    btn('Outliers').click(); check('the button is on screen', ev(ON_SCREEN, '#next')); pg.click('#next')
+    check('Put in order opens', ev("S.step==='norder'&&S.nt===1") and pg.locator('[data-s]').count() == 5)
+    for t in ev('topicNow().steps.items'): btn(t).click()
+    pg.click('#chk'); check('the right order is accepted', ev('S.notes[0].prog[1].order===true'))
+    ev("go('stuck')"); check('My mix-ups: no mistake from a topic that is not started', 'Mean, median and mode' in text() and 'Outliers' not in text())
+    ev("go('card')"); check('My journey: 1 of 3 topics taught', '1 of 3 topics taught' in text())
+    ev("go('house')"); check("Bob's room: two things, the next one is a bookshelf", pg.locator('.gift:not(.no)').count() == 2 and 'bookshelf' in text())
+    ev("()=>{Object.assign(progOf(S.notes[0],1),{done:Date.now(),first:Date.now(),warm:true});go('house')}"); check('the next topic still gives her the new thing', 'A new bookshelf!' in text())
+    ev("go('home')"); pg.click('#switch') if pg.locator('#switch').count() else None; pg.fill('#user', 'Kim'); pg.click('#begin'); check('a nickname keeps its own progress', ev('JSON.stringify(S.notes)') == mine and not ev('!!S.demo'))
+    check('no page errors', not errors); errors and print(errors); pg.close()
+
 def film(browser, size):
     """The film on the third page of Bob's story: once for each nickname, sounds and texts at the times in NOTES.md, still pictures when it can't move"""
     w, h = size; notes = (pathlib.Path(__file__).resolve().parent.parent / 'prompts/tutorial-animation/files/NOTES.md').read_text(encoding='utf8')
@@ -1122,7 +1141,7 @@ with sync_playwright() as p:
     # Memory Palace has had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Its old checks run only by name. The ones that refresh the page or use the old buttons fail until the page is opened again
     if args.only == 'palace': GROUPS = [palace]
-    else: GROUPS += [mind_map, closed, tour, film, all_topics]
+    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue
