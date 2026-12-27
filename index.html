@@ -33,7 +33,7 @@ header{position:relative;z-index:6;height:64px;background:#3D2C20;border-bottom:
 #steps{display:flex;gap:4px}#steps button{height:44px;display:flex;align-items:center;gap:5px;padding:0 7px;white-space:nowrap;border:2px solid #8A6A4C;background:none;color:#F6EDCF;font:700 15px/20px var(--sans)}
 #steps button:disabled{border-style:dashed;color:#D9C8A0;font-weight:400}#steps [aria-current]{background:#9A5238;border-color:var(--ink)}#steps button:not(:disabled):hover{background:#7F4029}
 .nvs{align-self:flex-end;display:flex;align-items:flex-end;gap:4px}#links{display:flex;align-items:flex-end;gap:4px}
-.nv{display:flex;align-items:center;gap:7px;white-space:nowrap;height:44px;padding:0 8px;background:#C9B98A;border:3px solid var(--ink);border-bottom:0;font:700 15px/20px var(--sans);color:var(--ink)}
+.nv{display:flex;align-items:center;gap:7px;white-space:nowrap;height:44px;padding:0 7px;background:#C9B98A;border:3px solid var(--ink);border-bottom:0;font:700 15px/20px var(--sans);color:var(--ink)}
 .nv:hover{background:#E9DDB6}.nv[aria-current]{height:52px;background:#F2CE73}#tut{background:#F6EDCF}#tut:hover{background:#D9CB9E}#menu{display:none}
 main{position:relative;height:736px;overflow:hidden}#scene{position:absolute;inset:0;overflow:hidden;background:#503420 center/100% 100%}
 .sc-board #scene{background-image:url(art/board.webp)}.sc-class #scene{background-image:url(art/classroom.webp)}.sc-book #scene{background-image:url(art/book.webp)}.sc-chalk #scene{background-image:url(art/chalk.webp)}
@@ -54,7 +54,6 @@ main{position:relative;height:736px;overflow:hidden}#scene{position:absolute;ins
 .pick{display:flex;align-items:center;gap:14px;margin-top:14px}.isleb{position:relative;flex:none;width:104px;height:78px;padding:4px;border:3px solid var(--ink);background:#F6EDCF}.isleb:hover{background:#FFFAEA}.isleb img{display:block;width:90px;height:64px}.isleb svg{position:absolute;right:-12px;bottom:-10px}.top .isleb{width:62px;height:44px;padding:0;margin-right:12px}.top .isleb img{width:56px;height:38px}.top .isleb svg{width:28px;height:28px}
 .shut.big.up{padding:38px 20px}.smp{margin-top:10px}.shut.up .go{margin:0 auto;min-width:240px}
 .go.alt{background:#F6EDCF;color:var(--ink)}.go.alt:hover{background:#FFFAEA}
-.ask18{min-height:44px;padding:0;border:0;background:none;color:#7F2F20;font:700 16px/21px var(--sans);text-align:left;text-decoration:underline;text-underline-offset:4px}.ask18:hover{color:#17130F}
 .undo{margin-top:16px;padding-top:8px;border-top:2px solid #A08762}.undo button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:none;color:#7F2F20;font:700 17px/23px var(--sans);text-decoration:underline;text-underline-offset:4px}.undo button:hover{color:#17130F}
 .in p+p,.in h1+p{margin-top:10px}.in label.l{display:block;margin-top:18px}.in>.btn,.in p>.btn{margin:4px 4px 0 0}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px}.hdr .s{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
@@ -103,7 +102,7 @@ hr{border:0;border-top:2px solid #8A6A4C;margin:14px 0 9px}
 main:has(.paper.home) #scene>div{transform:translate(-62px,0) scale(1.155);transform-origin:0 0}
 .vines{position:absolute;inset:0;pointer-events:none}
 .track{position:absolute;left:0;top:0;height:736px;display:flex;transition:transform 1.4s ease-in-out}.pan{position:relative;flex:none;width:1280px;height:736px;overflow:hidden}
-#app .track{pointer-events:none}#app .track button{pointer-events:auto}.mapt{position:absolute;left:24px;top:18px;background:#F6EDCF;border:3px solid var(--ink);padding:2px 16px 4px;font-size:30px;line-height:38px}#reset{position:absolute;right:24px;top:18px}
+#app .track{pointer-events:none}#app .track button{pointer-events:auto}.mapt{position:absolute;left:24px;top:18px;background:#F6EDCF;border:3px solid var(--ink);padding:2px 16px 4px;font-size:30px;line-height:38px}
 .isl{position:absolute;border:0;background:none;padding:0}.isl>i{position:absolute;border-radius:50%}.isl:hover>i{background:radial-gradient(closest-side,#fff6dc8c,#fff6dc00)}
 .lab{position:relative;display:block;border:4px solid var(--ink);background:#E9DDB6;color:var(--ink);padding:6px 8px 8px;font:400 16px/21px var(--sans);text-align:center}.lab b{display:block;font:700 19px/24px var(--sans)}.lab.two2 b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:17px;line-height:22px}
 .lab.r{background:#9A5238;color:#FFF6DC}.lab.y{background:#F2CE73}.lab.t{background:#2F5A5F;color:#FFF6DC}.isl.set{width:224px}.isl.set img{position:relative;display:block;width:250px;height:178px;margin:0 -13px -12px;max-width:none}
@@ -137,6 +136,16 @@ main:has(.paper.home) #scene>div{transform:translate(-62px,0) scale(1.155);trans
 .in .mine label.l{display:flex;justify-content:space-between;margin-top:10px}.mine label .s{font-weight:400}.mine textarea{height:84px}.mine .rowp{display:flex;align-items:center;gap:12px;margin-top:12px}.in .mine .rowp label.l{margin:0}.mine .rowp input{width:84px;margin:0}.nums.many{flex-wrap:wrap;gap:4px}.nums.many span{flex:0 0 32px;height:28px;font-size:14px;line-height:24px}.nums.many .now{border-width:3px;line-height:22px}
 @media(prefers-reduced-motion:no-preference){.flash.turn{animation:turn .3s ease-out}}@keyframes turn{from{transform:scaleX(.05)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+html.calm *,html.calm *:before,html.calm *:after{animation:none!important;transition:none!important}
+#navSet{padding:0 6px}#navSet span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.setp{left:290px;top:110px;width:700px}.sgrid{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;margin-top:14px}#spane{min-height:236px}
+.stabs{display:flex;flex-direction:column;gap:8px}.stabs button{min-height:48px;margin-right:10px;padding:6px 12px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font:700 16px/20px var(--sans);text-align:left}.stabs button:hover{background:#F6EDCF}.stabs [aria-selected=true],.stabs [aria-selected=true]:hover{margin-right:0;background:#F2CE73}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:2px solid #BBA273;font:17px/22px var(--sans)}
+.spill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:3px solid var(--ink);background:#DCE6B5;color:#1F4A4F;font:700 16px/20px var(--sans);white-space:nowrap}.spill.no{background:#E7B49C;color:#7F2F20}
+.seg{display:flex}.seg .btn{min-width:66px}.seg .btn+.btn{border-left:0}.seg .btn[aria-pressed=true]{background:#1F4A4F;color:#F6EDCF}
+.danger{margin-top:16px;padding:0 12px 10px;border:3px dashed #A9483A;background:#F3DCCB;color:#7F2F20}.danger .srow{border:0}#pop .danger p{margin-top:0;font:15px/20px var(--sans)}.btn.red{background:#A9483A;color:#FFF3E6}
+.cred{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:4px;font:15px/20px var(--sans)}.cred dt{font-weight:700}
+.keys{margin-top:10px;text-align:right;font:14px/18px var(--sans);color:#5B4636}
 
 /* Plants */
 .sc-sheds #scene{background-image:url(art/sheds.webp)}.sc-icy #scene{background-image:url(art/icy-0.webp)}.sc-icy.lit #scene,.sc-night #scene{background-image:url(art/icy-1.webp)}.sc-cellar #scene{background-image:url(art/cellar.webp)}
@@ -146,7 +155,6 @@ main:has(.paper.home) #scene>div{transform:translate(-62px,0) scale(1.155);trans
 .mb{display:flex;align-items:center;gap:8px;margin-top:4px}.mb span{width:44px;font:400 16px/20px var(--sans);color:var(--ink)}.mb i{box-sizing:border-box;height:19px;border:2.5px solid var(--ink)}.mk{background:#93AE5E}.us{background:#D9A74C}.gl{padding:8px 0 10px;border-bottom:2px solid #D2BF8C}.gl p{margin:0!important;font-size:16px;line-height:21px}
 .duo{display:flex}.duo>div{flex:1;padding:8px 12px 12px}.duo>div+div{border-left:3px solid var(--ink)}.duo .l{font-size:16px}.duo p{margin-top:6px;font-size:17px;line-height:22px}.duo .g{background:#CFDDA0}.duo .r{background:#E7B49C}
 .cr{display:flex;align-items:center;gap:8px;margin-top:9px}.cr .l{width:104px;margin:0}.cr .ks{margin:0}
-.tri{grid-template-columns:1fr 1fr 1fr}.tri .btn{padding:5px 6px;font-size:15px}
 /* my review dates */
 .cal ol{display:flex;flex-wrap:wrap;gap:6px;padding:16px 12px;margin:0;list-style:none}.cal li{box-sizing:border-box;width:calc((100% - 36px)/7);height:74px;border:2px solid #BBA273;background:#FFFAEA;padding:5px 7px;font:400 15px/19px var(--sans)}.cal b{display:block;font:700 16px/22px var(--sans)}.cal .r{border:3px solid var(--ink);background:#F2CE73;padding:4px 6px}.cal .e{border:3px solid var(--ink);background:#A9483A;color:#FFF6DC;padding:4px 6px}.cal .o{background:#D9CB9E}
 .tp{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tp .q{flex:1 1 auto;width:auto;max-width:100%;min-height:44px;margin:0;padding:6px 10px;text-align:center;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp .btn{flex:1 1 100%}
@@ -168,7 +176,8 @@ main:has(.paper.home) #scene>div{transform:translate(-62px,0) scale(1.155);trans
 .pc{display:none!important}.ph{display:revert}#bg{display:none}body{overflow:hidden}
 #fit{width:var(--W);height:var(--H);overflow:hidden}
 header{height:42px;border-bottom-width:3px;padding:0 6px 0 12px;gap:8px}.logo{font-size:22px;line-height:28px;gap:6px}.logo svg{width:28px;height:24px}#steps{display:none}.nvs{align-self:center;align-items:center;gap:4px}#tut{height:36px;border:2px solid var(--ink)}
-#menu{display:block;width:44px;height:39px;border:0;background:none;padding:9px 10px}#links{display:none}#links.open{display:block;position:absolute;right:6px;top:42px;width:200px;background:#EFE3BF;border:3px solid var(--ink)}#links .nv{width:100%;height:46px;border:0;border-bottom:2px solid #BBA273;background:none;padding:0 16px;font-size:16px}#links .nv[aria-current]{background:#F2CE73}
+#menu{display:block;width:44px;height:39px;border:0;background:none;padding:9px 10px}#links{display:none}#links.open{display:block;position:absolute;right:6px;top:42px;width:200px;background:#EFE3BF;border:3px solid var(--ink)}#links .nv{width:100%;height:46px;border:0;border-bottom:2px solid #BBA273;background:none;padding:0 16px;font-size:16px}#links .nv[aria-current]{background:#F2CE73}#links #navSet span{position:static;width:auto;height:auto;clip:auto}
+.sgrid{grid-template-columns:128px minmax(0,1fr);gap:10px;margin-top:8px}#spane{min-height:0}.stabs{gap:6px}.stabs button{min-height:42px;margin-right:6px;padding:4px 8px;font-size:15px}.srow{min-height:48px;font-size:15px;line-height:19px}.danger{margin-top:10px}.keys{display:none}
 #progwrap{display:flex;align-items:center;gap:10px;position:absolute;z-index:7;left:168px;right:152px;top:0;height:39px;color:#F6EDCF}#back{flex:none;margin:0;min-height:36px;padding:2px 10px;font-size:14px;border-width:2px}#progwrap .l{flex:none;font-size:14px;line-height:20px}#progbar{flex:1;height:7px;background:#8A6A4C;position:relative}#progbar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 4px),#3D2C20 calc(20% - 4px) 20%)}#prog{display:block;height:100%;background:#D9A74C}
 /* the board on the left, the paper on the right, Bob below: only the board and the paper scroll */
 main{height:calc(var(--H) - 42px)}#app{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,47fr) minmax(0,53fr)}
@@ -189,7 +198,7 @@ textarea,input[type=text]{font-size:16px;line-height:22px;padding:7px 10px;margi
 .home .go{width:220px;min-height:46px;padding:4px 10px;font-size:18px}main:has(.paper.home) #scene>div{transform:translate(var(--hx2),var(--hy2)) scale(var(--hs2))}
 /* the map: five islands side by side */
 .sc-lake #scene{background:#78AAA6}.isles{width:47%;height:calc(100% - 84px);padding:0 10px;gap:6px}.isles img{width:auto;max-height:86%}.isles.few img{width:auto;max-width:calc(50% - 3px);max-height:calc(50% - 3px)}.pick{margin-top:10px;gap:12px}.pick .isleb{width:84px;height:62px;padding:2px}.pick .isleb img{width:74px;height:53px}.shut.big.up{padding:4px 10px}.shut.up svg{width:28px;height:28px}.shut.up .smp{margin-top:8px}.shut.big.up>p{margin:4px 0 0!important}.shut.big.up>.smp{margin-top:8px!important}.shut.up .go{width:190px}.shut.up p{margin-top:4px}.shut.up .go{min-width:0;min-height:46px;padding:4px 16px;font-size:16px}.undo{margin-top:10px;padding-top:2px}.undo button{font-size:15px}.track,.pan{height:100%}.pan{width:var(--W)}.pan>.sea{position:absolute;left:0;top:0;width:1280px;height:736px;transform:scale(var(--ls));transform-origin:0 0}.mapui{position:relative;grid-area:1/1/2/3;overflow:hidden}#mapbox{grid-area:2/1/3/3}
-.mapt{left:12px;top:8px;padding:0 10px 2px;font-size:22px;line-height:28px;border-width:2px}.sc-lake #reset{right:12px;top:8px;min-height:36px;padding:2px 10px;font-size:14px;border-width:2px}.slide{top:8px;min-height:36px;padding:2px 12px;font-size:15px}#sl{left:150px!important}#sr{right:190px!important}
+.mapt{left:12px;top:8px;padding:0 10px 2px;font-size:22px;line-height:28px;border-width:2px}.slide{top:8px;min-height:36px;padding:2px 12px;font-size:15px}#sl{left:150px!important}#sr{right:190px!important}
 #app .row5{position:absolute;inset:50px 6px max(6px,calc((var(--H) - 430px)*.4));display:flex;justify-content:center;align-items:flex-end;gap:4px;height:auto}.row5 .isl,.row5 .isl.set{position:relative;left:auto!important;top:auto!important;flex:0 1 172px;min-width:0;width:auto;height:100%;display:flex;flex-direction:column;justify-content:flex-end}.row5 .isl img{display:block;width:100%;height:auto;flex:0 1 auto;min-height:0;object-fit:contain;object-position:50% 100%;margin:0 0 -6px}.row5 .isl:nth-child(even){padding-bottom:16px}.row5 #house{flex-grow:.2}
 .lab{flex:none;border-width:3px;padding:3px 4px 5px;font-size:13px;line-height:17px}.lab b,.lab.two2 b{font-size:15px;line-height:19px}
 /* tables, tags, notes */
@@ -200,7 +209,7 @@ textarea,input[type=text]{font-size:16px;line-height:22px;padding:7px 10px;margi
 .desks{height:118px;overflow:hidden;position:relative;border-bottom:3px solid var(--ink);margin:12px -14px 0!important}.desks img{position:absolute;left:-10px;top:-214px;width:672px;height:386px;max-width:none}
 .pp{padding:8px 12px 10px;font-size:16px;line-height:22px}.wrap table{font-size:13px}.trio+p[aria-live]:empty{display:none}.wrap th:first-child{width:40%}
 #scene .shed{display:none}.sc-icy .board,.sc-night .board{--bt:calc(-105px*var(--bs))}.band{position:relative;height:var(--bh);overflow:hidden;border-bottom:3px solid var(--ink)}.band>div{position:absolute;left:0;top:var(--bt);width:1280px;height:736px;transform:scale(var(--bs));transform-origin:0 0}.band>div>img{position:absolute;left:0;top:0;width:1280px;height:736px;max-width:none}.band .shed{top:302px;width:240px;margin-left:-55px;font-size:30px;line-height:40px;border-width:5px}
-.cr{flex-wrap:wrap;margin-top:6px;gap:4px 8px}.cr .l{width:88px}.duo>div{padding:6px 8px 8px}.duo p{font-size:15px;line-height:19px}.tri{grid-template-columns:1fr 1fr}.tri #copy{grid-column:1/-1}
+.cr{flex-wrap:wrap;margin-top:6px;gap:4px 8px}.cr .l{width:88px}.duo>div{padding:6px 8px 8px}.duo p{font-size:15px;line-height:19px}
 .cal ol{gap:3px;padding:8px 6px}.cal li,.cal .r,.cal .e{width:calc((100% - 18px)/7);height:46px;padding:2px 0;text-align:center;font-size:12px;line-height:14px}.cal b{font-size:14px;line-height:17px}
 #pop>div{left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 20px));max-height:calc(100% - 14px);padding:14px 20px 16px}#pop .sure,#pop .ansp{width:min(480px,calc(100% - 20px))}#pop h2{font-size:23px;line-height:28px}#pop p{margin-top:5px}.ansp .code{font-size:16px}#pop .hint,#pop .go{min-height:44px;font-size:16px}#pop .two{margin-top:12px}.tl li{margin-top:8px;font-size:15px;line-height:20px}.tl li>span{width:28px;height:28px;font-size:15px;line-height:22px}
 #pop .tutp:has(.pic){display:grid;grid-template-columns:46% 1fr;gap:0 14px;align-items:center}.tutp:has(.pic)>.hdr,.tutp:has(.pic)>.foot{grid-column:1/-1}.pic{height:148px;margin-top:8px}#pop .foot{margin-top:8px}#pop .foot .go,#pop .foot .btn{min-width:90px;min-height:44px}
@@ -250,7 +259,7 @@ textarea,input[type=text]{font-size:16px;line-height:22px;padding:7px 10px;margi
 <button class="logo" id="navHome"><svg width="38" height="32" viewBox="0 0 52 44" aria-hidden="true"><path d="M26 12C18 6 10 7 4 9V38C12 35 20 36 26 40C32 36 40 35 48 38V9C42 7 34 6 26 12ZM26 12V40" fill="none" stroke="#F6EDCF" stroke-width="3" stroke-linejoin="round"/><path d="M27 9q0 -8 9 -7q0 8 -9 7Z" fill="#93AE5E"/></svg>RememberEd</button>
 <button class="btn" id="back" hidden><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M8 2L2 8L8 14M2 8H17" fill="none" stroke="#17130F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
 <div id="steps" role="group" aria-label="Steps of the case"></div>
-<div class="nvs"><nav id="links" aria-label="Main"><button class="nv" id="navMap">Island Map</button><button class="nv" id="navCard">My Journal</button><button class="nv" id="navHouse">Bob’s Home</button></nav><button class="nv" id="tut">Tutorial</button><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3H22M2 10H22M2 17H22" stroke="#F6EDCF" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+<div class="nvs"><nav id="links" aria-label="Main"><button class="nv" id="navMap">Island Map</button><button class="nv" id="navCard">My Journal</button><button class="nv" id="navHouse">Bob’s Home</button></nav><button class="nv" id="tut">Tutorial</button><button class="nv" id="navSet" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L13.6 4.8L16.3 4L16.9 6.8L19.7 7.4L18.9 10.1L21.2 12L18.9 13.9L19.7 16.6L16.9 17.2L16.3 20L13.6 19.2L12 21.5L10.4 19.2L7.7 20L7.1 17.2L4.3 16.6L5.1 13.9L2.8 12L5.1 10.1L4.3 7.4L7.1 6.8L7.7 4L10.4 4.8Z" fill="none" stroke="#17130F" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="#17130F" stroke-width="2.2"/></svg><span>Settings</span></button><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3H22M2 10H22M2 17H22" stroke="#F6EDCF" stroke-width="3" stroke-linecap="round"/></svg></button></div>
 </header>
 <div id="progwrap" hidden><p class="l" id="progt"></p><div id="progbar"><i id="prog" style="width:0"></i></div></div>
 </div>
@@ -259,7 +268,7 @@ textarea,input[type=text]{font-size:16px;line-height:22px;padding:7px 10px;margi
 <script>
 "use strict";
 const KEY="remembered-v1";
-const fresh=()=>({step:"home",pre:{},guess:"",clues:[],diag:null,conf:0,text:"",how:"",base:"",key:"",explain:false,apply:false,remember:false,tries:{teach:0,apply:0,remember:0},log:[]});
+const fresh=()=>({step:"home",pre:{},guess:"",clues:[],diag:null,conf:0,text:"",how:"",base:"",key:"",explain:false,apply:false,remember:false,tries:{teach:0,apply:0,remember:0},log:[],set:{}});
 /* a damaged part of the saved data goes back to its starting value, so the page still opens */
 function repair(s){const f=fresh(),kind=x=>Array.isArray(x)?"list":x===null?"null":typeof x;
   for(const k in f)if(f[k]!==null&&kind(s[k])!==kind(f[k]))s[k]=f[k];
@@ -393,7 +402,7 @@ function showAnswer([a,why,from]){pop("ansp",`<h2 id=poph>The answer</h2><p clas
 const MORE=" Stuck? Press “Show hint”.";
 const NOTEHELP=["Upload my notes",["Check the yellow box first: up to 20 MB, PDF, JPG or PNG, and no password. Then press “Choose a file”.","While Bob reads, you can name your notes and choose a look for their island. If she can’t read a page, add a clearer photo or go on without it.","Follow Bob’s roadmap or pick any topic. Then choose how to study: Recall, Put in order or Teach Bob."]];
 const CASEHELP=["Investigate",["You can ask three questions. Pick the ones that really help.","Each answer is marked in the tables on the left.","Press “I know what happened” and choose the cause."+MORE]];
-const TUT={home:["Home",["This is the start. Bob knows nothing yet, and you teach her.","Press “Go to the islands”. You can upload your own notes there, or try a demo subject.","The tabs at the top take you to the map, your journal and Bob’s Home at any time."]],
+const TUT={home:["Home",["This is the start. Bob knows nothing yet, and you teach her.","Press “Go to the islands”. You can upload your own notes there, or try a demo subject.","The tabs at the top take you to the map, your journal and Bob’s Home at any time. The gear opens Settings: your saved progress, Reset and the credits."]],
 map:["The island map",["To use your own notes, click on the book island, “Upload my notes”.","To try the game first, click on the Data Wrangling or Plants island. These are the demo subjects.","Bob’s Home shows how her roof is doing. My mix-ups shows what you got wrong, so you can practise it."]],
 house:["Bob’s Home",["Holes in the roof mean you haven’t shown yet that you can explain and use an idea.","Press “Start studying” and pick any island, your own notes or a demo. Teach Bob from memory and use the idea somewhere new, and the roof is repaired. “Go inside” opens her memory palace.","When a roof plate slips, it is time to review. Press the button beside Bob."]],
 nhall:["Memory palace",["This is the hall in Bob’s house. There is one door for each set of notes, and one for each demo.","Pick a door and open it. Behind it, every topic has its own room. When there are many doors, slide the wall or press the arrows.","In a room you put your cards on Bob’s things. Then you walk past them and remember."]],
@@ -431,6 +440,30 @@ function tutorial(i){const from=popFrom;
   else{const[t,x,p]=TFULL[i],end=i===TFULL.length-1;pop("tutp",popHead(`Full tutorial, ${i+1} of ${TFULL.length}`,t)+`<div class="pic${p==="isl-data"?" sea":""}"><img src="art/${p}.webp" alt="">${p==="isl-data"?`<img src="art/isl-plant-1.webp" alt="">`:""}</div><p style="min-height:81px;margin-top:12px">${phone()?x.replaceAll("Click on","Tap"):x}</p><div class=foot><div class=dots aria-hidden=true>${TFULL.map((_,k)=>`<i${k<=i?" class=f":""}></i>`).join("")}</div><button class=btn id=tb>Back</button><button class=go data-first id=tn>${end?"Got it":"Next"}</button></div>`);
     on("tb",()=>tutorial(i?i-1:undefined));on("tn",()=>end?closePop():tutorial(i+1))}
   if(from&&from.isConnected)popFrom=from;on("popx",closePop)}
+
+/* ---------- Settings: one page at a time, as in the options of a game ---------- */
+const reduceOS=matchMedia("(prefers-reduced-motion:reduce)"),calm=()=>!!S.set.calm||reduceOS.matches;
+const CREDITS=[["Fonts","IM Fell DW Pica by Igino Marini. Averia Serif Libre and Averia Sans Libre by Dan Sayers. Courier Prime by the Courier Prime Project Authors. All SIL Open Font License 1.1."],
+ ["PDF files","PDF.js by Mozilla, Apache License 2.0."],["Python","Pyodide, Mozilla Public License 2.0, with pandas, BSD 3-Clause License."],
+ ["Mind maps","Mind Elixir 6.0.4 by DjZhou, MIT License."],["Your notes","Read by Google Gemini, through Google’s Gemini API."],
+ ["Team","(names to add)"],["Art","(who made it: to add)"]];
+function settings(at=0,said=""){const tabs=["My progress","Comfort","About"],row=(l,r)=>`<div class=srow><span>${l}</span>${r}</div>`;
+  pop("setp",`<div class=hdr><h2 id=poph>Settings</h2><button class=btn id=popx>Close</button></div><div class=sgrid><div class=stabs id=stabs role=tablist aria-label="Settings pages" aria-orientation=vertical>${tabs.map((x,i)=>`<button role=tab id=st${i} aria-controls=spane${i===at?" data-first":""}>${x}</button>`).join("")}</div><div id=spane role=tabpanel tabindex=0></div></div><p class=keys aria-hidden=true>Esc close · ← → change page</p>`);
+  const show=t=>{tabs.forEach((_,i)=>{$("st"+i).setAttribute("aria-selected",i===t);$("st"+i).tabIndex=i===t?0:-1});$("spane").setAttribute("aria-labelledby","st"+t);
+    $("spane").innerHTML=[row("Saved in this browser",lost?`<span class="spill no">Can’t be saved</span>`:`<span class=spill><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 8L7 13L16 3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Saved</span>`)
+       +row("Copy my log",`<button class=btn id=copy>Copy</button>`)+`<div id=msg role=status></div><div class=danger>${row("Reset my progress",`<button class="btn red" id=reset>Reset</button>`)}<p>Your notes, cards, mind maps, memory palace and these settings stay.</p></div>`,
+      row("Moving pictures",reduceOS.matches?`<span class=s>Off, because your computer asks for less motion</span>`:`<span class=seg role=group aria-label="Moving pictures">${["On","Off"].map((x,i)=>`<button class=btn id=mv${x} aria-pressed=${!!S.set.calm===!!i}>${x}</button>`).join("")}</span>`)
+       +(kept18()?row("Ask the 18+ question again",`<button class=btn id=ask18>Ask</button>`):"")+`<div id=smsg role=status></div>`,
+      `<p>Made for ConstructEd 2026.</p>${row("Full tutorial",`<button class=btn id=stut>Open</button>`)}<p class=l style="margin-top:12px">Credits</p><dl class=cred>${CREDITS.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`][t];
+    on("copy",async()=>{const t=JSON.stringify(S.log,null,1);try{await navigator.clipboard.writeText(t);$("msg").innerHTML="<p class=s style='margin-top:8px'>Copied. Share it only if you want to.</p>"}catch(e){$("msg").innerHTML=`<p class=s style="margin-top:8px">Copying is blocked here. Select the text and copy it.</p><textarea readonly aria-label="Session log">${esc(t)}</textarea>`}see("#msg")});
+    on("reset",()=>sure("Are you sure?","This clears your answers, your journal and the repairs on my house. It can’t be undone. Your uploaded notes, your own cards, your mind maps, your memory palace and your settings stay.","Keep my progress","Reset everything",()=>{const{notes,ok18,keep18,demos,set}=S;[...(notes||[]),...Object.values(demos||{})].forEach(s=>{s.prog={};Object.values(s.pal||{}).forEach(m=>Object.values(m).forEach(x=>delete x.g))});S=Object.assign(fresh(),{notes,ok18,keep18,set,...(demos?{demos}:{})});S.step="map";mapAt=0;save();again()}));
+    const mv=c=>{S.set.calm=c;save();document.documentElement.classList.toggle("calm",c);show(1);$("mv"+(c?"Off":"On")).focus();$("smsg").innerHTML=`<p class=s>Moving pictures are ${c?"off":"on"}.</p>`};
+    on("mvOn",()=>mv(false));on("mvOff",()=>mv(true));
+    on("ask18",()=>{delete S.keep18;save();render();settings(1,"Done. Bob asks again at your next upload.")});   // render() shuts this box, so it opens again
+    on("stut",()=>tutorial(0))};
+  tabs.forEach((_,i)=>on("st"+i,()=>show(i)));
+  $("stabs").onkeydown=e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const t=(+document.activeElement.id.slice(2)+k+tabs.length)%tabs.length;show(t);$("st"+t).focus()};
+  show(at);if(said)$("smsg").innerHTML=`<p class=s>${said}</p>`;on("popx",closePop)}
 
 /* ---------- things pinned on the board ---------- */
 const name=(n,id="",score="",cls="")=>`<div class="tag ${cls}">${SC.peg}<b>${esc(n)}</b>${esc(id)}<i>${esc(score)}</i></div>`;
@@ -504,9 +537,9 @@ V.map=()=>{scene("lake");mapAt=Math.min(mapAt,mapPages());const ns=allNotes(),h=
     const arrow=(id,t,r)=>`<button class="btn slide" id=${id} style="${r?"right":"left"}:20px">${r?t:""}<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="${r?"M3 3L9 10L3 17":"M9 3L3 10L9 17"}" fill="none" stroke="#17130F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${r?"":t}</button>`;
     $("bits").innerHTML=`<h1 class=mapt>${v?"My notes":"Island map"}</h1>${v?arrow("sl",v===1?"Main islands":"Back"):""}${v<mapPages()?arrow("sr",v?"More":"My notes",1):""}`;
     const say=v?["click on the notes you want to study","Every set of notes has its own island. Add as many as you like.","smile"]:now,tap=x=>phone()?x.replace("click on","tap").replaceAll("Click on","Tap"):x;
-    $("mapbox").innerHTML=bobBox("Do this now: "+tap(say[0]),tap(say[1]),null,"",say[2])+`<button class=btn id=reset>Reset my progress</button>`;
+    $("mapbox").innerHTML=bobBox("Do this now: "+tap(say[0]),tap(say[1]),null,"",say[2]);
     on("sl",()=>{slide(v-1);mark();head()});on("sr",()=>{slide(v+1);mark();head()});
-    on("reset",()=>sure("Are you sure?","This clears your answers, your journal and the repairs on my house. It can’t be undone. Your uploaded notes, your own cards, your mind maps and your memory palace stay.","Keep my progress","Reset everything",()=>{const{notes,ok18,keep18,demos}=S;[...(notes||[]),...Object.values(demos||{})].forEach(s=>{s.prog={};Object.values(s.pal||{}).forEach(m=>Object.values(m).forEach(x=>delete x.g))});S=Object.assign(fresh(),{notes,ok18,keep18,...(demos?{demos}:{})});S.step="map";mapAt=0;save();again()}))};
+  };
   slide(mapAt,true);
   on("start",()=>play());on("plants",()=>play(true));on("preview",()=>go("premember"));on("review",()=>go("remember"));on("house",()=>go("house"));on("stuckbtn",()=>nav("stuck",{back:"map"}));on("mynotes",()=>{if(!ns.length)return go("upload");slide(nd?Math.floor(ns.indexOf(setDue())/perPanel())+1:1);head()});
   pick("set",i=>i<0?go("upload"):openSet(ns[i]))};
@@ -632,7 +665,7 @@ const stamp=(ok,t,x)=>`<div class=ev>${ok?SC.yes:SC.nope}<div><p class=l>${t}</p
 V.card=()=>{const ns=allNotes(),mine=ns.length&&(S.last?S.last==="notes":!(S.tries.teach||S.pre[0]!==undefined||P().pre[0]!==undefined)),pl=!mine&&S.last==="plants",key=pl?"plants":"case",C=pl?P():S,h=C.help||{},due=caseDue(key,C),g=due?2:C.remember?3:C.explain&&C.apply?1:0,half=C.explain&&!C.apply,sim=C.due?" (simulated)":"",tab=mine?2:pl?1:0;
   const tabs=`<div class=ways role=group aria-label="Which card">${["Data Wrangling","Plants",...(ns.length?["My notes"]:[])].map((x,i)=>`<button data-w=${i} aria-pressed="${tab===i}">${x}</button>`).join("")}</div>`;
   const tr=n=>n+(n===1?" try":" tries"),F=C.first||C,x=F.tries.teach+F.tries.apply-2;
-  const buttons=`<div class="two tri"><button class=btn id=dates>My review dates</button><button class=btn id=mix>My mix-ups</button><button class=btn id=copy>Copy my log</button></div><div id=msg role=status></div>`;
+  const buttons=`<div class=two><button class=btn id=dates>My review dates</button><button class=btn id=mix>My mix-ups</button></div>`;
   const left=`<h1>Understanding card</h1>`;
   if(mine){const dueSet=setDue(),n=ns.reduce((a,s)=>a+taught(s),0),all=ns.reduce((a,s)=>a+s.topics.length,0);
     desk("",left+tabs+`<p style="margin-top:12px">You taught Bob ${n} of ${all} topics from your own notes.</p>${ns.map(s=>`<p class=l style="margin-top:12px">${esc(s.name)}</p>${s.topics.map((t,i)=>{const p=s.prog[i],o=p&&p.done;return `<div class="pt${o?" ok":""}"><i role=img aria-label="${o?"Taught":"Not taught yet"}">${TICK}</i><div>${esc(t.name)}${topicDue(p)?": time to teach Bob again":""}</div></div>`}).join("")}`).join("")}${buttons}<p class=s style="margin-top:8px;font-size:15px">Progress stays in this browser only. Notes you upload are read by Google’s AI; RememberEd keeps no copy.</p>`,
@@ -644,7 +677,7 @@ V.card=()=>{const ns=allNotes(),mine=ns.length&&(S.last?S.last==="notes":!(S.tri
      half?["Try the new situation","go"]:[["Go to the case","go"],["Simulate 3 days later","later"],["Review now and repair","review"],["Back to the map","go"]][g],{sc:pl?"icy":"class",art:pl?"":DESKS,lit:pl&&C.explain&&C.apply,t:10,h:582,mood:["think","smile","worry","happy"][g]});
     on("go",()=>go(!half&&g?"map":nextOf(pl)));on("later",()=>{C.due=true;log(pl?"plants-simulate-3-days":"simulate-3-days",true);again()});on("review",()=>go(pl?"premember":"remember"))}
   pick("w",i=>{S.last=["case","plants","notes"][i];save();re(`[data-w="${i}"]`)});on("mix",()=>nav("stuck",{back:"card"}));on("dates",()=>nav("dates",{back:"card"}));
-  on("copy",async()=>{const t=JSON.stringify(S.log,null,1);try{await navigator.clipboard.writeText(t);$("msg").innerHTML="<p class=s style='margin-top:8px'>Copied. Share it only if you want to.</p>"}catch(e){$("msg").innerHTML=`<p class=s style="margin-top:8px">Copying is blocked here. Select the text and copy it.</p><textarea readonly aria-label="Session log">${esc(t)}</textarea>`}see("#msg")})};
+};
 
 /* one chalk mark for each answer that went wrong, counted from the student's own log */
 const MIX=[["d","What the default merge keeps","A row is in the first table but not in the second. If you don’t say how to merge, what happens to it?"],["l","Left or right","Which table comes first in the line? Which table has to stay complete?"],["n","Name or ID","Two people share a name. What is still different for each of them?"],["w","Warmth and light","The lamp stays the same. What does warmth change, then?"]];
@@ -677,7 +710,8 @@ function menuBar(){const st=S.step,plants=S.last==="plants",STEP=plants?PSTEPS:S
   b.hidden=!to;if(to){b.lastChild.textContent=side?to==="map"?"Back to the island map":"Back to my journal":"Back";b.onclick=()=>go(to);phone()?$("progwrap").prepend(b):$("navHome").after(b)}
   $("progt").hidden=$("progbar").hidden=!show;$("progwrap").hidden=!show&&!to;if(show){$("progt").textContent=`Step ${at+1} of 5: ${STEP[at][0]}`;$("prog").style.width=(at+1)*20+"%"}
   for(const[id,s]of[["navMap","map"],["navCard","card"],["navHouse","house"]])st===s||s==="house"&&(st==="nhall"||st==="nroom"||st==="ncard"&&noteSet()?.prog[S.nt]?.form?.at==="room")?$(id).setAttribute("aria-current","page"):$(id).removeAttribute("aria-current");
-  $("links").classList.remove("open");$("menu").setAttribute("aria-expanded","false")}
+  $("links").classList.remove("open");$("menu").setAttribute("aria-expanded","false");
+  phone()?$("links").append($("navSet")):$("tut").after($("navSet"));document.documentElement.classList.toggle("calm",!!S.set.calm)}   // the gear: after Tutorial, on phones a line in the menu
 let drawn="";
 function render(){const same=drawn===S.step+S.nid+S.nt,old=[...document.querySelectorAll("#app .board,#app .in")].map(x=>x.scrollTop),h=document.querySelector("#app h1")?.textContent;closePop();dropMap();keep=()=>{};
   menuBar();(V[S.step]||V.home)();drawn=S.step+S.nid+S.nt;
@@ -942,11 +976,11 @@ V.upload=()=>{
    :`<div class="shut big up"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><path d="M16 6H46L60 20V68H16Z" fill="#F6EDCF" stroke="#17130F" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 6V20H60" fill="#D9CB9E" stroke="#17130F" stroke-width="3.5" stroke-linejoin="round"/><path d="M38 58V32M27 42L38 31L49 42" fill="none" stroke="#A9483A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Your pages will hang here,<br>each with its page number.</p>${pickFile}</div>`,
    `<h1>${e?e[0]:"Upload my notes"}</h1><p>${e?e[1]:"Bob finds topics in your notes, and you teach them to her."}</p>
 <div class=rules><p class=l>Before you choose a file</p><dl><dt>Size</dt><dd>Up to 20 MB</dd><dt>Type</dt><dd>One PDF, or JPG and PNG photos</dd><dt>Length</dt><dd>One chapter or one week works best</dd><dt>Password</dt><dd>None. Bob can’t open locked files</dd></dl></div>
-${kept18()?`<p class=s style="margin-top:12px">You told us that you are 18 or older. Remember: Google’s AI reads these pages, Google may keep them, and people there may look at them. Check that there is nothing private in this file.</p><p><button class=ask18 id=ask18>Ask me with the tick boxes again</button></p>`
+${kept18()?`<p class=s style="margin-top:12px">You told us that you are 18 or older. Remember: Google’s AI reads these pages, Google may keep them, and people there may look at them. Check that there is nothing private in this file. To get the tick boxes back, open Settings.</p>`
 :`${BOX18()}${S.keep18===undefined?`<label class=agree><input type=checkbox id=keep18 ${agree[1]?"checked":""}><span>Optional: don’t ask me again in this browser. I will check every new file for private things myself.</span></label>`:""}`}
 ${e?"":"<p>Every question shows the page it came from. If Bob can’t read a page, she asks you.</p>"}${e&&!bad&&job.files?`<p>${tick("retry","Try the same file again")}</p>`:""}<input type=file id=file accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple hidden>`,
    !may18()?"read the card and tick the box":k==="size"?"choose a smaller file":"choose a file, up to 20 MB",e?e[2]:"I can learn from your own class too. Show me what you are studying.",null,{mood:e?"worry":"smile"});
-  ["ok18","keep18"].forEach((x,i)=>{if($(x))$(x).onchange=e=>{agree[i]=e.target.checked;re("#"+x)}});on("ask18",()=>{delete S.keep18;save();re("#ok18")});
+  ["ok18","keep18"].forEach((x,i)=>{if($(x))$(x).onchange=e=>{agree[i]=e.target.checked;re("#"+x)}});
   on("choose",()=>may18()?$("file").click():$("ok18").focus());on("sample",openSample);on("retry",()=>readNotes(job.files));   // the same file: the student has already said yes to it
 
   $("file").onchange=x=>{if(x.target.files.length)readNotes([...x.target.files])}};
@@ -1125,7 +1159,7 @@ V.nhall=()=>{const L=doorsNow(),k=Math.max(0,L.findIndex(d=>d.id===(N.k||S.nid))
   desk("",`<h1>Memory palace</h1><p>${allNotes().length?"One door for each set of notes, and one for each demo.":"These are the doors of the two demos. Add your notes on the island map, and they get a door too."}</p>${L.map((d,i)=>`<button class="q${onOff(i===k)}" data-s="${i}"><b>${esc(d.name)}</b><small>${sum(d)}</small></button>`).join("")}${link("out","Back outside")}`,"choose a door","Mind your shell, the doors are low!",["Open this door","next"],o);
   $("app").insertAdjacentHTML("afterbegin",`<div class="palo hallp"><div class=wall id=wall tabindex=-1><div style="width:${60+200*L.length}px">${L.map((d,j)=>`<button class="hdoor${j===k?" on":""}" data-o="${j}" style="left:${50+200*j}px" aria-label="Open the door: ${esc(d.name)}"><img src="art/pal-d${j%3}.webp" alt="" draggable=false><img class=i src="art/${d.icon}.webp" alt="" draggable=false><span><b>${esc(d.name)}</b></span></button>`).join("")}</div></div><button class="more l" id=hl></button><button class="more r" id=hr></button></div>`);
   /* the wall slides: arrows, finger, mouse, wheel, or the Tab key. The arrows say how many doors are still hidden */
-  const w=$("wall"),D=[...w.querySelectorAll(".hdoor")],calm=matchMedia("(prefers-reduced-motion:reduce)").matches,to=(x,now)=>w.scrollTo({left:x,behavior:now||calm?"instant":"smooth"});
+  const w=$("wall"),D=[...w.querySelectorAll(".hdoor")],still=calm(),to=(x,now)=>w.scrollTo({left:x,behavior:now||still?"instant":"smooth"});
   const arrows=()=>{if(!w.isConnected)return;N.wall=w.scrollLeft;const a=D.filter(d=>d.offsetLeft+88<w.scrollLeft).length,b=D.filter(d=>d.offsetLeft+88>w.scrollLeft+w.clientWidth).length;
     for(const[id,n,x]of[["hl",a,"← "],["hr",b," →"]]){const e=$(id),tx=`${n} more ${n===1?"door":"doors"}`;e.hidden=!n;if(e.dataset.n!==String(n)){e.dataset.n=n;e.textContent=id==="hl"?x+tx:tx+x}}};
   const d=D[k],x0=N.wall??0;to(x0,true);if(d.offsetLeft<x0)to(d.offsetLeft-50,N.wall===undefined);else if(d.offsetLeft+190>x0+w.clientWidth)to(d.offsetLeft+190-w.clientWidth+(k<L.length-1?60:0),N.wall===undefined);
@@ -1370,7 +1404,7 @@ ${N.told?`<hr><div class=hb><p class=l>What Bob heard in your words</p>${pts.map
 
 $("navHome").onclick=()=>go("home");$("navMap").onclick=()=>go("map");$("navCard").onclick=()=>go("card");$("navHouse").onclick=()=>go("house");
 ["navMap","navCard","navHouse"].forEach((x,i)=>$(x).insertAdjacentHTML("afterbegin",SC.nav[i]));$("tut").insertAdjacentHTML("afterbegin",SC.q);
-$("tut").onclick=()=>tutorial();$("menu").onclick=()=>$("menu").setAttribute("aria-expanded",$("links").classList.toggle("open"));
+$("tut").onclick=()=>tutorial();$("navSet").onclick=()=>settings();$("menu").onclick=()=>$("menu").setAttribute("aria-expanded",$("links").classList.toggle("open"));
 fit();mark("replace");
 try{render()}catch(e){console.error(e.name);go("home")}   // damaged saved data that cannot be drawn
 </script>

@@ -23,7 +23,7 @@ Own notes are the main feature. Data Wrangling and Plants are demos that work wi
 | `home` | Reads what the game is | `map` |
 | `map` | Picks an island. With saved notes, the map slides to one island per set | the next real step of that island |
 | `house` | Sees the roof: damaged, repaired or cracked | the review if due, a half-finished new situation, or `map` |
-| `card` (My Journal) | Sees three stamps, and how sure they felt against what they showed | next step, `dates`, `stuck`, copy log |
+| `card` (My Journal) | Sees three stamps, and how sure they felt against what they showed | next step, `dates`, `stuck` |
 | `dates` | Moves review dates, adds an exam date | back to where it was opened |
 | `stuck` (My mix-ups) | Sees one mark for each of their own wrong answers, practises one | the step that trains it |
 
@@ -59,14 +59,15 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` drops anything without a real quote -> saved in `S.notes`. After that AI is used only by Ask Bob: the question, the topic's page text and Bob's questions -> `POST /api/notes-ask` -> Gemini -> `judge()` keeps an answer only if its quote is on a page.
 
 ## Branches and errors
-- The top bar is always there: home, Island Map, My Journal, Bob's Home, Tutorial.
-- Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. The top bar has Back, the step, Tutorial and a menu for the other pages. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
+- The top bar is always there: home, Island Map, My Journal, Bob's Home, Tutorial, and the gear for Settings.
+- Settings (`settings()`, a pop-up with three pages): **My progress** (Saved or Can’t be saved, Copy my log, Reset my progress), **Comfort** (Moving pictures On or Off, saved in `S.set.calm`; the computer’s own reduced-motion setting always wins; “Ask the 18+ question again” only when that answer is remembered), **About** (Full tutorial, credits). Arrow keys change the page, Escape closes.
+- Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. The top bar has Back, the step, Tutorial and a menu for the other pages and Settings. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
 - A half-finished demo goes on where the student stopped, from the map, My Journal and My mix-ups (`nextOf()`). A finished one starts again at the basics check.
 - After a click, the result scrolls into view inside the board or the card (`see()`).
 - Refresh or reopen: resume from the saved page. A damaged part of the save goes back to its starting value. If the page still cannot be drawn, the first page opens.
 - Browser storage full or blocked: saved without the small page pictures if that helps. If not, a pop-up says once that progress can't be saved, and the game goes on.
 - Text boxes stop at 2000 characters.
-- Reset my progress: asks first, clears answers and repairs, keeps uploaded notes.
+- Reset my progress (in Settings): asks first, clears answers and repairs, keeps uploaded notes, cards, mind maps, the memory palace and the settings.
 - Hints: three levels. Show answer asks first and is noted on the card.
 - Wrong rule: show the result, Bob names the problem, link to the pandas docs.
 - pandas fails or takes over 25 s: imitated merge, labelled. After one long wait, later tries do not wait again; real pandas is used as soon as it is ready.

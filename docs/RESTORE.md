@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 27 Dec | "Add Settings" | Gear `#navSet` after Tutorial (in the ☰ menu on phones) opens `settings()`. `#reset` left the map and `#copy` left My Journal for Settings; the 18+ button `#ask18` left the upload page for Settings. New saved field `set` (`set.calm` for Moving pictures, class `calm` on `<html>`); older saved data opens with `set:{}`. Tests: `open_settings()` and the settings checks in `tests/test_pages.py` |
 | 27 Dec | "Keep the palace inside Bob's house" | Demo doors are always open; "Add my own card" from a room is written in that room (`roomLook()`); the room no longer links back to the study page |
 | 27 Dec | "Fix memory palace, add demo doors" | Eight palace bugs (double click, old ticks, place of an own card, drafts, score with two tabs, walk after a refresh, long words, back link); sliding wall in `V.nhall`; rooms for the two demos (`DEMOS`, `demoOf()`). The words of two book pages moved to `MERGES` and `GAIN`, unchanged. New saved field `demos` |
 | 27 Dec | "Add memory palace" | New pages `V.nhall` and `V.nroom`, 11 pictures `art/pal-*.webp`, button “Go inside” in `V.house`, link “Remember it in Bob’s memory palace” in `V.notes`, the way back to a room in `V.ncard`, scene kind `pal`. New saved fields `pal` and `room` in each set of notes; older notes open as before. Tests: `palace()` in `tests/test_pages.py` |

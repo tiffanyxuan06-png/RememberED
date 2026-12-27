@@ -17,6 +17,12 @@ PLANTS = dict(pre={'0': 0, '1': 2}, guess='g', locked=True, clues=[2], diag=None
 ON_SCREEN = """s=>{const e=[...document.querySelectorAll(s)].at(-1);if(!e)return false;const r=e.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!x&&(e.contains(x)||x.contains(e)&&x.closest('.board,.in')===e.closest('.board,.in'))}"""
 failed = []
 
+def open_settings(pg, tab=0):
+    """the gear: after Tutorial, on phones a line in the menu (☰)"""
+    if not pg.is_visible('#navSet'): pg.click('#menu')
+    pg.click('#navSet')
+    if tab: pg.click(f'#st{tab}')
+
 def run(browser, size):
     def check(name, ok):
         print(('PASS ' if ok else 'FAIL ') + f'[{size[0]}] ' + name)
@@ -96,7 +102,7 @@ def run(browser, size):
     pg.click('#run'); pg.click('[data-f=a][data-v=same]'); pg.click('#run')
     seen('plants: Bob\'s wrong sentence', '#cat [data-c="2"]'); pg.click('#cat button >> nth=0'); seen('plants: answer to the sentence picked', '#cat+p')
     start(step='card', explain=True, apply=True, last='case')
-    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
+    ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true})}"); open_settings(pg); pg.click('#copy'); pg.wait_for_selector('#msg p'); seen('log copied', '#msg p')
     ev("()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject()},configurable:true})}"); pg.click('#copy'); pg.wait_for_selector('#msg textarea'); seen('copying blocked: the log as text', '#msg textarea')
 
     # "The answer" for Say why: the bold text alone gets all three ticks from Bob's own judging, and does not give away the rule
@@ -194,9 +200,10 @@ def run(browser, size):
     upload(); pg.click('#stop'); check('18+: only box 1 ticked: box 2 is gone, box 1 is asked again', boxes() == 'ok18' and not pg.is_checked('#ok18') and not ready())
     pg.check('#ok18'); upload(); pg.click('#stop'); check('18+: asked again for every upload', boxes() == 'ok18' and not ready())
     pg.check('#ok18'); upload(True); check('18+: the same file can be sent again without a new tick', not pg.is_checked('#ok18')); n18 = ev('sent'); pg.click('#retry'); pg.wait_for_function('n=>window.sent>n', arg=n18); pg.wait_for_selector('#retry')
-    new18(); pg.check('#ok18'); pg.check('#keep18'); upload(); pg.click('#stop'); check('18+: both ticked: no boxes, a reminder, ready', boxes() == 'ask18' and ready() and 'nothing private' in pg.inner_text('.in'))
-    pg.reload(); ev("nav('upload')"); check('18+: remembered after a reload', boxes() == 'ask18' and ready())
-    pg.click('#ask18'); check('18+: the student can get the boxes back', boxes() == 'ok18,keep18' and not ready())
+    new18(); pg.check('#ok18'); pg.check('#keep18'); upload(); pg.click('#stop'); check('18+: both ticked: no boxes, a reminder, ready', boxes() == '' and ready() and 'nothing private' in pg.inner_text('.in') and 'open Settings' in pg.inner_text('.in'))
+    pg.reload(); ev("nav('upload')"); check('18+: remembered after a reload', boxes() == '' and ready())
+    open_settings(pg, 1); pg.click('#ask18'); gone = pg.locator('#ask18').count() == 0; pg.click('#popx'); check('18+: the student can get the boxes back in Settings', gone and boxes() == 'ok18,keep18' and not ready())
+    open_settings(pg, 1); check('18+: Settings asks again only when the answer is remembered', pg.locator('#ask18').count() == 0); pg.click('#popx')
     new18(ok18=True); check('18+: a tick from before this change is asked once more', boxes() == 'ok18,keep18' and not ready()); ev('job=null')
 
     # Recall, both ways: "Not yet" comes back once, and Bob only promises that when it is true
@@ -246,8 +253,19 @@ def run(browser, size):
 
     # reset: asks first, clears the answers, keeps the notes
     sample('map'); ev("()=>{S.explain=true;S.exam=1;S.dates={case:[1,2,3]};S.notes[0].prog[0]={got:{},done:1};go('map')}")
-    pg.click('#reset'); pg.click('#popno'); kept = ev('S.explain'); pg.click('#reset'); pg.click('#popyes'); pg.reload()
+    open_settings(pg); pg.click('#reset'); pg.click('#popno'); kept = ev('S.explain'); open_settings(pg); pg.click('#reset'); pg.click('#popyes'); pg.reload()
     check('reset asks first, keeps the notes', kept and ev('!S.explain&&!S.exam&&!S.dates&&S.notes.length===1&&!Object.keys(S.notes[0].prog).length'))
+
+    # settings: Moving pictures stays after a reload, Reset keeps it, the computer's own setting wins, old saved data still opens
+    pg.emulate_media(reduced_motion='no-preference'); start(step='map'); open_settings(pg, 1); pg.click('#mvOff'); pg.reload()
+    a = ev("S.set.calm===true&&document.documentElement.classList.contains('calm')"); open_settings(pg, 1); b = pg.get_attribute('#mvOff', 'aria-pressed') == 'true'; pg.click('#popx')
+    open_settings(pg); pg.click('#reset'); pg.click('#popyes'); kept_set = ev('S.set.calm===true')
+    pg.emulate_media(reduced_motion='reduce'); open_settings(pg, 1); d = pg.locator('#mvOn').count() == 0 and 'less motion' in pg.inner_text('#spane'); pg.click('#popx')
+    ev("()=>{const s=JSON.parse(localStorage.getItem(KEY));delete s.set;localStorage.setItem(KEY,JSON.stringify(s))}"); pg.reload(); e = ev('JSON.stringify(S.set)') == '{}' and ev('S.step') == 'map'
+    check('settings: Moving pictures stays off after a reload, Reset keeps it, the computer wins, old data opens', [a, b, kept_set, d, e] == [True] * 5 or print([a, b, kept_set, d, e]))
+    open_settings(pg); pg.keyboard.press('ArrowDown'); k1 = ev('document.activeElement.id') == 'st1' and pg.get_attribute('#st1', 'aria-selected') == 'true'; pg.keyboard.press('ArrowUp'); pg.keyboard.press('ArrowUp'); k2 = ev('document.activeElement.id') == 'st2' and 'Credits' in pg.inner_text('#spane')
+    pg.keyboard.press('Escape'); check('settings: arrow keys change the page, Escape closes', k1 and k2 and pg.locator('#pop').count() == 0)
+    ev('lost=1'); open_settings(pg); check('settings: says when the browser cannot save', 'Can’t be saved' in pg.inner_text('#spane')); pg.click('#popx'); ev('lost=0')
 
     # naming the notes while Bob opens the file must not be interrupted. The upload itself never leaves the page
     ev("""()=>{window.fetch=()=>new Promise(()=>{});S.ok18=true;nav('upload');readNotes([new File(['x'],'week 3.png',{type:'image/png'})],[{n:1,text:'x',draw:()=>new Promise(r=>window.giveThumb=()=>r('data:image/jpeg;base64,'))}])}""")
@@ -398,7 +416,7 @@ def rest(browser, size):
         pg.go_back(); at.append(pg.locator('[data-m]').count()); pg.go_back(); at.append(pg.locator('.road').count()); pg.go_back(); return at + [ev('S.step')] == ['nteach', 3, 1, 'map']
     step('Back in own notes: teach, ways to study, roadmap, map', back_notes)
     def back_shut():
-        start(step='map', **CASE); pg.click('#start'); pg.wait_for_function("()=>S.step==='teach'"); ev("go('map')"); pg.click('#reset'); pg.locator('#pop button').last.click(); pg.go_back(); pg.go_back(); return ev('S.step') in ('map', 'home') and pg.locator('#start').count() == 1
+        start(step='map', **CASE); pg.click('#start'); pg.wait_for_function("()=>S.step==='teach'"); ev("go('map')"); open_settings(pg); pg.click('#reset'); pg.locator('#pop button').last.click(); pg.go_back(); pg.go_back(); return ev('S.step') in ('map', 'home') and pg.locator('#start').count() == 1
     step('Back after Reset does not open a closed step', back_shut)
 
     # 7: play again is a fresh game, and nothing earned is lost
@@ -520,7 +538,7 @@ def cards(browser, size):
         ev("()=>{S=fresh();N={};S.notes=JSON.parse(JSON.stringify([{id:'n1',name:'Old',theme:'',pages:[{n:1},{n:2}],topics:SAMPLE.slice(0,1),prog:{0:{got:{0:0,2:1},order:false,at:0,done:0}}}]));S.nid='n1';S.nt=0;save()}"); pg.reload(); ev("nav('notes',{nid:'n1',nt:0});study()"); a = 'Done 2 of 3' in app(); ev("nav('nrecall')"); ev('t=>{const q=S.notes[0].topics[0].recall[0];delete q.answer;render()}'); pg.click('#card'); return a and 'Mean: add all the values' in app() and '“' not in pg.inner_text('#card')
     step('old saved notes still open, with their marks', old)
     def reset():
-        fresh(); add('A?', 'One'); rate(0); ev("go('map')"); pg.click('#reset'); pg.locator('#pop button').last.click(); return ev("deckOf(S.notes[0],0).length===4&&!Object.keys(S.notes[0].prog).length")
+        fresh(); add('A?', 'One'); rate(0); ev("go('map')"); open_settings(pg); pg.click('#reset'); pg.locator('#pop button').last.click(); return ev("deckOf(S.notes[0],0).length===4&&!Object.keys(S.notes[0].prog).length")
     step('Reset clears the marks and keeps the cards', reset)
     def no_room():
         fresh(); ev("()=>{const p=Storage.prototype;window.put=p.setItem;p.setItem=()=>{throw new Error('full')}}"); pg.click('#add'); told = "can’t be saved" in pg.inner_text('#pop'); pg.click('#popno'); write('A?', 'One'); ok = len(deck()) == 4; ev('()=>{Storage.prototype.setItem=window.put;lost=0}'); return told and ok
@@ -687,7 +705,7 @@ def mind_map(browser, size):
         t = tree()['0']; add('t0', 'new'); return [t, tree()['0']] == [['good'], ['good', 'new']] or [t, tree()]
     step('old notes and a damaged map still open', old)
     def reset():
-        ev("go('map')"); pg.click('#reset'); pg.locator('#pop button').last.click(); return ev("mapOf(S.notes[0]).kids[0].length===2")
+        ev("go('map')"); open_settings(pg); pg.click('#reset'); pg.locator('#pop button').last.click(); return ev("mapOf(S.notes[0]).kids[0].length===2")
     step('Reset keeps the map', reset)
     def no_room():
         fresh(); ev("()=>{const p=Storage.prototype;window.put=p.setItem;p.setItem=()=>{throw new Error('full')}}"); add('t0', 'kept'); told = "can’t be saved" in pg.inner_text('#pop'); pg.click('#popno'); add('t0', 'two'); ok = tree()['0'] == ['kept', 'two']; ev('()=>{Storage.prototype.setItem=window.put;lost=0}'); return told and ok
@@ -774,7 +792,7 @@ def palace(browser, size):
             total = ev("DEMOS[%r].topics.reduce((a,x)=>a+x.recall.length,0)" % id); a = f'3 rooms, {total} of {total} cards remembered' in paper(); pg.reload(); b = f'{total} of {total}' in paper(); raw = ev("JSON.stringify(JSON.parse(localStorage.getItem(KEY)).demos)")
             pg.locator('.hdoor', has_text=titles[0]).click(); c('[data-p="4"]'); d = 'have a place' in paper() and fits(); c('#next'); e = h1()
             same = before == ev("JSON.stringify([S.pre,S.log,S.pl||0,S.explain])") and roof == ev('hz()') and ev('S.notes||[]').__len__() == 0
-            ev("go('map')"); c('#reset'); c('#popyes'); ev("go('nhall')"); shut = pg.locator('.hdoor').count(); g = ev("Object.values(S.demos[%r].pal).flatMap(m=>Object.values(m)).every(x=>x.w&&!x.g)" % id)
+            ev("go('map')"); open_settings(pg); c('#reset'); c('#popyes'); ev("go('nhall')"); shut = pg.locator('.hdoor').count(); g = ev("Object.values(S.demos[%r].pal).flatMap(m=>Object.values(m)).every(x=>x.w&&!x.g)" % id)
             return out + [a, b, 'recall' not in raw, d, e, same, shut, g] == [True] * 3 + [True, True, True, True, 'Living room', True, 2, True] or out + [a, b, raw[:80], d, e, same, shut, g]
         return f
     step('Data Wrangling has a door and 3 rooms, with cards from the case', demo('case', '', ['Data Wrangling']))
@@ -843,7 +861,7 @@ def palace(browser, size):
         ev("()=>{S=fresh();N={};openSample();S.nt=1;study()}"); a = pg.locator('[data-m]').count(); c('#toroom'); b = [h1(), pg.locator('#ways').count()]; c('#hall'); d = h1(); pg.go_back(); pg.go_back(); return [a, b, d, h1()] == [3, ['Kitchen', 0], 'Memory palace', 'How do you want to study?'] or [a, b, d, h1()]
     step('from “How do you want to study?” straight to the room, then the links stay in the palace', ways)
     def reset():
-        room(0, "S.notes[0].pal={0:{0:{c:0,w:'keep',g:wordsKey(deckOf(S.notes[0],0)[0])}}};S.explain=S.apply=true"); a = ev('hz()'); ev("go('map')"); c('#reset'); c('#popyes'); return [a, pal()] == ['f', {'0': {'c': 0, 'w': 'keep'}}] or [a, pal()]
+        room(0, "S.notes[0].pal={0:{0:{c:0,w:'keep',g:wordsKey(deckOf(S.notes[0],0)[0])}}};S.explain=S.apply=true"); a = ev('hz()'); ev("go('map')"); open_settings(pg); c('#reset'); c('#popyes'); return [a, pal()] == ['f', {'0': {'c': 0, 'w': 'keep'}}] or [a, pal()]
     step('Reset keeps the cards and stories, and takes the ticks away', reset)
     def roof():
         room(0, TWO); a = ev('hz()'); c('#next'); [(c('#next'), c('#yes')) for _ in range(2)]; return [a, ev('hz()'), ev('!!progOf(S.notes[0],0).done')] == ['b', 'b', False]
