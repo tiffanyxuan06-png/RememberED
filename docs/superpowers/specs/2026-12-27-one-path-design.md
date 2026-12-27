@@ -176,7 +176,7 @@ After each part, run at the same time: `test_flow.py`, `test_pages.py --size 128
 - The furniture is cut from our own room pictures (`furniture.py`). Limit: 5 things. Later topics are only in the journal.
 
 ## Version 5 (Tiffany, 27 Dec): Settings, sound and Look back
-- **Settings is a study corner** with three pages of one size. "Sound and motion" opens first: 3 songs as records, 5 study sounds as round windows that move when they play, volumes, button and answer sounds, moving pictures. Bob listens. "My progress" shows her house, Saved, Copy my log and a quiet Reset (it was a big red box on the first page). "About": tutorial and credits.
+- **Settings is a study corner** with three pages of one size. "Sound and motion" opens first: 3 songs as records, 5 study sounds as round windows that move when they play, volumes, button and answer sounds, moving pictures. Bob listens. "My progress" shows her house, Saved and a quiet Reset (it was a big red box on the first page). "About": tutorial and credits.
 - **Sound** comes from yj's `prompts/sounds`. Until now it was only files and a prompt: no sound was in the game. `sound.js` has the player with four changes: fade in and out, Mute, `library` and `forest` louder (they were 2 to 6 dB quieter than the others), first volumes 50 and 60 (30 and 40 were very hard to hear).
 - Music and study sounds are off at first. Nothing plays or loads before the first click.
 - **Mute while studying**: Settings is hidden there, so a small button shows when music or a study sound is on.
@@ -210,7 +210,7 @@ This replaces what older versions say about the start page, "My mix-ups" on the 
 - **Bob's house on the map**: the picture can be clicked too (before: only its label, on computers).
 - **My journal** is an island (picture `isl-notes-1.webp`) in the place of My mix-ups. Inside: the book "My journey", the book "My mix-ups", and a calendar for "My review dates" with a turtle for a review and a flag for the exam.
 - **One way back**: only the button at the top left. "Back" goes to the page it was opened from, "Exit" goes to the map. "Back to my journal", "Back to the island map", "My notes" (on the roadmap) and "I'm done looking back" are gone.
-- **Copy my log** is for our user test. Now in Settings, About: "Helping us test? Copy my answers".
+- **Copy my log** is gone. It was removed from Settings on 28 Dec.
 - **In the real game**: rule 6 in `AGENTS.md` says "No login"; it needs a line for nicknames. Progress saved before there were names goes to the first nickname that is typed. Keep `remembered-v1` for the player who is in. Uploaded notes hold pictures, so test two accounts with real PDFs for room in the browser.
 
 ## Version 8 (Tiffany, 27 Dec: "My journal is a bit weird")

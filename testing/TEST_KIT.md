@@ -8,7 +8,7 @@ RememberEd is a student project for the ConstructEd 2026 competition. We are tes
 
 - You must be 18 or over and a university or college student.
 - Taking part is your choice. You can skip a question or stop at any time, without giving a reason.
-- We record your answers, your 1 to 5 rating, where you got stuck and what you say about the game. At the end we ask for the game's log, which holds what you typed in it. You can say no to the log.
+- We record your answers, your 1 to 5 rating, where you got stuck and what you say about the game.
 - We use a code such as T1 instead of your name. Please do not type your name or other personal details in the game.
 - We may publish the results, and short quotes under your code, in our public competition entry.
 - Please do not upload your own notes in this test. That part of the game sends files to Google.
@@ -108,7 +108,6 @@ Answer:
 - Give Part 2 before the tester sees the game, and Part 4 only after they close it. Do not show the answers or say whether an answer is right until Part 5 is done.
 - Do not help during the game. If you have to, write down the step and what you said.
 - If the tester presses **I explained it, continue**, write "continued without Bob" and the case under Help given. Bob missed their words twice, so read what they wrote before you decide if it was right.
-- If the tester agreed to share the log, stay in the demo, open the map, then **Settings**, **About**, press **Copy my answers** and save the text under the tester's code. Do this before anyone opens the demo again.
 - Write down exact words for quotes. Leave the quote empty if the tester did not tick the quote box.
 - Mark with [ANSWERS.md](ANSWERS.md). Do not show that file to testers.
 

@@ -64,7 +64,7 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 
 ## Branches and errors
 - Top bar: on the map Mute, Help and Settings. Everywhere else one button at the top left, **Back** (inside a set of notes or its steps) or **Exit**, and Help at the right. Study pages show the steps in the middle. Everything is saved, so Exit does not ask.
-- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sound, volumes, button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, “Ask the 18+ question again” only when that answer is remembered, Reset my progress), **About** (How to play, Show me around, credits, Copy my answers). Arrow keys change the page, Escape closes.
+- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sound, volumes, button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, “Ask the 18+ question again” only when that answer is remembered, Reset my progress), **About** (How to play, Show me around, credits). Arrow keys change the page, Escape closes.
 - Guided tour (`tour()`): lights up My notes, Bob's house, My journal and Continue on the real map, one at a time. Starts from the last page of `story`, Help on the map, or Settings. Skip, Back, Escape, and a click on the lit place all work. Nothing is saved.
 - Players: `S.name` is the nickname. The player who is in now is saved under `remembered-v1`, the others under `remembered-v1-own:<nickname>` in the same browser. Progress from before there were names goes to the first nickname. The demo (`S.demo`) is never kept.
 - Phone: sideways only. Board on the left, card on the right, Bob below; only the board and the card scroll. On the map, Mute and Settings are in the ☰ menu. Upright, or a window under 960 px that is taller than wide: "Turn your phone sideways". Progress is kept.
@@ -78,7 +78,6 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 - Wrong rule: show the result, Bob names the problem, link to the pandas docs.
 - pandas fails or takes over 25 s: imitated merge, labelled. After one long wait, later tries do not wait again; real pandas is used as soon as it is ready.
 - If an upload fails, “Open the demo” is offered. Upload problems (`OOPS`): wrong type, broken, over 20 MB, mixed files, locked, no internet, offline, no topic, busy, slow, region, not switched on (no key), other. Each has its own message.
-- Clipboard blocked: show the log in a text box.
 - Reviews: 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard. None after the exam date.
 
 ## Must survive any redesign

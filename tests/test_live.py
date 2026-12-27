@@ -46,7 +46,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         pg.wait_for_load_state('networkidle'); check('every page: no picture or file is missing', not pg.bad, pg.bad); check('no page errors on any page', not pg.errors, pg.errors)
         html = (ROOT / 'index.html').read_text(encoding='utf8'); files = [f for f in (ROOT / 'art').rglob('*') if f.is_file()]
         named = set(re.findall(r'art/[\w./-]+\.(?:webp|svg|png|jpg|mp3|woff2)', html)); check('every file named in the page exists', all((ROOT / n).is_file() for n in named), [n for n in named if not (ROOT / n).is_file()])
-        wrong = [f.name for f in files if (lambda r: not r.ok or (f.suffix == '.mp3' and r.headers['content-type'] != 'audio/mpeg'))(pg.request.get(f"{URL0}/{f.relative_to(ROOT).as_posix()}"))]
+        wrong = [f.name for f in files if (lambda r: not r.ok or r.headers['content-type'] != {'.mp3': 'audio/mpeg', '.mp4': 'video/mp4'}.get(f.suffix, r.headers['content-type']))(pg.request.get(f"{URL0}/{f.relative_to(ROOT).as_posix()}"))]
         check(f'the server gives all {len(files)} pictures and sounds', not wrong, wrong); pg.close()
     finally: none.terminate(); fake.terminate(); b.close()
 print(f'\n{len(failed)} failed' if failed else '\nAll checks passed'); sys.exit(bool(failed))

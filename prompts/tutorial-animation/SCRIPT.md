@@ -1,5 +1,7 @@
 # RememberEd: script for the tutorial animation
 
+**The film is made (28 Dec 2026). It is 15.7 seconds long, because it runs 1.15 times faster than this script. For sounds and texts, use the times in [files/NOTES.md](files/NOTES.md), not the ones in the tables below.**
+
 For the team member who makes the animation. Tiffany decides; ask her if something is unclear.
 
 ## Where it goes
@@ -10,7 +12,7 @@ You can see the place now: open `index.html`, type a nickname, press Start, then
 
 **What the student must know at the end:** I find something out, I teach Bob in my own words, I use it somewhere new, and that repairs her roof.
 
-**Length:** 18 seconds, three parts of 6 seconds. It plays once and stops on the last picture. "Go to the map" works from the first second, so nobody has to wait.
+**Length:** 15.7 seconds in three parts (the first plan was 18 seconds). It plays once and stops on the last picture. "Go to the map" works from the first second, so nobody has to wait.
 
 ## Before you: Bob's story (already made, do not redo)
 
@@ -69,7 +71,7 @@ You may draw the pointer, the magnifying glass, the lists, the bubble and the ti
 
 - Bob is a **sea turtle**, and she is a "she".
 - No words inside the picture. The game writes the text, so it stays sharp on phones. "Mei" on the list is the only exception.
-- No voices. The sounds are the ones the team chose, from `prompts/sounds/`. Send the animation **without** sound. The game plays them at the times above.
+- No voices. The sounds are the ones the team chose, from `prompts/sounds/`. Send the animation **without** sound. The game plays them at the times in `files/NOTES.md`.
 - No flashing, and nothing that shakes the whole picture.
 - It must be clear without sound.
 

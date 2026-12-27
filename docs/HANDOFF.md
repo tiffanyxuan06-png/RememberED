@@ -21,7 +21,7 @@ Tiffany (group leader) decided a new flow. **It is in the code, but not on the l
 - **Show me around** is a guided tour of the map (four stops). It starts from the last page of Bob's story, Help on the map, or Settings. How to play has five new pages.
 - `docs/APP_FLOW.md` has all pages. `docs/RESTORE.md` says how to go back.
 
-**Still needs a person:** a real phone, listening to the sounds, the animation for “How you help Bob” (`prompts/tutorial-animation/SCRIPT.md`), and everything in part 6.
+**Still needs a person:** a real phone, listening to the sounds, and everything in part 6.
 
 Part 1 below is the state of 26 Dec.
 

@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(fileURLToPath(import.meta.url), "../.."), art = resolve(root, "art") + sep;
 if (existsSync(resolve(root, ".env"))) process.loadEnvFile(resolve(root, ".env"));
 const API = { "/api/notes": (await import("../api/notes.js")).POST, "/api/notes-ask": (await import("../api/notes-ask.js")).POST };
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".mp4": "video/mp4" };
 const MAX = 4_500_000; // Vercel refuses a larger request, so refuse it here too
 
 const server = createServer(async (req, res) => {
