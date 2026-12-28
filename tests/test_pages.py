@@ -1,7 +1,7 @@
 """The pages test_flow.py does not walk: every button, review dates, Recall, Teach Bob from notes, the map, Reset, the film.
   python tests/test_pages.py                  phone sideways (844 x 390), then computer (1280 x 800)
   python tests/test_pages.py --size 568x320   one size only
-  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, mind_map, film, all_topics, closed, demo_order
+  python tests/test_pages.py --only cards     one group only: run, serious, rest, cards, ask_bob, symbols, skipped, results, map_moves, mind_map, film, all_topics, closed, demo_order, bug_hunt
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
@@ -259,7 +259,7 @@ def run(browser, size):
     check('reset asks first, keeps the notes', kept and ev('!S.explain&&!S.exam&&!S.dates&&S.notes.length===1&&!Object.keys(S.notes[0].prog).length'))
 
     # settings: Moving pictures stays after a reload, Reset keeps it, the computer's own setting wins, old saved data still opens
-    pg.emulate_media(reduced_motion='no-preference'); start(step='map'); open_settings(pg, 0); pg.click('#mvOff'); pg.reload()
+    pg.emulate_media(reduced_motion='no-preference'); start(step='map', name='Kim'); open_settings(pg, 0); pg.click('#mvOff'); pg.reload()
     a = ev("S.set.calm===true&&document.documentElement.classList.contains('calm')"); open_settings(pg, 0); b = pg.get_attribute('#mvOff', 'aria-pressed') == 'true'; pg.click('#popx')
     check('Moving pictures off: the clouds on the map do not sit on each other, and nothing moves', ev("""()=>{const r=[...document.querySelectorAll('.lkc')].filter(e=>e.getClientRects().length).map(e=>e.querySelector('g').getBoundingClientRect());return r.length===6&&r.every((a,i)=>r.every((b,j)=>j<=i||a.left>=b.right||b.left>=a.right||a.top>=b.bottom||b.top>=a.bottom))&&!document.getAnimations().length}"""))
     open_settings(pg); pg.click('#reset'); pg.click('#popyes'); kept_set = ev('S.set.calm===true')
@@ -998,6 +998,38 @@ def first_fixes(browser, size):
     ev("go('home')"); pg.click('#tut'); words = pg.inner_text('#pop'); pg.keyboard.press('Escape'); check('Help tells the truth about the demo', 'each time' not in words and 'plays with a nickname' in words)
     check('no page errors', not errors); errors and print(errors); pg.close()
 
+def bug_hunt(browser, size):
+    """Five bugs from the bug hunt of 28 December: the printed mind map, a short window, Reset and Back without a nickname, Back after the demo. Needs the internet for the map"""
+    w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(15000); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); ev = pg.evaluate; pg.goto(URL)
+    def check(name, ok, r=''): print(('PASS ' if ok else 'FAIL ') + f'[{w}] bug hunt: {name}' + ('' if ok else f' {r}')); ok or failed.append(name)
+    at = lambda: ev("[S.step,S.name||'',!!S.demo]")
+    # Reset before there is a nickname
+    open_settings(pg); pg.click('#reset'); pg.click('#popyes'); check('Reset without a nickname stays on the first page', at() == ['home', '', False] and pg.locator('#user').count() == 1, at())
+    # the demo, then a nickname: Back never opens a page of the demo
+    pg.click('#demo'); pg.click('#skip'); ev('play()'); ev("go('home')"); pg.fill('#user', 'Lee'); pg.click('#begin'); pg.click('#skip'); seen = []
+    for _ in range(5): pg.go_back(); seen.append(at())
+    check('Back after the demo: only pages of Lee', all(s in ('home', 'map', 'story') and n == 'Lee' and not d for s, n, d in seen), seen)
+    # a player's own pages still work with Back, also after another player
+    ev("()=>{openSample();nav('notes',{nid:'sample',nt:0});go('map')}"); pg.go_back(); check('Back in the pages of the same player', at()[0] == 'notes', at())
+    open_settings(pg); pg.click('#swp'); seen = [at()]
+    for _ in range(3): pg.go_back(); seen.append(at())
+    check('Back after Switch player: always the first page', all(x == ['home', '', False] for x in seen), seen)
+    pg.fill('#user', 'lee'); pg.click('#begin'); check('and Lee still has the notes', at()[:2] == ['map', 'Lee'] and ev('S.notes.length') == 1, at())
+    # the printed map: the browser prints on a narrow page, where the phone sizes are used. Nothing may move after the lines are drawn
+    ev("()=>{const s=S.notes[0],m=mapOf(s);for(let i=0;i<12;i++)m.kids[i%3].push({id:'b'+m.next++,x:'Add them up, then divide by how many '+i,c:[]});s.map=m;window.print=()=>{window.printed=1};nav('nmap',{nid:'sample',nt:0})}")
+    pg.wait_for_function("()=>document.querySelector('#mm .me-tpc[role=button]')"); pg.click('#pdf'); pg.click('#popyes'); pg.wait_for_function('()=>window.printed')
+    PLACES = "()=>{const a=document.querySelector('#pmap').getBoundingClientRect();return[...document.querySelectorAll('#print .me-tpc')].map(e=>{const r=e.getBoundingClientRect();return[r.left-a.left,r.top-a.top,r.width,r.height].map(Math.round)})}"
+    a = ev(PLACES); pg.emulate_media(media='print'); pg.set_viewport_size({'width': 816, 'height': 1056}); b = ev(PLACES); far = max(abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q))
+    check('Save as PDF: no box moves away from its line', len(a) == 16 and far <= 1, [len(a), far]); pg.emulate_media(media='screen')
+    # short windows on a computer: the page is never higher than the window
+    bad = []
+    for W, H in ((960, 560), (1280, 565), (1366, 599), (1280, 640)):
+        pg.set_viewport_size({'width': W, 'height': H}); pg.wait_for_timeout(60)
+        for s in ('home', 'map', 'notes', 'nteach', 'ncard'):
+            ev("s=>nav(s,{nid:'sample',nt:0})", s); r = ev("()=>[document.documentElement.scrollHeight-innerHeight,document.documentElement.scrollWidth-innerWidth]"); max(r) > 1 and bad.append([W, H, s, r])
+    check('a short window shows the whole page', not bad, bad)
+    check('no page errors', not errors, errors); pg.close()
+
 def film(browser, size):
     """The film on the third page of Bob's story: once for each nickname, sounds and texts at the times in NOTES.md, still pictures when it can't move"""
     w, h = size; notes = (pathlib.Path(__file__).resolve().parent.parent / 'prompts/tutorial-animation/files/NOTES.md').read_text(encoding='utf8')
@@ -1169,7 +1201,7 @@ with sync_playwright() as p:
     # Memory Palace has had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Its old checks run only by name. The ones that refresh the page or use the old buttons fail until the page is opened again
     if args.only == 'palace': GROUPS = [palace]
-    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order, first_fixes]
+    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order, first_fixes, bug_hunt]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue
