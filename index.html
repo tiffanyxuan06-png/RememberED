@@ -639,7 +639,7 @@ const reduceOS=matchMedia("(prefers-reduced-motion:reduce)"),calm=()=>!!S.set.ca
 const CREDITS=[["Fonts","IM Fell DW Pica by Igino Marini. Averia Serif Libre and Averia Sans Libre by Dan Sayers. Courier Prime by the Courier Prime Project Authors. All SIL Open Font License 1.1."],
  ["PDF files","PDF.js by Mozilla, Apache License 2.0."],["Python","Pyodide, Mozilla Public License 2.0, with pandas, BSD 3-Clause License."],
  ["Mind maps","Mind Elixir 6.0.4 by DjZhou, MIT License."],["Your notes","Read by Google Gemini, through Google’s Gemini API."],
- ["Team","Tan Yuen Jin, Bernice Tan Jiawen and Lo Xin Ling"],["Art","Made by our team with Claude, Anthropic’s AI."]];
+ ["Team","Tan Yuen Jin, Bernice Tan Jiawen, Lo Xin Ling and Ng Jing Xuan"],["Art","Made by our team with Claude, Anthropic’s AI."]];
 function settings(at=0,said=""){const tabs=["My progress","Comfort","About"],row=(l,r)=>`<div class=srow><span>${l}</span>${r}</div>`;
   pop("setp",`<div class=hdr><h2 id=poph>Settings</h2><button class=btn id=popx>Close</button></div><div class=sgrid><div class=stabs id=stabs role=tablist aria-label="Settings pages" aria-orientation=vertical>${tabs.map((x,i)=>`<button role=tab id=st${i} aria-controls=spane${i===at?" data-first":""}>${x}</button>`).join("")}</div><div id=spane role=tabpanel tabindex=0></div></div><p class=keys aria-hidden=true>Esc close · ← → change page</p>`);
   const show=t=>{tabs.forEach((_,i)=>{$("st"+i).setAttribute("aria-selected",i===t);$("st"+i).tabIndex=i===t?0:-1});$("spane").setAttribute("aria-labelledby","st"+t);
@@ -1672,7 +1672,7 @@ const nextStep = () => {
   if (pstarted) return ["Plants", "We were finding out why the crops got lighter. Let’s go on.", () => play(true), "smile"];
   if (!done) return ["Try a demo", "New here? Try the Data Wrangling demo first, or upload your own notes.", () => play(), "smile", "try a demo"];
   if (!pdone) return ["Try the Plants demo", "A grower turned on a heater to help the crops, and they lost weight. Why?", () => play(true), "smile", "try the next demo"];
-  if (S.demo) return ["Use my own notes", "That was the whole demo. Now bring your own notes, and teach me those!", () => go("home"), "happy", "start with your own notes"];
+  if (S.demo) return ["Use my own notes", "That was the whole demo. Now bring your own notes, and teach me those!", () => go("upload"), "happy", "start with your own notes"];
   return ["Add new notes", "You taught me everything here. What are you studying next?", () => go("upload"), "happy", "add new notes"];
 };
 
@@ -1762,7 +1762,7 @@ V.map = () => {
   const spot = (id, x, y, w, img, t, s) => `<button class="isl spot" id=${id}${phone() ? "" : ` style="left:${x}px;top:${y}px;width:${w}px"`}><img src="${img}" alt="">${GLOW}${label("", t, s)}</button>`;
   const house = phone() ? spot("house", 0, 0, 0, `art/hs-${h}.webp`, "Bob’s house", roofs) : `<button class=isl id=house style="left:515px;top:524px;width:250px"><i style="left:-49px;top:-384px;width:340px;height:350px"></i><b class=hit></b>${label("", "Bob’s house", roofs)}</button>`;
   const [name, say, f, mood, plain] = nextStep();
-  app().innerHTML = `<div class=mapui><div class=pan>${row(spot("mynotes", 96, 284, 290, GATE, "My notes", S.demo ? "Sample notes inside" : n ? `${n} set${n > 1 ? "s" : ""} of notes` : "Empty for now") + house + spot("stuckbtn", 826, 236, 196, "art/isl-notes-1.webp", "My journal", learned().length || mixups().some(x => x.n) ? "What you taught Bob" : "Empty for now") + spot("upl", 1040, 330, 212, RAFT, S.demo ? "Use my own notes" : "Upload my notes", S.demo ? "Leave the demo" : "PDF or photos"))}</div><h1 class=mapt>Island map</h1></div><div id=mapbox>${bobBox("Do this now: " + (plain || "press Continue"), say, [plain ? name : "Continue: " + esc(name), "cont"], "", mood)}</div>`;
+  app().innerHTML = `<div class=mapui><div class=pan>${row(spot("mynotes", 96, 284, 290, GATE, "My notes", S.demo ? "Sample notes inside" : n ? `${n} set${n > 1 ? "s" : ""} of notes` : "Empty for now") + house + spot("stuckbtn", 826, 236, 196, "art/isl-notes-1.webp", "My journal", learned().length || mixups().some(x => x.n) ? "What you taught Bob" : "Empty for now") + spot("upl", 1040, 330, 212, RAFT, "Upload my notes", "PDF or photos"))}</div><h1 class=mapt>Island map</h1></div><div id=mapbox>${bobBox("Do this now: " + (plain || "press Continue"), say, [plain ? name : "Continue: " + esc(name), "cont"], "", mood)}</div>`;
   on("cont", f); on("mynotes", () => go("mynotes")); on("house", () => go("house")); on("upl", () => go("upload")); on("stuckbtn", () => nav("stuck", { back: "map" }));
 };
 
@@ -1781,7 +1781,7 @@ V.mynotes = () => {
     { at: `id=${pdue ? "preview" : "plants"}`, img: `isl-plant-${pdone ? 1 : 0}`, t: "Plants", s: pdue ? "Time to review" : phalf ? "Next: the greenhouse" : pdone ? "They grow. Play again" : "The crops got lighter", c: pdue || phalf ? "r" : pdone ? "t" : "", demo: 1 }].filter(x => cases || !x.demo);
   const pages = Math.ceil(all.length / perPanel()), v = Math.min(N.pg || 0, pages - 1), L = all.slice(v * perPanel(), (v + 1) * perPanel());
   const ar = (id, r) => `<button class="btn slide" id=${id} aria-label="${r ? "Older notes" : "Newer notes"}" style="${r ? "right" : "left"}:20px"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="${r ? "M3 3L9 10L3 17" : "M9 3L3 10L9 17"}" fill="none" stroke="#17130F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  app().innerHTML = `<div class=mapui><div class=pan>${row(L.map((x, i) => { const c = i - (L.length - 1) / 2; return `<button class="isl set" ${x.at} style="${L.length < 4 ? `width:290px;left:${495 + 350 * c}px;top:${222 + 32 * Math.abs(c)}px` : `left:${528 + 236 * c}px;top:${250 + 32 * Math.abs(c)}px`}"><img src="art/${x.img}.webp" alt="">${GLOW}${x.demo ? "<span class=demo>Mystery</span>" : ""}${label("two2 " + x.c, x.t, x.s)}</button>`; }).join(""))}</div><h1 class=mapt>My notes</h1>${v ? ar("sl") : ""}${v < pages - 1 ? ar("sr", 1) : ""}</div><div id=mapbox>${bobBox(`Do this now: ${phone() ? "tap" : "click on"} an island to study it`, S.demo ? "Three sets of sample notes, and two mysteries: Data Wrangling and Plants." : "Each set of notes has its own island.", null, "", "smile")}</div>`;
+  app().innerHTML = `<div class=mapui><div class=pan>${row(L.map((x, i) => { const c = i - (L.length - 1) / 2; return `<button class="isl set" ${x.at} style="${L.length < 4 ? `width:290px;left:${495 + 350 * c}px;top:${222 + 32 * Math.abs(c)}px` : `left:${528 + 236 * c}px;top:${250 + 32 * Math.abs(c)}px`}"><img src="art/${x.img}.webp" alt="">${GLOW}${x.demo ? "<span class=demo>Mystery</span>" : ""}${label("two2 " + x.c, x.t, x.s)}</button>`; }).join(""))}</div><h1 class=mapt>My notes</h1>${v ? ar("sl") : ""}${v < pages - 1 ? ar("sr", 1) : ""}</div><div id=mapbox>${bobBox(`Do this now: ${phone() ? "tap" : "click on"} an island to study it`, S.demo && ns.every(s => s.sample) ? "Three sets of sample notes, and two mysteries: Data Wrangling and Plants." : "Each set of notes has its own island.", null, "", "smile")}</div>`;
   const to = x => () => { N.pg = x; again(); };
   on("sl", to(v - 1)); on("sr", to(v + 1)); on("start", () => play()); on("plants", () => play(true)); on("review", () => go("remember")); on("preview", () => go("premember"));
   pick("set", i => openSet(allNotes()[i]));
@@ -2065,7 +2065,7 @@ V.home = () => {
   on("begin", () => { if (inside) return toMap(); const n = nameOf($("user").value); if (n) return enter(false, n); $("usay").textContent = "Type a nickname first. Bob wants to know what to call you."; $("usay").classList.add("no"); $("user").focus(); });
   if ($("user")) $("user").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("begin").click(); } };
 };
-TUT.home = ["Welcome", ["Type a nickname and press Start. Bob’s house is empty, and you fill it.", "Come back with the same nickname to go on. On a shared computer, other people can open it too if they know the nickname.", "The demo is only for looking. It has sample notes and two mysteries. It keeps your steps until somebody plays with a nickname. Then it starts fresh."]];
+TUT.home = ["Welcome", ["Type a nickname and press Start. Bob’s house is empty, and you fill it.", "Come back with the same nickname to go on. On a shared computer, other people can open it too if they know the nickname.", "The demo has sample notes and two mysteries, and you can upload your own notes there too. It keeps your steps until somebody plays with a nickname. Then it starts fresh."]];
 
 /* ---------- accounts: email and password, only when CLOUD is filled in ----------
    The browser stays the source of truth. An account is one more player (S.acct = its id), and a copy of its progress goes to one row of the table "saves" (supabase/accounts.sql).
@@ -2417,13 +2417,12 @@ TUT.card = ["My journey", ["The first page lists your notes. Pick one to open it
 TUT.pre = TUT.pre && [TUT.pre[0], ["Two quick questions, one at a time.", "A green tick is right. A red cross is not yet, and you can pick again."]];
 
 /* ---------- the demo and an account are two different things ----------
-   Demo: sample notes and two mysteries, starts fresh after somebody played with a nickname, is never put away, takes no notes of your own.
+   Demo: sample notes and two mysteries, starts fresh after somebody played with a nickname, is never put away. Your own notes can be uploaded there too, and go away with it.
    Account: a nickname, an empty house, only your own notes, kept in this browser. */
 $("navHome").insertAdjacentHTML("afterend", "<span id=whoami></span>");
 const mapOld = V.map;
 V.map = () => {
   mapOld(); $("stuckbtn").onclick = () => { jAt = 0; go("card"); };
-  if (S.demo) $("upl").onclick = () => go("home");
 };
 const uploadOld = V.upload;
 V.upload = () => {
@@ -2716,7 +2715,7 @@ V.upload = () => {
   const ok = may18(), err = j && j.err, choose = $("choose"), again = $("retry"), demo = $("opendemo"), drop = mk3("drop" + (ok ? "" : " shut0")), fine = matchMedia("(pointer:fine)").matches && !phone();
   drop.innerHTML = ok ? SHEET3 : LOCK3; if (ok && fine) drop.append(p3("Drop your file here, or", "l"));
   if (ok) drop.append(choose); else { drop.append(p3("First, tick the box below", "l")); drop.onclick = () => $("ok18").focus(); }
-  drop.insertAdjacentHTML("beforeend", "<ul class=chips><li>One PDF, or JPG and PNG photos</li><li>Up to 20 MB</li><li>No password</li></ul>"); drop.append(file);
+  drop.insertAdjacentHTML("beforeend", `<ul class=chips><li>One PDF, or JPG and PNG photos</li><li>Up to 20 MB</li><li>No password</li>${S.demo ? "<li>Demo: your notes stay only until somebody plays with a nickname or logs in</li>" : ""}</ul>`); drop.append(file);
   if (again) { again.className = "go"; foot.append(again); if (ok) choose.className = "go alt"; } if (demo) { demo.className = "hint w"; foot.append(demo); }
   const why = err ? esc(text.textContent) + (tag ? " Nothing was saved from this file." : "") : "I find the topics, and you teach them to me. One chapter or one week works best.";
   if (!err) h.textContent = "Show me what you are studying!";

@@ -15,6 +15,7 @@ Tiffany (group leader) decided a new flow. It is on the live site. The changes o
 - Start with a nickname (no password, nothing is sent), or **Open the demo**: sample notes and both mysteries. It keeps its steps until somebody plays with a nickname or logs in. Then it starts fresh.
 - **New on 28 Dec, login:** optional accounts with email and password (Supabase), so progress can go on from another computer. The nickname and the demo work without one. Details and known gaps: `docs/BACKEND_SCHEMA.md`.
 - **New on 28 Dec, demo:** in Statistics week 3, the topic Outliers opens Put in order.
+- **New on 28 Dec, uploads in the demo:** the raft on the map opens the upload page in the demo too. Those notes go away when the demo starts fresh. A real upload goes to Gemini, also from the demo.
 - **New on 28 Dec, five fixes:** Put in order shows all steps, phones show the answer buttons, the red threads in Mei, the tick of a finished warm-up, and the words about the demo.
 - The map has four places and one main button, **Continue**.
 - A topic from the notes has one path: warm-up, Teach Bob, new situation, then Bob's roof is fixed.

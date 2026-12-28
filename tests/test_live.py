@@ -37,6 +37,18 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         pg.wait_for_function('()=>!N.wait'); t = pg.inner_text('#app'); check('Ask Bob: the page reaches /api/notes-ask and shows the answer with its page', r.value.status == 200 and 'place where sugar is made' in t and 'Page 2 of your notes' in t, (r.value.status, t))
         pg.reload(); check('the notes are still there after a refresh', pg.evaluate("S.notes.length===1&&S.notes[0].topics.length===2&&S.name==='Tester'")); check('no page errors with the server', not pg.errors, pg.errors); pg.close()
 
+        # the demo takes your own notes too, from the raft on the map. A nickname never sees them
+        pg = page(URL1); pg.click('#demo'); pg.click('#skip'); pg.wait_for_function("()=>S.step==='map'"); pg.click('#upl')
+        for w, h in ((1280, 800), (844, 390), (568, 320)):
+            pg.set_viewport_size({'width': w, 'height': h}); pg.evaluate('again()'); t = pg.inner_text('#app')
+            check(f'demo upload {w}: says how long the notes stay, no page scroll', 'your notes stay only until' in t and pg.evaluate("""()=>document.documentElement.scrollHeight<=innerHeight&&['.chips li:last-child','#ok18'].every(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth&&document.querySelector(s).contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})"""), t)
+            if os.environ.get('SHOTS'): pg.screenshot(path=f"{os.environ['SHOTS']}/demo-upload-{w}.png")
+        pg.set_viewport_size({'width': 1280, 'height': 800}); pg.check('#ok18')
+        with pg.expect_response('**/api/notes', timeout=40000) as r: pg.set_input_files('#file', str(pdf))
+        pg.wait_for_function("()=>S.step==='notes'"); check('demo: your own notes are added to the samples', r.value.status == 200 and pg.evaluate("S.demo&&S.notes.length===4&&!S.notes[3].sample&&S.notes[3].topics.length===2"))
+        pg.evaluate("go('map')"); check('demo: Continue goes on with your own notes', pg.evaluate("document.querySelector('#cont').textContent.includes(S.notes[3].topics[0].name)")); pg.reload(); check('demo: your notes are there after a refresh', pg.evaluate('S.demo&&S.notes.length===4'))
+        pg.evaluate("go('home')"); pg.fill('#user', 'Kim'); pg.click('#begin'); check('a nickname does not get the notes of the demo', pg.evaluate("!S.demo&&S.name==='Kim'&&!(S.notes||[]).length")); check('no page errors in the demo', not pg.errors, pg.errors); pg.close()
+
         # no key: a clear message, and the demo still works and sends nothing
         pg = page(URL0); r = upload(pg, pdf); pg.wait_for_selector('#opendemo'); check('no key: says so, with a way on', r.status == 503 and 'not switched on' in pg.inner_text('#app'), r.status)
         pg.click('#opendemo'); pg.api.clear(); pg.evaluate("nav('notes',{nid:'sample-bio',nt:0})"); pg.click('#askb'); pg.click('#askgo'); pg.wait_for_function('()=>!N.wait'); check('demo: Ask Bob answers and sends nothing', pg.api == [] and 'your notes' in pg.inner_text('#app'), pg.api)

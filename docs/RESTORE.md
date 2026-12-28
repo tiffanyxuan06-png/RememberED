@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 28 Dec | "Allow uploads in the demo, add team name" | In the demo, the raft on the map and the last step of Continue open the upload page (before: the first page). Same tick box, same `/api/notes`. The upload page says that these notes stay only until somebody plays with a nickname or logs in. Words in Help (`TUT.home`), `V.mynotes`. Leaving the demo is in Settings, My progress. Tests in `tests/test_live.py`. Also one more name in `CREDITS` |
 | 28 Dec | "Ask Bob says she looks in this topic" | Only words in `index.html`: the reply when Bob finds nothing and the text before a question (`V.nask`, two places) say “this topic”, not “your notes”. What is sent to Gemini and how answers are checked are the same. Same words in `docs/PRD.md` |
 | 28 Dec | "Fix signs on phones and clouds without motion" | Clouds: only CSS in `index.html`, each `.lkc` has a place of its own for when moving pictures are off. One check in `tests/test_pages.py`, next to the other checks of Moving pictures |
 | 28 Dec | "Fix signs on phones and clouds without motion" | Signs in Bob's house: only CSS in the phone rules of `index.html`, the bookshelf sign and the clock sign sit higher (`.gift[data-i="2"] span`, `.gift[data-i="4"] span`). One check in `demo_order()` in `tests/test_pages.py` |

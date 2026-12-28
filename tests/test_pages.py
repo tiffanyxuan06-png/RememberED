@@ -109,7 +109,7 @@ def run(browser, size):
     pg.click('#run'); pg.click('[data-f=a][data-v=same]'); pg.click('#run')
     seen('plants: Bob\'s wrong sentence', '#cat [data-c="2"]'); pg.click('#cat button >> nth=0'); seen('plants: answer to the sentence picked', '#cat+p')
     start(step='card', explain=True, apply=True, last='case')
-    open_settings(pg, 2); about = pg.inner_text('#spane'); check('About: no button to copy answers, and the credits are there', pg.locator('#copy,#msg').count() == 0 and not re.search('copy|helping us', about, re.I) and 'Credits' in about and 'Made by our team with Claude, Anthropic’s AI.' in about and 'to add' not in about); check('the log is still saved', ev("()=>{const n=S.log.length;S.log.push({t:'2026-12-28',what:'test',val:1});save();return JSON.parse(localStorage.getItem(KEY)).log.length===n+1}")); pg.click('#popx')
+    open_settings(pg, 2); about = pg.inner_text('#spane'); check('About: no button to copy answers, and the credits are there', pg.locator('#copy,#msg').count() == 0 and not re.search('copy|helping us', about, re.I) and 'Credits' in about and 'Made by our team with Claude, Anthropic’s AI.' in about and 'to add' not in about and 'Ng Jing Xuan' in about); check('the log is still saved', ev("()=>{const n=S.log.length;S.log.push({t:'2026-12-28',what:'test',val:1});save();return JSON.parse(localStorage.getItem(KEY)).log.length===n+1}")); pg.click('#popx')
 
     # "The answer" for Say why: the bold text alone gets all three ticks from Bob's own judging, and does not give away the rule
     for name, st, judge, saved in [('Mei', 'teach', 'points', {**CASE, 'text': ''}), ('Plants', 'pteach', 'ppoints', dict(last='plants', pl={**PLANTS, 'text': ''}))]:
