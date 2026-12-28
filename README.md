@@ -20,7 +20,14 @@ No account needed. On a phone, turn it sideways. 📱
 
 You read your notes and every line looks familiar. Then the exam asks you to *explain* it, and your mind goes blank. 😵
 
-RememberEd helps university students find that gap **while they are still studying**. You don't just read the answer: you teach it to Bob, who knows nothing yet.
+RememberEd helps university and college students (18 and over) find that gap **while they are still studying**. You don't just read the answer: you teach it to Bob, who knows nothing yet.
+
+This gap is a real problem:
+
+- 📖 **Many students only reread.** In a survey of 177 college students, most reread their notes or textbook, and relatively few tested themselves ([Karpicke, Butler and Roediger, 2009](https://pubmed.ncbi.nlm.nih.gov/19358016/)).
+- 🤔 **Feeling ready is a poor guide.** In university physics classes, students in active classes learned more than students in lectures, but felt that they had learned less ([Deslauriers et al., 2019](https://pubmed.ncbi.nlm.nih.gov/31484770/)).
+
+We are university students too, so we know this feeling. We were also inspired by Betty's Brain, where school pupils teach a computer character ([Chase et al., 2009](https://eric.ed.gov/?id=EJ855299)).
 
 ## 🌊 How it works
 
@@ -30,6 +37,19 @@ RememberEd helps university students find that gap **while they are still studyi
 | Mei is on the class list but not in the report. Why? | Close the notes and explain it in your own words | Use the idea somewhere new, and Bob's roof is fixed |
 
 There are no points and no shop. The only way to fix the roof is to teach. 💚
+
+**The real game:**
+
+<img src="docs/screenshots/map.webp" alt="The island map: My notes, Bob's house, My journal and Upload my notes" width="49%"> <img src="docs/screenshots/teach.webp" alt="Teach Bob in Mei's mystery, after Bob has run the student's rule" width="49%">
+
+## 💡 What makes it different
+
+Teaching a computer character is not a new idea. What we add is the way it fits together:
+
+- 🐼 **Your rule has consequences.** In Mei's mystery, Bob runs your rule as real code, and you see who disappears or gets the wrong score.
+- 🙃 **Explaining once is not enough.** You also use the idea in a new situation. In the mysteries, Bob makes one mistake on purpose too, and you have to find it.
+- ⚖️ **You compare feeling with evidence.** In the mysteries, you rate how well you could explain it *before* you teach. Your journal shows that beside how many tries you needed.
+- 🏠 **The story is the progress bar.** Bob's roof shows what you have proved and what is due for review.
 
 ## ✨ What's inside
 
@@ -47,7 +67,7 @@ There are no points and no shop. The only way to fix the roof is to teach. 💚
 
 1. Open the [game](https://remembered-chi.vercel.app).
 2. Type any nickname, or press **Open the demo** for sample notes and both mysteries.
-3. Press **Continue** on the map. It always shows your next step. 🐾
+3. Press the big button at the bottom right of the map. It always shows your next step. 🐾
 
 ## 🔒 Good to know before you upload
 
@@ -130,20 +150,41 @@ To draw a map of the project, install [graphify](https://pypi.org/project/graphi
 
 </details>
 
+## 🧪 What we learned from testers
+
+On 28 December, four people outside our team gave feedback: three students and one graduate.
+
+- ✅ Two students finished Mei's mystery, in 18 and 11 minutes. Afterwards, both explained correctly why Mei was missing.
+- 💬 "It makes studying feel more like playing a game instead of just memorising notes or answering questions." (business graduate)
+- 🔧 The other two both said that Bob should understand more ways to explain the same idea, and that the phone pages need work.
+
+This is too few people to show that the game improves learning, and there was no test before playing.
+
 ## 🌱 Still growing
 
-We want to be honest about what is not perfect yet:
+What is not perfect yet:
 
-- 🐢 Bob looks for key words, so she can miss a good answer or accept a wrong one. In the mysteries she understands only English.
-- 👥 Four people outside our team have given feedback. That is too few to show that the game improves learning.
+- 🐢 Bob looks for key words, so she can miss a good answer or accept a wrong one. In our own check, she misjudged 8 of 20 AI-written sample answers. In the mysteries she understands only English.
 - 📱 On some phones the page looks flat, and you need to scroll.
 - 🔑 A forgotten password can't be reset yet.
 
-Next, we want to help Bob understand more ways to say the same thing, and make the phone pages easier to use. Read more in our [write-up](docs/WRITEUP.md).
+What we plan next:
+
+1. Help Bob understand more ways to say the same thing.
+2. Make the phone pages easier to use.
+3. Show students which part they are still weak at.
+4. Add more simple examples, and a short explanation after each activity.
+5. Test with more students, with questions before and after the game. Our [test kit](testing/TEST_KIT.md) is ready.
+6. Compare it with an ordinary AI chat: 10 to 16 students, chosen at random, tested straight away and again three days later.
+7. Ask experts to check the two mysteries.
+
+📝 The full story is in our [write-up](docs/WRITEUP.md).
 
 ## 💚 Team and thanks
 
-Made for **ConstructEd 2026** by Tan Yuen Jin, Bernice Tan Jiawen, Lo Xin Ling and Ng Jing Xuan, with help from Claude and ChatGPT.
+Made for **ConstructEd 2026** by Tan Yuen Jin, Bernice Tan Jiawen, Lo Xin Ling and Ng Jing Xuan, with help from AI.
+
+🤖 **AI tools we used:** Claude Code to help write and test code and to write documents, Claude chat to plan and check, and ChatGPT and Claude for pictures and design.
 
 - 🔤 **Fonts:** IM Fell DW Pica, Averia Serif Libre, Averia Sans Libre and Courier Prime (SIL Open Font License 1.1)
 - 🎵 **Music and sounds:** CC0. The makers are named in the game, under Settings, About
