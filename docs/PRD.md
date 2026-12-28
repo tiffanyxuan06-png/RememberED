@@ -76,7 +76,7 @@ The sections below follow the order of the flow. The current prototype implement
 
 The warm-up is practice. In Teach Bob, the normal questions show “can explain” and the new situation shows “can apply”. With both, Bob’s roof is repaired and she gets something new for her room, as in the demo subjects.
 
-**Status:** built. On 28 December, typed PDF notes were tested on the live site with the real Gemini: topics and page numbers were right. A handwritten photo is not tested yet. Google Gemini’s free API reads the file through `/api/notes`; answers are then checked in the browser by keyword, without AI. On 27 December the way from the page to the server and back was tested on a computer with a stand-in for Google (`tests/test_live.py`). It needs a Vercel project with a Gemini key, so it does not work on GitHub Pages. We have no recorded test of this part by people outside the team, and nobody has checked the questions it writes for other subjects.
+**Status:** built. On 28 December, typed PDF notes were tested on the live site with the real Gemini: topics and page numbers were right. One person outside the team also uploaded a handwritten photo, and it worked smoothly. Google Gemini’s free API reads the file through `/api/notes`; answers are then checked in the browser by keyword, without AI. On 27 December the way from the page to the server and back was tested on a computer with a stand-in for Google (`tests/test_live.py`). It needs a Vercel project with a Gemini key, so it does not work on GitHub Pages. The handwritten photo is the only recorded test of this part by a person outside the team, and nobody has checked the questions it writes for other subjects.
 
 ### 1 Before class
 

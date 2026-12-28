@@ -40,7 +40,7 @@ There are two demo cases. In **Data Wrangling**, Mei is on the class list but mi
 
 Bob's broken roof is repaired when you have explained the idea and used it somewhere new, and she gets one new thing for her empty room. There are no points and no shop: the only way to get it is to teach. Review dates follow after 3, 7 and 14 days, with an extra review after 1 day if the topic was hard. Hints have three levels. A part of the journal called My mix-ups collects your own wrong answers so you can practise them.
 
-**Your own notes.** Students can also upload a PDF or photos of their notes. The game is built to turn them into topics with page numbers. Each topic has one path: a short warm-up with cards (or putting steps in order, when the notes contain steps), then teaching Bob, then a new situation. The demo has labelled sample notes, so anyone can see these pages without uploading anything. On 28 December we tried it with a typed PDF and the real AI service, and the topics and page numbers were right. We have not tested a handwritten photo yet.
+**Your own notes.** Students can also upload a PDF or photos of their notes. The game is built to turn them into topics with page numbers. Each topic has one path: a short warm-up with cards (or putting steps in order, when the notes contain steps), then teaching Bob, then a new situation. The demo has labelled sample notes, so anyone can see these pages without uploading anything. On 28 December we tried it with a typed PDF and the real AI service, and the topics and page numbers were right. One person also uploaded a photo of handwritten notes, and it worked.
 
 ## What is original
 
@@ -67,7 +67,7 @@ One extra page is a mind map: students build one map of all their topics in thei
 
 Bob therefore tells students that she can miss good wording. If the rule is right but she misses the words twice, the student can press "I explained it, continue". The right words alone are not enough either: the student must also give the right rule, find Bob's mistake and solve the new situation.
 
-**Fitting it on a phone.** The board, the task and Bob have to share a small screen. We designed the phone version to be held sideways. We tested it at phone sizes on a computer. On 28 December, one team member also played one mystery to the end on an iPhone. We have not tested an Android phone.
+**Fitting it on a phone.** The board, the task and Bob have to share a small screen. We designed the phone version to be held sideways. We tested it at phone sizes on a computer. On 28 December, one team member also played one mystery to the end on an iPhone. One person played one topic to the end on an Android phone, where the page looked very flat.
 
 ## Evaluation: what we know and what we do not
 
@@ -100,7 +100,10 @@ Both would use it for their own notes, and neither saw anything broken. There wa
 - **iPhone 14 Pro Max, Safari, held sideways:** one mystery played to the end. Real pandas and the mind map worked. We saw two problems: signs in Bob's house covered each other, and clouds sat on top of each other when motion was off. Both are fixed.
 - **Notes upload with the real Gemini, on the live site:** with typed PDF notes, the topics and page numbers were right.
 - **Ask Bob with the real Gemini, two questions:** one answer was right, with the right page and quote. The answer to the other was in a different topic. Bob said she could not find it and did not guess. We then made her words clearer.
-- **Not tested:** a handwritten photo and an Android phone.
+
+**Handwritten notes, one test:** one person outside our team uploaded a photo of handwritten notes, and it worked smoothly.
+
+**One Android phone, not a full test:** on 28 December, one person used a vivo V70 FE, held sideways, and reached the end page of one topic, with "Can apply". The browser's bars at the top and bottom took much of the screen, so the page looked very flat and they had to scroll. They had no other problem.
 
 **Automated tests** cover both cases, the notes pages and the login, including error messages and small screens. They only show that the software works as we designed it. They use fake AI replies, and the login test uses a stand-in for the online database.
 
@@ -116,10 +119,10 @@ Other limits:
 These are plans, not things we have already done.
 
 1. **Help Bob understand more wordings.** She should accept more ways to explain the same idea.
-2. **Make the text larger on phones.** The tables too, with less on each page.
+2. **Make phone pages easier to use.** Larger text and tables, less on each page, and a better fit on short phone screens, where the browser's bars take much of the space.
 3. **Show what is still weak.** Add a page that shows students which part they still need to work on.
 4. **Explain more along the way.** Add more simple examples before teaching Bob, and a short explanation after each activity.
 5. **Test with about five university students.** Our [test kit](https://github.com/tiffanyxuan06-png/RememberED/blob/main/testing/TEST_KIT.md) is ready. We estimate that it takes about 25 minutes, but nobody has timed it yet. Students give consent, answer two questions, play the Mei case, rate themselves, then answer two questions about a new situation. We will record their scores, where they got stuck and any help we gave. A group this small, with no comparison group, can show usability problems and early signs only.
 6. **Fix what they find.** We will use real student answers to improve how Bob judges explanations.
 7. **Compare it with AI chat.** We plan to split 10 to 16 students at random between RememberEd and an ordinary AI chat, with the same topic and study time. We will test them straight away and again three days later. The person marking will not know who was in which group.
-8. **Check the content and more devices.** Experts will review both cases, and we will test a handwritten photo and an Android phone.
+8. **Check the content and more devices.** Experts will review both cases, and we will test more handwritten notes and more phones, with more than one topic on Android.

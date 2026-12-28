@@ -21,7 +21,7 @@ Ticks on 25 Dec come from `tests/test_flow.py` and a browser check at 1280 x 800
 - [x] `node tools/dev.mjs` runs the app and `/api/notes`; full flow passes there with real pandas
 - [ ] `GEMINI_API_KEY` put in `.env` by Tiffany
 - [x] `tests/notes.test.mjs` covers each status in BACKEND_SCHEMA.md
-- [ ] A real typed PDF and a real handwritten photo give usable topics (28 Dec: the typed PDF worked with the real Gemini; the handwritten photo is not tested)
+- [x] A real typed PDF and a real handwritten photo give usable topics (one typed PDF on 28 Dec and one handwritten photo, both worked)
 - If it does not work by the night of 26 Dec: keep the sample file and say so in the write-up
 
 ## Phase 1b: saved progress (26-27 Dec, only if 1 is done) - prompt 01b
@@ -61,7 +61,7 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [x] Page and local server work together, with a stand-in for Google (`tests/test_live.py`)
 - [x] Tests pass at 1280 x 800, 844 x 390 and 568 x 320
 - [x] How to play for the new flow, and a guided tour of the map
-- [x] A person played it on a real phone (28 Dec, iPhone 14 Pro Max, one mystery to the end)
+- [x] A person played it on a real phone (28 Dec, iPhone 14 Pro Max, one mystery to the end; vivo V70 FE with Android, one topic to the end, not a full test)
 - [ ] A person listened to the songs and sounds
 - [x] The team's tutorial animation is in (third page of Bob's story)
 - [x] Deployed by yj (checked on 28 Dec; the changes below are not deployed yet)

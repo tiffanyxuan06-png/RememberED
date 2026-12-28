@@ -10,7 +10,7 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 | Judging the explanation | Keyword check, also for uploaded notes | AI model with follow-up questions |
 | Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved; a simulate button for demos | Reminders outside the app |
 | Progress | Browser localStorage, one place for each nickname; no password. Large page pictures: IndexedDB `remembered-pages` in the same browser, never sent, removed with the notes. Optional account with email and password: a copy of the progress in Supabase | Password reset |
-| Upload own notes | Built and online, with the key in Vercel; tested on 28 Dec with typed PDF notes and the real Gemini, not with a handwritten photo. The demo has labelled sample notes that work without AI | Sharing |
+| Upload own notes | Built and online, with the key in Vercel; tested on 28 Dec with typed PDF notes and the real Gemini; one handwritten photo also worked. The demo has labelled sample notes that work without AI | Sharing |
 | My mix-ups | The student's own wrong answers, kept in the browser | Anonymous class totals |
 
 ## 2. Architecture
@@ -83,7 +83,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 ## 6. Non-functional requirements
 - Privacy: with a nickname, progress stays on the device. With an account, the email, nickname, answers, cards, and the questions and quotes from the notes are saved online; the file, its pictures and page words are not. The page says so before the account is made. Ask consent before collecting logs. Uploaded notes go to Google's free plan, where people may read them and Google may use them. The page says so before the upload and asks the student to confirm they are 18 or over. Not offered in the EEA, the UK or Switzerland.
 - Performance: show a waiting message; fall back after 25 s. Real loading time not measured.
-- Compatibility: phones are used sideways. Every page fits the screen from 568 x 320 to 1280 x 800, and the board and the paper scroll by themselves. An upright phone or tablet narrower than 960 px shows "Turn your phone sideways". Tested on a computer in Chromium, Firefox and WebKit without a window. On 28 Dec one mystery was played to the end on an iPhone 14 Pro Max (Safari); not yet on an Android phone.
+- Compatibility: phones are used sideways. Every page fits the screen from 568 x 320 to 1280 x 800, and the board and the paper scroll by themselves. An upright phone or tablet narrower than 960 px shows "Turn your phone sideways". Tested on a computer in Chromium, Firefox and WebKit without a window. On 28 Dec one mystery was played to the end on an iPhone 14 Pro Max (Safari), and one topic on one Android phone (vivo V70 FE), which is not a full test. There the browser's bars took much of the screen, so the page looked very flat and the person had to scroll.
 - Accessibility: labels and `aria-live`; no formal audit.
 - Security: escape user text before display; no secrets in code.
 - Honesty: label simulated dates, sample data and the imitated merge.
@@ -94,6 +94,6 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 - [x] Real Pyodide and pandas load on the public site (checked again on 28 Dec)
 - [ ] The login on the public site, after yj deploys it
 - [x] Upload with a real PDF on the public site with the new flow (28 Dec, typed notes)
-- [x] A phone and a second browser (28 Dec: iPhone with Safari, Windows with Chrome, MacBook with Safari; one mystery on each, not every page)
+- [x] A phone and a second browser (28 Dec: iPhone with Safari, Windows with Chrome, MacBook with Safari, one mystery on each; one topic on an Android phone; not every page)
 - [ ] Someone who knows pandas checks the case
 - [ ] About 5 university students: pre-test, play, post-test

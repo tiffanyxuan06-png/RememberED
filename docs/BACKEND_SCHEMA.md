@@ -2,7 +2,7 @@
 
 | Part | State on 28 Dec 2026 | Prompt |
 |---|---|---|
-| Notes reader, `api/notes.js` | Written by yj. Every status below is tested with a fake Gemini in `tests/notes.test.mjs`. Online since 26 Dec, with the key in Vercel. Tested on 28 Dec on the live site with typed PDF notes and the real Gemini; a handwritten photo is not tested. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
+| Notes reader, `api/notes.js` | Written by yj. Every status below is tested with a fake Gemini in `tests/notes.test.mjs`. Online since 26 Dec, with the key in Vercel. Tested on 28 Dec on the live site with typed PDF notes and the real Gemini; one handwritten photo also worked. Runs on localhost with `node tools/dev.mjs` | 01, then 06 |
 | Accounts, Supabase | Built and switched on, see “Accounts” below. Uses `supabase/accounts.sql` | - |
 | Older plan for saved progress | Not built. `supabase/schema.sql` is out of date (see below) and is not used | 01b |
 

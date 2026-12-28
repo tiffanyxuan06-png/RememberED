@@ -25,7 +25,7 @@ Tiffany (group leader) decided a new flow. It is on the live site. The changes o
 - **Show me around** is a guided tour of the map (four stops). It starts from the last page of Bob's story, Help on the map, or Settings. How to play has five new pages.
 - `docs/APP_FLOW.md` has all pages. `docs/RESTORE.md` says how to go back.
 
-**Still needs a person:** an Android phone, a handwritten photo, listening to the sounds, and every open box in part 6.
+**Still needs a person:** a full test on an Android phone, listening to the sounds, and every open box in part 6.
 
 Part 1 below is the state of 26 Dec.
 
@@ -45,17 +45,18 @@ The live game is commit `78fe3e4`, "Offer the sample file on the upload page". O
 - The test kit for students: `testing/TEST_KIT.md`.
 - 28 Dec: four people outside the team gave feedback: three students and one graduate. Two of the students answered our questions after the Mei case; the other two people wrote freely. The results are in `docs/WRITEUP.md`, under “Evaluation”.
 - 28 Dec: one mystery played to the end on an iPhone 14 Pro Max (Safari, sideways). Real pandas and My Mind Map worked.
+- 28 Dec: one topic played to the end on one Android phone (vivo V70 FE, sideways). Not a full test. The browser's bars took much of the screen, so the page looked very flat and the person had to scroll. No other problem.
+- One person outside the team uploaded a photo of handwritten notes, and it worked smoothly.
 - 28 Dec: typed PDF notes and two Ask Bob questions with the real Gemini. Details are in `docs/WRITEUP.md`.
 
 **Not done**
 - The longer student test in `testing/TEST_KIT.md`, with questions before and after playing. Its results table is empty.
-- A handwritten photo with the real Gemini.
-- An Android phone.
+- A full test on an Android phone. Only one topic was played, on one phone.
 - The demo video is not recorded, and nothing is submitted on Devpost.
 - `docs/CHECK_MEI.md` and `docs/CHECK_PLANTS.md` still need a person who knows pandas and one who knows biology.
 - `testing/ANSWERS.md` is not on GitHub. We only need it for the longer student test. This repo is public, so add the file to `.gitignore` before you save it.
 - The older plan for saved progress (prompt 01b) is not used. Accounts were built on 28 Dec in another way.
-- Prompt 08 ticked the boxes in `docs/IMPLEMENTATION_PLAN.md` that it could check. The empty boxes need a person (more phone checks, a handwritten photo, experts, the longer student test, video, Devpost) or were left out on purpose (the older plan for saved progress). The rate limit was not tested, so that box is still empty.
+- Prompt 08 ticked the boxes in `docs/IMPLEMENTATION_PLAN.md` that it could check. The empty boxes need a person (more phone checks, experts, the longer student test, video, Devpost) or were left out on purpose (the older plan for saved progress). The rate limit was not tested, so that box is still empty.
 
 **Known problems**
 - **Bob looks for key words, so she can be wrong.** In the last check she judged 8 of 20 sample answers wrongly: 5 of 10 in Mei and 3 of 10 in Plants. Claude wrote those answers. They are not from students.
@@ -182,7 +183,7 @@ The first four must end with "All checks passed". The last one must say `fail 0`
 
 ## 6. A person must still check
 
-- [ ] The live game on a real phone, held sideways, from start to finish. (28 Dec: one mystery played to the end on an iPhone. The other pages were not all checked.)
+- [ ] The live game on a real phone, held sideways, from start to finish. (28 Dec: one mystery played to the end on an iPhone, and one topic on an Android phone. The other pages were not all checked.)
 - [x] One real notes upload on the live site (28 Dec, typed PDF). The person must be 18 or older, and the file must have no private notes, because it goes to Google. If it does not work, tell the team and say so in the write-up.
 - [ ] After the deploy: create an account on the live site, log out, and log in again. A forgotten password can’t be reset.
 - [ ] Supabase can pause a free project after about a week with little use. Log in every few days until the judging is over.
