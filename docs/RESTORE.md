@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 28 Dec | "New README" | Only `README.md`: rewritten with pictures and emoji. The table of prompts is gone; the prompts are numbered in `prompts/`. No change in the game |
 | 28 Dec | "Update all documents" | Only documents: README, PRD, TRD, APP_FLOW, BACKEND_SCHEMA, UI_BRIEF, WRITEUP, HANDOFF, IMPLEMENTATION_PLAN, VIDEO_SCRIPT. No change in the game |
 | 28 Dec | "Play Bluebonnet, Wind and Library first" | First values in `snd()` (before: no music). Study sounds can be mixed: `set.sound.noise` holds names with + between them, a single name from an older save still works. `loops()` has one entry in `LOOP` for each file. To go back to silence, make `music` and `noise` empty in `snd()`. Tests: `first_sounds()` in `tests/test_pages.py` |
 | 28 Dec | "Fix refresh during upload and same file names" | A refresh while Bob reads: the browser asks first (`beforeunload`), then the upload page says so (`wasCut()`, `OOPS.cut`; only the file’s name is kept, in `sessionStorage` under `remembered-reading`). The same name twice gets a number (`newName()`). Tests: `bug_hunt()` in `tests/test_pages.py` |
