@@ -60,8 +60,8 @@ The sections below follow the order of the flow. The current prototype implement
 **Why it matters:** students can use the game for their own course, not only for the cases we wrote.
 
 1. **See the limits first:** up to 20 MB, PDF, JPG or PNG, no password. One chapter or one week works best.
-2. **Name the notes:** the file name is filled in, and the student can change it. The name shows on the island map and in the review dates. The student can also choose the island’s look: Desk (the default), Forest, Beach, Snow, Night sky or Science lab. It can be changed at any time and has no effect on learning or progress.
-3. **Check the pages:** if Bob cannot read a page, she asks for a clearer one, reads it, and puts it in place of the old one. The student can also go on without it. She never guesses or invents a page number.
+2. **Name the notes:** the file name is filled in, and the student can change it. If two sets have the same name, the second one gets a number. The name shows on the island map and in the review dates. The student can also choose the island’s look: Desk (the default), Forest, Beach, Snow, Night sky or Science lab. It can be changed at any time and has no effect on learning or progress.
+3. **Check the pages:** if Bob cannot read a page, she asks for a clearer one, reads it, and puts it in place of the old one. The student can also go on without it. She never guesses or invents a page number. If the page is refreshed while Bob is reading, the browser asks first, and then the student has to choose the file again.
 4. **Pick a topic:** Bob lists the topics she found in a suggested order, up to 8. The next one is already chosen, and the three steps are shown beside it. The student can pick any other topic.
 5. **Warm-up, then Teach Bob, with the notes closed.** The warm-up can be skipped:
    - **Warm-up with cards (Recall):** use flashcards (the default) or type the answer. With flashcards, the student thinks of the answer, then turns the card over: a short answer, the page number and the words from the page. The card can be turned back and over again. With typing, they write what they remember, then open the page. Both ways, they say how much they remembered. “Not yet” brings the question back once at the end. A topic has about 8 to 10 cards, fewer for short notes.
@@ -114,7 +114,7 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 
 **Bob’s story:** before the first visit to the map, two short pages show why the roof is broken: each plate is something Bob knew, and then she forgot. A third page says how the student helps. It can be skipped.
 
-**Review schedule:** a hard topic is reviewed the next day, then after 3, 7 and 14 days once familiar. Students can change dates and enter an exam date; no pre-exam review is scheduled after the exam.
+**Review schedule:** a hard topic is reviewed the next day, then after 3, 7 and 14 days once familiar. A calendar shows the month with real dates. Students pick their own exam day, up to a year ahead, and can move each review to another day. No review is scheduled after the exam.
 
 **Memory by place:** each topic sits at the same spot on the island. This is an interface choice, not evidence of learning.
 
@@ -125,7 +125,7 @@ Passing depends on solving a changed situation alone, not on whether Bob was “
 ### Nickname, demo and account
 
 - **Start:** the student types a nickname. There is no password and no email. Progress stays in this browser, one place for each nickname. Anyone on the same browser who types the same nickname opens that progress; the page says so.
-- **Open the demo:** the same places, with three sets of sample notes and both mysteries inside, each at another point. It keeps its steps until somebody plays with a nickname or logs in; then it starts fresh. It never touches a player’s progress. Everything in it is labelled as a sample, and nothing is sent to Google.
+- **Open the demo:** the same places, with three sets of sample notes and both mysteries inside, each at another point. It keeps its steps until somebody plays with a nickname or logs in; then it starts fresh. It never touches a player’s progress. The sample notes are labelled, and they send nothing to Google. Since 28 December students can also upload their own file inside the demo, with the same tick box as everywhere else. That file does go to Google, and the notes go away when the demo starts fresh; the upload page says so.
 - **Account (optional, built on 28 December):** email and password. Progress, cards, and the questions and quotes from the notes are saved online (Supabase), so the student can go on from another computer. The uploaded file and its pictures are not. A forgotten password can’t be reset yet.
 
 ### Throughout
@@ -154,7 +154,7 @@ Trap: two students are both called Ali, so merging on name mixes their scores. C
 | Case 1 verified by running pandas in the browser | Must |
 | Bob’s home: one item damaged and repaired | Must |
 | Pre-test, post-test and learning records | Must |
-| Help on every page, with a full tutorial; review dates; music, study sounds and button sounds with a mute button (built) | Should |
+| Help on every page, with a full tutorial; review dates in a calendar; music, study sounds and button sounds with a mute button (one song, Wind and Library play first, and students can change them) (built) | Should |
 | More ways to study your own notes: Investigation and Problem Solving modes; choosing how to guess (multiple choice, typing or arranging blocks); Exam Mode with practice questions and mistake analysis | Later |
 | Optional accounts with email and password, progress on several computers (built) | Should |
 | Password reset, library, dashboard, smart notebook, outside research, progress report, class and lecturer view of stuck points | Later |

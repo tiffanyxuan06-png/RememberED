@@ -8,13 +8,13 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 |---|---|---|
 | Learning flow | Built, 2 cases | More cases and subjects |
 | Judging the explanation | Keyword check, also for uploaded notes | AI model with follow-up questions |
-| Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved; a simulate button for demos | Reminders outside the app |
+| Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved, and the exam day is picked in a calendar; a simulate button for demos | Reminders outside the app |
 | Progress | Browser localStorage, one place for each nickname; no password. Large page pictures: IndexedDB `remembered-pages` in the same browser, never sent, removed with the notes. Optional account with email and password: a copy of the progress in Supabase | Password reset |
 | Upload own notes | Built and online, with the key in Vercel; tested on 28 Dec with typed PDF notes and the real Gemini; one handwritten photo also worked. The demo has labelled sample notes that work without AI | Sharing |
 | My mix-ups | The student's own wrong answers, kept in the browser | Anonymous class totals |
 
 ## 2. Architecture
-`index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts, sounds (`art/sound/`, about 6 MB, loaded only when they play) and drawn scenes are files in `art/`. There is no build step.
+`index.html` holds the HTML, CSS and vanilla JavaScript. Pictures, fonts, sounds (`art/sound/`, about 6 MB; each file loads only when it plays, and the first three, about 2 MB, load after the first click) and drawn scenes are files in `art/`. There is no build step.
 The page loads Pyodide 0.26.4 with pandas, PDF.js for uploaded PDFs, and Mind Elixir 6.0.4 (MIT) when My Mind Map opens, from `cdn.jsdelivr.net`.
 `api/notes.js` is one Vercel function. It holds no notes: it sends the text or page pictures to Google Gemini and returns topics, questions, key points and hints. The key is `GEMINI_API_KEY`: in `.env` on localhost, in Vercel's settings on the public site.
 Accounts talk to Supabase straight from the page (the block “accounts” in `index.html`), with the publishable key only. Each account has one row in the table `saves`, and only its owner can read it. `CLOUD` empty = switched off.
@@ -40,7 +40,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F10 | Review | Works after simulate button or 3 real days | Built |
 | F11 | My mix-ups | One mark for each of the student's own wrong answers; no class data | Built |
 | F13 | Three-level hints and Show answer | Hints escalate; Show answer asks first and is noted on the card | Built |
-| F14 | Upload own notes | PDF, JPG or PNG up to 20 MB; clear message for a wrong, big or locked file, a page that can't be read, and a busy or offline AI | Built |
+| F14 | Upload own notes | PDF, JPG or PNG up to 20 MB; clear message for a wrong, big or locked file, a page that can't be read, a refresh while Bob reads, and a busy or offline AI. Works in the demo too. The same name twice gets a number | Built |
 | F15 | Study own notes | One path for each topic: warm-up (Put in order if the topic has steps, else flashcards or typing; can be skipped), Teach Bob, new situation; then the roof. Results and Look back | Built |
 | F20 | My own cards | In the warm-up: add, change, delete; “No answer yet” list; mixed with Bob’s cards by `deckOf()`. No AI | Built |
 | F21 | My Mind Map | Add, edit, delete, undo; Bob’s suggestion from saved cards; hide and check; one-page PDF; kind message if the library can’t load. No AI | Built, open again since 28 Dec (button `#mymap` on the topics page) |
@@ -50,12 +50,12 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F17 | Plants case | The same steps as the Mei case; each retry of the new situation changes the place. Weights are made up and labelled | Built |
 | F18 | My review dates | A month calendar with real dates. The student picks the exam day and moves each review; saved at once; nothing is due after the exam date | Built |
 | F19 | Bob's mistake on purpose | After a correct rule and reason, the student must find the one wrong sentence before going on | Built |
-| F24 | Nickname and demo | A name is needed to start; players and the demo never see each other's progress; older progress goes to the first nickname; if the browser is full, nobody is switched and nothing is lost | Built |
+| F24 | Nickname and demo | A name is needed to start; players and the demo never see each other's progress; notes uploaded in the demo go away with it, and the upload page says so; older progress goes to the first nickname; if the browser is full, nobody is switched and nothing is lost | Built |
 | F25 | One next step | Continue on the map opens the one next step: review due, half-finished work, next topic, or upload | Built |
 | F26 | Bob's story | Three pages before the first map, can be skipped; opens again from Bob's house. The third page plays the team's film (15.7 seconds, `art/tutorial/`) once for each nickname; with “Moving pictures” off, or if it can't load, it shows three still pictures | Built |
 | F28 | How to play and guided tour | Five pages with pictures; a tour of four places on the real map that starts only when asked and can be stopped at any time | Built |
 | F29 | Accounts (optional) | Email and password; the same progress on another computer; asks before anything is overwritten; the demo never goes online; the game works without it. No password reset | Built, tested with a stand-in (`tests/test_login.py`) and once on the real project with two made-up accounts |
-| F27 | Sound | Songs, study sounds, button and answer sounds, volumes and Mute; no sound before the first click; the game works without sound | Built; nobody has written down a listening check |
+| F27 | Sound | One song at a time, study sounds that can be mixed, button and answer sounds, volumes and Mute. Bluebonnet, Wind and Library play first; a saved choice stays. No sound before the first click; the game works without sound | Built; nobody has written down a listening check |
 
 ## 4. State
 `pl{the same fields for the Plants case, plus a, b, locked}, dates{case, plants, notes id: [days]}, exam, revs, notes[{id,name,theme,pages,topics,prog}], nid, nt, ok18, keep18, name, acct, demo, seen, set{calm, sound}, saw, re, first, back, last, help, step, pre, guess, clues, diag, conf, text, key, how, explain, apply, remember, tries{teach,apply,remember}, doneAt, due, log[{t,what,val}]`
@@ -92,7 +92,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 - [x] Page and local server work together: upload of a PDF, Ask Bob, no key, every picture and sound (27 Dec, `tests/test_live.py`, Google is a stand-in)
 - [x] Real pandas loads on localhost (full flow passed on 25 Dec; first load 13 s in one try)
 - [x] Real Pyodide and pandas load on the public site (checked again on 28 Dec)
-- [ ] The login on the public site, after yj deploys it
+- [ ] The login on the public site. The code is online (checked on 28 Dec), but nobody has written down a try there
 - [x] Upload with a real PDF on the public site with the new flow (28 Dec, typed notes)
 - [x] A phone and a second browser (28 Dec: iPhone with Safari, Windows with Chrome, MacBook with Safari, one mystery on each; one topic on an Android phone; not every page)
 - [ ] Someone who knows pandas checks the case

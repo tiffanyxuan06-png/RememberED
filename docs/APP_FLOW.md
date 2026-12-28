@@ -5,7 +5,7 @@ Matches the app in `index.html` after “One path” (27 Dec 2026) and “Add lo
 ## Overview
 ```
 home -> Start (nickname)  -> story -> map   an empty house, only the student's own notes
-     -> Open the demo     -> story -> map   sample notes and two mysteries
+     -> Open the demo     -> story -> map   sample notes and two mysteries; own notes can be added
      -> Log in (optional) -> map            the same progress on another computer
 
 map  [Continue: the one next step]
@@ -49,7 +49,7 @@ The rule is `on` and `how` in Data Wrangling, and "sugar made" and "sugar used" 
 ## Own notes
 | Page | Student does | Done when |
 |---|---|---|
-| `upload` | Confirms 18+ with one tick for every upload, chooses a file or drops one (locked until the box is ticked), names the notes, picks an island look. No sample here: the demo has the sample notes | Bob has read the file |
+| `upload` | Confirms 18+ with one tick for every upload, chooses a file or drops one (locked until the box is ticked), names the notes, picks an island look. No sample here: the demo has the sample notes. In the demo a label says how long the notes stay | Bob has read the file |
 | `notes` | Picks a topic. The next one is already chosen, with its three steps: warm-up, Teach Bob, new situation. “Edit” renames the notes, changes the island or removes them | - |
 | `nall` | Optional: the warm-up cards of all topics in one mixed round. Opened with “All topics” on `notes`. Each mark is saved in its own topic; a refresh starts a new round. No Teach Bob here | All cards rated, or “Stop”: a list of topics, the weakest first |
 | `nrecall` | Warm-up with flashcards or typing. After the answer, a card can be turned back to the question and over again. Rating a card goes on to the next one. “Skip to Teach Bob” is always there | "Not yet" cards came back once |
@@ -66,7 +66,7 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 
 ## Branches and errors
 - Top bar: on the map Mute, Help and Settings. Everywhere else one button at the top left, **Back** (inside a set of notes or its steps) or **Exit**, and Help at the right. Study pages show the steps in the middle. Everything is saved, so Exit does not ask.
-- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sounds, volumes; Bluebonnet, Wind and Library play first, and study sounds can be mixed, button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, Reset; also log in, log out and delete the account), **About** (How to play, Show me around, credits). Arrow keys change the page, Escape closes.
+- Settings (`settings()`, a pop-up with three pages): **Sound and motion** (song, study sounds, volumes; Bluebonnet, Wind and Library play first, and study sounds can be mixed; button sounds, Moving pictures On or Off; the computer's own reduced-motion setting always wins), **My progress** (nickname, change player, Reset; also log in, log out and delete the account), **About** (How to play, Show me around, credits). Arrow keys change the page, Escape closes.
 - Guided tour (`tour()`): lights up My notes, Bob's house, My journal and Continue on the real map, one at a time. Starts from the last page of `story`, Help on the map, or Settings. Skip, Back, Escape, and a click on the lit place all work. Nothing is saved.
 - Players: `S.name` is the nickname. The player who is in now is saved under `remembered-v1`, the others under `remembered-v1-own:<nickname>` in the same browser. Progress from before there were names goes to the first nickname. The demo (`S.demo`) is not stored under a name. Students can upload their own notes there too, and those go away with it. It keeps its steps until somebody plays with a nickname or logs in; after that it starts fresh.
 - Accounts (optional): email and password in a pop-up on the first page or in Settings. The browser stays the source of truth, and a copy goes online. If two computers both changed something, the game asks which one to keep. A forgotten password can’t be reset yet. See BACKEND_SCHEMA.md.
@@ -80,8 +80,8 @@ Data path: browser opens the file -> `POST /api/notes` -> Gemini -> `check()` dr
 - Hints: three levels. Show answer asks first and is noted on the card.
 - Wrong rule: show the result, Bob names the problem, link to the pandas docs.
 - pandas fails or takes over 25 s: imitated merge, labelled. After one long wait, later tries do not wait again; real pandas is used as soon as it is ready.
-- If an upload fails, “Open the demo” is offered. Upload problems (`OOPS`): wrong type, broken, over 20 MB, mixed files, locked, no internet, offline, no topic, busy, slow, region, not switched on (no key), other. Each has its own message.
-- Reviews: 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard. None after the exam date.
+- If an upload fails, “Open the demo” is offered. Upload problems (`OOPS`): wrong type, broken, over 20 MB, mixed files, locked, no internet, offline, no topic, busy, slow, region, not switched on (no key), refreshed while Bob was reading (`cut`), other. Each has its own message.
+- Reviews: 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard. None after the exam date. Days are days of the calendar, so a review is due from the morning.
 
 ## Must survive any redesign
 - The explanation text from `read` is not visible on `teach`.

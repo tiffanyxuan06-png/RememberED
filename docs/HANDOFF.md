@@ -1,6 +1,6 @@
 # Handoff: read this first
 
-For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part. Updated on 26 Dec after the final check (prompt 08), on 27 Dec for the new flow “One path”, and on 28 Dec for the login.
+For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj finished their part. Updated on 26 Dec after the final check (prompt 08), on 27 Dec for the new flow “One path”, and on 28 Dec for the login, the calendar, the first sounds and uploads in the demo.
 
 - Live game: https://remembered-chi.vercel.app
 - Contest page: https://constructed-2026.devpost.com/
@@ -10,7 +10,7 @@ For the RememberEd team and their Claude Code. Written on 26 Dec 2026, when yj f
 
 ## 0. New on 27 Dec: “One path”
 
-Tiffany (group leader) decided a new flow. It is on the live site. The changes of 28 Dec below are on the live site only after yj deploys. Run `git pull` before you edit `index.html`.
+Tiffany (group leader) decided a new flow. It is on the live site, and so is the login: on 28 Dec the live page was the same as the commit “Ask Bob says she looks in this topic”. **Not online until yj deploys:** uploads in the demo, the calendar, the first sounds, and the fixes of “bug hunt” below. Run `git pull` before you edit `index.html`.
 
 - Start with a nickname (no password, nothing is sent), or **Open the demo**: sample notes and both mysteries. It keeps its steps until somebody plays with a nickname or logs in. Then it starts fresh.
 - **New on 28 Dec, login:** optional accounts with email and password (Supabase), so progress can go on from another computer. The nickname and the demo work without one. Details and known gaps: `docs/BACKEND_SCHEMA.md`.
@@ -18,6 +18,7 @@ Tiffany (group leader) decided a new flow. It is on the live site. The changes o
 - **New on 28 Dec, first sounds:** Bluebonnet, Wind and Library play after the first click, until the student changes them in Settings.
 - **New on 28 Dec, calendar:** Review dates shows a real month. Students pick their own exam day, up to a year ahead, and can move each review to another day.
 - **New on 28 Dec, uploads in the demo:** the raft on the map opens the upload page in the demo too. Those notes go away when the demo starts fresh. A real upload goes to Gemini, also from the demo.
+- **New on 28 Dec, bug hunt:** the mind map PDF, short windows, the Back button without a nickname, a refresh while Bob reads a file (the browser asks first), and the same file name twice.
 - **New on 28 Dec, five fixes:** Put in order shows all steps, phones show the answer buttons, the red threads in Mei, the tick of a finished warm-up, and the words about the demo.
 - The map has four places and one main button, **Continue**.
 - A topic from the notes has one path: warm-up, Teach Bob, new situation, then Bob's roof is fixed.
@@ -147,7 +148,7 @@ You need Node 22 or newer. To check, type `node -v`.
 7. To stop, click in the terminal and press **Ctrl + C**.
 
 Good to know:
-- **You do not need a Gemini key.** Do not ask yj for it. Without a key, everything works except reading your own uploaded notes. An upload then says "Uploading is not switched on". To see the notes pages, click **Open the demo** on the first page. It uploads nothing.
+- **You do not need a Gemini key.** Do not ask yj for it. Without a key, everything works except reading your own uploaded notes. An upload then says "Uploading is not switched on". To see the notes pages, click **Open the demo** on the first page. Its sample notes upload nothing.
 - If your computer has a `.env` file with a key, an upload here goes to real Gemini. Ask the team first.
 - If you see `EADDRINUSE`, the game is already running in another terminal. Use that one, or stop it first.
 
@@ -188,7 +189,7 @@ The first four must end with "All checks passed". The last one must say `fail 0`
 
 - [ ] The live game on a real phone, held sideways, from start to finish. (28 Dec: one mystery played to the end on an iPhone, and one topic on an Android phone. The other pages were not all checked.)
 - [x] One real notes upload on the live site (28 Dec, typed PDF). The person must be 18 or older, and the file must have no private notes, because it goes to Google. If it does not work, tell the team and say so in the write-up.
-- [ ] After the deploy: create an account on the live site, log out, and log in again. A forgotten password can’t be reset.
+- [ ] Create an account on the live site, log out, and log in again. A forgotten password can’t be reset.
 - [ ] Supabase can pause a free project after about a week with little use. Log in every few days until the judging is over.
 - [ ] Open the contest page in a browser and read the rules for the video and the submission. It blocks automatic checks, so Claude could not open it.
 - [ ] Record the demo video with `docs/VIDEO_SCRIPT.md`.

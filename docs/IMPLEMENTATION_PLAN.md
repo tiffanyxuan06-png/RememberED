@@ -64,13 +64,18 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [x] A person played it on a real phone (28 Dec, iPhone 14 Pro Max, one mystery to the end; vivo V70 FE with Android, one topic to the end, not a full test)
 - [ ] A person listened to the songs and sounds
 - [x] The team's tutorial animation is in (third page of Bob's story)
-- [x] Deployed by yj (checked on 28 Dec; the changes below are not deployed yet)
+- [x] Deployed by yj (checked on 28 Dec)
 
 ## Changes on 28 Dec
 - [x] Demo: the topic Outliers opens Put in order
 - [x] Five fixes from the full check, with a test for each (`first_fixes()` in `tests/test_pages.py`)
 - [x] Accounts with email and password (`tests/test_login.py`, with a stand-in for Supabase)
-- [ ] Deployed by yj
+- [x] Uploads inside the demo, with a label that says how long the notes stay (`tests/test_live.py`)
+- [x] Calendar with real dates: the student picks the exam day and moves reviews (`calendar()` in `tests/test_pages.py`)
+- [x] Bluebonnet, Wind and Library play first, study sounds can be mixed (`first_sounds()` in `tests/test_pages.py`)
+- [x] Fixes: mind map PDF, short windows, Back without a nickname, refresh during an upload, same file names (`bug_hunt()` in `tests/test_pages.py`)
+- [x] The login and everything before it is online (28 Dec: the live page is the same as “Ask Bob says she looks in this topic”)
+- [ ] The newest version is deployed by yj (the four lines about uploads, calendar, sounds and fixes)
 - [ ] A person made an account and logged in on the live site
 
 ## Phase 5: pre-launch check on localhost (27 Dec morning) - prompt 05

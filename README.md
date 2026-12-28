@@ -9,7 +9,7 @@ Uploading notes needs the server part. To run everything on your own computer (N
 ```
 node tools/dev.mjs
 ```
-Then open http://localhost:3000. For uploads, copy `.env.example` to `.env` and put your own Gemini key in it. `.env` is git-ignored: never commit it. Without a key, uploads are switched off. **Open the demo** on the first page shows labelled sample notes and uploads nothing.
+Then open http://localhost:3000. For uploads, copy `.env.example` to `.env` and put your own Gemini key in it. `.env` is git-ignored: never commit it. Without a key, uploads are switched off. **Open the demo** on the first page shows labelled sample notes, which send nothing. A file that you upload yourself, also inside the demo, goes to Google Gemini.
 
 To try it on a phone on the same Wi-Fi, run `node tools/dev.mjs --lan` and open the address it prints. Hold the phone sideways.
 
@@ -56,7 +56,7 @@ python tools/graph.py
 Needs [graphify](https://pypi.org/project/graphifyy/). It links pages, functions, pictures, docs, prompts and commits, and writes `graphify-out/graph.html`. Then ask, for example, `graphify explain "V.teach"`. To undo a change, see `docs/RESTORE.md`.
 
 ## Status
-Built: a nickname start, a demo with sample notes and two cases (Data Wrangling and Plants), studying your own uploaded notes, review dates, My Mind Map, and sound. Also built: optional accounts with email and password (Supabase). Not built: password reset, class data. Closed for now: Memory Palace. Four people outside the team (three students and one graduate) gave feedback on 28 Dec; the longer test in `testing/TEST_KIT.md` is not done yet.
+Built: a nickname start, a demo with sample notes and two cases (Data Wrangling and Plants), studying your own uploaded notes (also inside the demo), a calendar for review dates and your exam day, My Mind Map, and music and study sounds. Also built: optional accounts with email and password (Supabase). Not built: password reset, class data. Closed for now: Memory Palace. Four people outside the team (three students and one graduate) gave feedback on 28 Dec; the longer test in `testing/TEST_KIT.md` is not done yet.
 
 Fonts: IM Fell DW Pica, Averia Serif Libre, Averia Sans Libre and Courier Prime, SIL Open Font License 1.1.
 

@@ -38,7 +38,7 @@ Known gaps: no limit per visitor yet, and the `sec-fetch-site` check does not st
 ## Saved progress in the browser (built)
 Without an account, a nickname is enough: no password, no email, and the progress is not sent. `remembered-v1` holds the player who is in now, `remembered-v1-own:<nickname>` the others. Anyone who uses the same browser and knows the nickname can open that progress. The demo is not stored under a name. It keeps its steps until somebody plays with a nickname or logs in; after that it is made new.
 
-The sample notes never call `/api/notes-ask`: their answer is ready in the page.
+The sample notes never call `/api/notes-ask`: their answer is ready in the page. A file that a student uploads inside the demo uses both functions like any other upload. It counts for the same limits, and it never goes to Supabase.
 
 ## Accounts (built, switched on)
 Email and password with Supabase, in `index.html` after the comment “accounts”. To switch it off, empty `CLOUD` at the top of the script: then there is no login button and nothing is sent. The nickname and the demo work with or without it.

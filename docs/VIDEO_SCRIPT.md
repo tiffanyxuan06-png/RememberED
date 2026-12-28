@@ -54,7 +54,7 @@ If you choose a wrong answer in the library, the two tables swap places and the 
 
 ## While you record
 
-- Do not upload a file. A real upload goes to Google.
+- Do not upload a file, also not in the demo. A real upload goes to Google.
 - Move the mouse slowly, and wait one second after each result.
 - Under Bob's table it must say "Run with real pandas in your browser." If it says "JavaScript imitation", stop and prepare again.
 

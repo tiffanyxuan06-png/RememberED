@@ -21,7 +21,7 @@ The art, colours and fonts stay. What changed:
 | `norder`, `nres` | One open book: the loose steps, or the score with Bob, on the left page; the order, or every question, on the right page. On phones the steps of Put in order stand in two columns |
 | `case`, `diag`, `teach`, `apply`, `remember`, and the same pages of Plants | One open book: clues and tables on the left page, Bob and the student’s part on the right page. On phones the answer buttons come first |
 | `nteach` | Bob asks in a speech bubble; the student's words are the largest part; after the answer her page opens beside them |
-| `card`, `stuck`, `dates` | One open book with three tabs; pages turn |
+| `card`, `stuck`, `dates` | One open book with three tabs; pages turn. `dates`: a month calendar on the left (yellow with Bob: review, red with a flag: exam, a border: today, dashed: a day that can be picked), the exam and the reviews on the right, the exam first |
 | `house` | Bob's room with one new thing for each topic, or the fixed roof right after a new situation |
 | Settings | Sound and motion, My progress (also log in and log out), About |
 
