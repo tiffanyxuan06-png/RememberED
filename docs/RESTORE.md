@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 28 Dec | "Ask Bob says she looks in this topic" | Only words in `index.html`: the reply when Bob finds nothing and the text before a question (`V.nask`, two places) say “this topic”, not “your notes”. What is sent to Gemini and how answers are checked are the same. Same words in `docs/PRD.md` |
 | 28 Dec | "Fix signs on phones and clouds without motion" | Clouds: only CSS in `index.html`, each `.lkc` has a place of its own for when moving pictures are off. One check in `tests/test_pages.py`, next to the other checks of Moving pictures |
 | 28 Dec | "Fix signs on phones and clouds without motion" | Signs in Bob's house: only CSS in the phone rules of `index.html`, the bookshelf sign and the clock sign sit higher (`.gift[data-i="2"] span`, `.gift[data-i="4"] span`). One check in `demo_order()` in `tests/test_pages.py` |
 | 28 Dec | "Clearer message after a failed login" | Only words in `LOGERR` (`index.html`): it also says how to create an account. One check in `tests/test_login.py` |
