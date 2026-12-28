@@ -261,6 +261,7 @@ def run(browser, size):
     # settings: Moving pictures stays after a reload, Reset keeps it, the computer's own setting wins, old saved data still opens
     pg.emulate_media(reduced_motion='no-preference'); start(step='map'); open_settings(pg, 0); pg.click('#mvOff'); pg.reload()
     a = ev("S.set.calm===true&&document.documentElement.classList.contains('calm')"); open_settings(pg, 0); b = pg.get_attribute('#mvOff', 'aria-pressed') == 'true'; pg.click('#popx')
+    check('Moving pictures off: the clouds on the map do not sit on each other, and nothing moves', ev("""()=>{const r=[...document.querySelectorAll('.lkc')].filter(e=>e.getClientRects().length).map(e=>e.querySelector('g').getBoundingClientRect());return r.length===6&&r.every((a,i)=>r.every((b,j)=>j<=i||a.left>=b.right||b.left>=a.right||a.top>=b.bottom||b.top>=a.bottom))&&!document.getAnimations().length}"""))
     open_settings(pg); pg.click('#reset'); pg.click('#popyes'); kept_set = ev('S.set.calm===true')
     pg.emulate_media(reduced_motion='reduce'); open_settings(pg, 0); d = pg.locator('#mvOn').count() == 0 and 'Off on this device' in pg.inner_text('#spane'); pg.click('#popx')
     ev("()=>{const s=JSON.parse(localStorage.getItem(KEY));delete s.set;localStorage.setItem(KEY,JSON.stringify(s))}"); pg.reload(); e = ev('JSON.stringify(S.set)') == '{}' and ev('S.step') == 'map'
@@ -967,6 +968,8 @@ def demo_order(browser, size):
     ev("go('card')"); check('My journey: 1 of 3 topics taught', '1 of 3 topics taught' in text())
     ev("go('house')"); check("Bob's room: two things, the next one is a bookshelf", pg.locator('.gift:not(.no)').count() == 2 and 'bookshelf' in text())
     ev("()=>{Object.assign(progOf(S.notes[0],1),{done:Date.now(),first:Date.now(),warm:true});go('house')}"); check('the next topic still gives her the new thing', 'A new bookshelf!' in text())
+    ev("""()=>{const s=S.notes[0],T=s.topics;s.topics=['Photosynthesis and respiration in plants','Thermodynamics of irreversible processes','Social psychology of groups'].map((name,i)=>({...T[i],name}));T.forEach((_,i)=>Object.assign(progOf(s,i),{done:Date.now(),first:Date.now(),warm:true}));go('house')}""")
+    check("Bob's room: five long names, no sign covers another sign", ev("""()=>{const r=[...document.querySelectorAll('.gift span')].map(e=>e.getBoundingClientRect());return r.length===5&&r.every((a,i)=>r.every((b,j)=>j<=i||a.left>=b.right||b.left>=a.right||a.top>=b.bottom||b.top>=a.bottom))}"""))
     ev("go('home')"); pg.click('#switch') if pg.locator('#switch').count() else None; pg.fill('#user', 'Kim'); pg.click('#begin'); check('a nickname keeps its own progress', ev('JSON.stringify(S.notes)') == mine and not ev('!!S.demo'))
     check('no page errors', not errors); errors and print(errors); pg.close()
 
