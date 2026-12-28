@@ -48,7 +48,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F23 | Memory palace | In Bob’s house: a hall with a door for each set of notes and each demo (the wall slides when there are more than 3), a room for each topic, 5 places for cards in each room, a story for each card, and a walk to remember them. A door leads to the next room. No AI, and it never repairs the roof | Built, closed since 27 Dec (no button) |
 | F16 | Several sets of notes | Page My notes: one island for each set, own name and look, five at a time | Built |
 | F17 | Plants case | The same steps as the Mei case; each retry of the new situation changes the place. Weights are made up and labelled | Built |
-| F18 | My review dates | Dates move one day at a time and are saved at once; nothing is due after the exam date | Built |
+| F18 | My review dates | A month calendar with real dates. The student picks the exam day and moves each review; saved at once; nothing is due after the exam date | Built |
 | F19 | Bob's mistake on purpose | After a correct rule and reason, the student must find the one wrong sentence before going on | Built |
 | F24 | Nickname and demo | A name is needed to start; players and the demo never see each other's progress; older progress goes to the first nickname; if the browser is full, nobody is switched and nothing is lost | Built |
 | F25 | One next step | Continue on the map opens the one next step: review due, half-finished work, next topic, or upload | Built |

@@ -310,7 +310,7 @@ header{padding:0 14px 0 18px}.nvs,#links{align-self:stretch;align-items:stretch;
 /* my journal: one book with three tabs */
 .jb{--tb:26px}.jb .jimg{top:var(--tb);height:calc(100% - var(--tb))}.jb .jwood{top:0;height:1500px}.jb .jp{top:calc(8.5% + var(--tb)*.9 + 14px)}
 .jtabs{position:absolute;z-index:3;left:8%;top:0;height:calc(5.6% + var(--tb));display:flex;align-items:flex-end;gap:8px}.jtabs button{display:flex;align-items:center;gap:9px;height:46px;padding:0 18px;border:3px solid #17130F;border-bottom:0;color:#FFF6DC;font:700 18px/22px var(--sans);cursor:pointer}.jtabs .t-card{background:#2F6F78}.jtabs .t-stuck{background:#A9483A}.jtabs .t-dates{background:#F2CE73;color:#17130F}.jtabs button:hover{height:52px}.jtabs [aria-current]{height:56px!important;background:#F6EDCF!important;color:#17130F;box-shadow:inset 0 7px var(--c)}.t-card{--c:#2F6F78}.t-stuck{--c:#A9483A}.t-dates{--c:#F2CE73}.jtabs i{min-width:24px;padding:0 4px;box-sizing:border-box;background:#FFFAEA;color:#17130F;border:2px solid #17130F;font:700 15px/20px var(--sans);text-align:center}
-.datb .cal{width:100%;box-sizing:border-box;transform:none;margin:0;position:static}.datb .cal ol{padding:12px 0}.datb .cal:before,.datb .cal .pc{display:none}.datb .cal :is(.r,.e){font-size:0}.datb .cal b{font-size:18px}.datb .jp.r .jbd>p:first-child{margin:0!important;padding-right:84px}@media(min-width:960px) and (min-height:560px){.datb .cal li{height:104px}.datb .cal li img,.datb .cal li svg{width:46px;height:40px;right:6px;bottom:6px}}
+.datb .cal{width:100%;box-sizing:border-box;transform:none;margin:0;position:static}.datb .cal ol{padding:12px 0}.datb .cal:before,.datb .cal .pc{display:none}.datb .cal :is(.r,.e){font-size:0}.datb .cal b{font-size:18px}.calh,.calp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0!important}.calh b{font-size:22px!important;line-height:28px}.calp{min-height:44px;font:400 16px/20px var(--sans)}.calp .btn{min-height:36px;padding:2px 10px}.cald{display:flex;gap:6px;margin:0;padding:0;list-style:none}.cal .cald li{height:auto;padding:0;border:0;background:none;text-align:center;font:700 14px/18px var(--sans)}.datb .cal{border:0;background:none;box-shadow:none;padding:0}.datb .cal ol{padding:4px 0}.cal .x{opacity:.55}.cal .now{outline:3px solid #2F6B70;outline-offset:-1px}.cal ol .can{border:3px dashed var(--ink);padding:4px 6px}.cal ol button{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer}.cal ol button:hover{background:#17130F22}.cal li img,.cal li svg{pointer-events:none}.datb .jp.r .jbd>p:first-child{margin:0!important;padding-right:84px}@media(min-width:960px) and (min-height:560px){.datb .cal ol li{height:62px}}@media(max-width:959px),(max-height:559px){.datb .calh b{font-size:16px!important;line-height:20px}.datb .calh .btn{width:40px;min-height:34px;height:34px}.calp{min-height:24px;font-size:13px;line-height:16px}.datb .calp{min-height:32px}.datb .calp .btn{min-height:26px;padding:0 8px;font-size:13px;border-width:2px}.datb .cal ol .can{border-width:2px}.cald{gap:3px}.datb .cal .cald li{font-size:11px;line-height:13px;height:auto}.datb .cal ol li{height:32px;padding:0}.datb .cal ol b{font-size:13px;line-height:15px}.datb .cal ol :is(img,svg){width:22px;height:15px;right:2px;bottom:1px}}
 .mixb .mx,.mixb .mx:hover{color:#8A2F22;background:#FFFAEA;border:3px solid #17130F}.mixb .mx span{color:#17130F}.mixb .mx:hover,.mixb .mx[aria-pressed=true],.mixb .mx.on{background:#F2CE73}.mixb .jp.l>.s{margin:4px 0 0}.mixb .jp.r h2{margin-top:6px}
 /* review dates */
 .cal li{position:relative}.cal li img,.cal li svg{position:absolute;right:3px;bottom:3px;width:40px;height:30px;object-fit:contain}.ckey{display:inline-flex;gap:20px;margin:10px 0 0!important;padding:6px 12px;background:#F6EDCF;font:700 16px/20px var(--sans)}.ckey span{display:flex;align-items:center;gap:8px}.ckey i,.rvi{flex:none;display:inline-grid;place-items:center;width:38px;height:30px;border:2.5px solid #17130F}.ckey .r,.rvi.r{background:#F2CE73}.ckey .e,.rvi.e{background:#A9483A;color:#FFF6DC}.ckey img,.rvi img{width:30px}.ckey svg,.rvi svg{width:20px;height:20px}.rv .l{position:relative;padding-left:50px}.rvi{position:absolute;left:0;top:50%;translate:0 -50%}
@@ -616,7 +616,7 @@ read:["Read, then close the book",["Read both pages. Take your time.","Choose fr
 teach:["Teach Bob",["Say why it happened, in your own words. The book stays closed, so use what you remember.","Give Bob a rule and press “Bob, try it”. She does exactly what you say.","See what happens. If it goes wrong, change your words or the rule."+MORE]],
 apply:["New situation",["This is a new problem that uses the same idea.","Choose your answer. This time you are on your own.","Press “Bob, try it” and see what really happens."+MORE]],
 remember:["Review with Bob",["Some days have passed, and Bob has started to forget.","Answer again from memory, and say why in one sentence.","Press “Bob, try it”. If it works, the roof plate goes back."+MORE]],
-dates:["My review dates",["Yellow days are for reviewing with Bob.","Press − or + to move a date. It is saved at once.","Have an exam? Press “Add my exam”, and the reviews stop after it."]],
+dates:["My review dates",["Yellow days are for reviewing with Bob.","To move a date, pick its day in the calendar and then the new day, or press − or +. It is saved at once.","Have an exam? Press “Add my exam” and pick the day. The reviews stop after it."]],
 card:["My journal",["A stamp shows what you have proved: you can explain it, use it, and still remember it later.","“My review dates” shows when to look at a topic again, and “My mix-ups” shows what to practise.","The button beside Bob takes you to the next step."]]};
 for(const k of ["pre","guess","case","diag","read","teach","apply","remember"])TUT["p"+k]=TUT[k];
 TUT.pcase=TUT.pdiag=["Investigate",[CASEHELP[1][0],"Each answer goes into the table on the board. Yellow rows are strong clues.",CASEHELP[1][2]]];
@@ -934,8 +934,11 @@ const P=()=>S.pl||(S.pl={pre:{},guess:"",clues:[],diag:null,conf:0,text:"",a:"",
 /* k: "case", "plants" or the id of a set of notes. The first review comes sooner when the topic was hard. */
 const wasHard=k=>{const c=k==="case"?S:k==="plants"?P():null;return !!c&&(c.conf&&c.conf<=2||c.tries.teach>1||c.tries.apply>1)};
 const daysOf=k=>S.dates&&S.dates[k]||(wasHard(k)?[1,3,7,14]:[3,7,14]);
-const examIn=()=>S.exam?Math.round((S.exam-Date.now())/DAY):null;
-const daysSince=t=>Math.floor((Date.now()-t)/DAY);
+/* whole days of the calendar, not 24 hours: "tomorrow" starts at midnight */
+const dayDiff=(a,b)=>{const m=t=>new Date(t).setHours(0,0,0,0);return Math.round((m(a)-m(b))/DAY)};
+const examIn=()=>S.exam?dayDiff(S.exam,Date.now()):null;
+const monthOf=d=>{const n=new Date();return(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth()};
+const daysSince=t=>dayDiff(Date.now(),t);
 const dueNow=(k,from,n)=>{const d=daysOf(k);return !!from&&n<d.length&&daysSince(from)>=d[n]&&!(S.exam&&examIn()<0)};
 const revsOf=c=>c.revs??(c.remember?1:0);
 const simOf=c=>!!c.due&&!c.remember;   // “Simulate 3 days later” was pressed
@@ -1077,22 +1080,34 @@ V.dates=()=>{const ns=allNotes(),L=[...ns.map(s=>({k:s.id,t:s.name,set:s})),{k:"
   const T=L[Math.min(N.t,L.length-1)],d=daysOf(T.k),x=examIn(),cd=isDue(),pd=plDue(),nd=setDue(),any=cd||pd||nd;
   /* where each review falls, counted from today. A set of notes has one row of dates for each topic that was taught. */
   const runs=T.set?Object.values(T.set.prog).filter(p=>p.done).map(p=>[p.first||p.done,p.revs||0]):T.c.explain&&T.c.apply&&T.c.doneAt?[[T.c.doneAt,revsOf(T.c)]]:[],going=runs.length>0;
-  const at=(going?runs:[[Date.now(),0]]).flatMap(([from,n])=>d.map((v,i)=>i<n?null:Math.max(0,v-daysSince(from))).filter(v=>v!==null)),over=v=>x!==null&&v>x;
+  const over=v=>x!==null&&v>x;
   const el=!T.set&&going?daysSince(runs[0][0]):0,n0=!T.set&&going?runs[0][1]:0,inDays=n=>n===0?"Today":n===1?"Tomorrow":`In ${n} days`;
-  const row=(v,i)=>{const o=v-el;return T.set?`${v} day${v>1?"s":""} after you teach a topic`:i<n0?"Done":!going?`${v} day${v>1?"s":""} after you finish`:over(o)?"None, your exam is over by then":o<=0?"Due now":x===o?"On your exam day":inDays(o)};
+  const row=(v,i)=>{const o=v-el;return T.set?`${v} day${v>1?"s":""} after you teach a topic`:i<n0?"Done":!going?`${v} day${v>1?"s":""} after you finish`:over(o)?"None, your exam is over by then":o<=0?"Due now":x===o?"On your exam day":`${inDays(o)}, ${dm(o)}`};
   const mv=(b,id,t,off)=>`<button class="btn mv" id=${id} aria-label="${t}"${off?" disabled":""}>${b}</button>`;
-  const cal=[...Array(21)].map((_,i)=>{const e=x===i,o=over(i),r=at.includes(i)&&!o;return `<li class="${e?"e":r?"r":o?"o":""}"><b>${i?`<span class=pc>Day </span>${i}`:"Today"}</b>${e?"Exam":r?"Review":""}</li>`}).join("");
+  /* one month. A yellow or red day can be moved: click on it, then on its new day (N.mv). "Add my exam" waits for a day in the same way */
+  const mv1=N.mv,ex=mv1&&mv1.exam,D0=new Date(),dayAt=n=>new Date(D0.getFullYear(),D0.getMonth(),D0.getDate()+n,12),fmt=(n,o)=>dayAt(n).toLocaleDateString("en-GB",o),dm=n=>fmt(n,{weekday:"short",day:"numeric",month:"short"});
+  const marks=(going?runs:[[Date.now(),0]]).flatMap(([from,n])=>d.map((v,i)=>({from,i,o:Math.max(0,v-daysSince(from))})).slice(n)).filter(m=>!over(m.o));
+  const grid=m=>{const a=new Date(D0.getFullYear(),D0.getMonth()+m,1,12),b=new Date(D0.getFullYear(),D0.getMonth()+m+1,0,12),s=dayDiff(a,D0)-a.getDay();return{a,s,n:Math.ceil((a.getDay()+b.getDate())/7)*7}};
+  if(N.m===undefined){const f=Math.min(...marks.map(m=>m.o),x!==null&&x>=0?x:1/0),g=grid(0);N.m=f===1/0||f<g.s+g.n?0:monthOf(dayAt(f))}
+  const G=grid(N.m),fits=o=>{if(ex)return o>=0&&o<=365;const v=o+daysSince(mv1.from);return o>=0&&v>(mv1.i?d[mv1.i-1]:0)&&v<(d[mv1.i+1]??367)};
+  const cells=[...Array(G.n)].map((_,j)=>{const o=G.s+j,D=dayAt(o),e=x===o,m=marks.find(m=>m.o===o),c=e?"e":m?"r":o<0||!ex&&over(o)?"o":"",can=mv1?fits(o):e||m,what=e?"Exam":m?"Review":"";
+    return `<li class="${c}${D.getMonth()===G.a.getMonth()?"":" x"}${o===0?" now":""}${mv1&&can?" can":""}"${o===0?' aria-current="date"':""}><b>${D.getDate()}</b>${what}${can?`<button data-day=${o} aria-label="${D.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${what?", "+what.toLowerCase():""}${mv1?"":", move it"}"></button>`:""}</li>`}).join("");
+  const click=phone()?"Tap":"Click",cal=`<div class=calh><button class="btn mv" id=mprev aria-label="Month before"${N.m<=0?" disabled":""}>‹</button><b role=status>${G.a.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</b><button class="btn mv" id=mnext aria-label="Next month"${N.m>=12?" disabled":""}>›</button></div><p class=calp role=status><span>${ex?click+" on your exam day.":mv1?`${click} on the new day for Review ${mv1.i+1}.`:marks.length||x!==null&&x>=0?click+" on a coloured day to move it.":"Add your exam to see it here."}</span>${mv1?"<button class=btn id=mvx>Cancel</button>":""}</p><ul class=cald aria-hidden=true>${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(w=>`<li>${w}</li>`).join("")}</ul>`;
   const first=`the first review comes ${d[0]===1?"1 day":d[0]+" days"} after you finish. Then the breaks get longer.`;
-  desk(`<div class="sheet cal"><p class=l>The next three weeks: ${esc(T.t.length>24?T.t.slice(0,23)+"…":T.t)}</p><ol>${cal}</ol></div><p class=mut>Yellow: review with Bob. Red: your exam.</p>`,
+  desk(`<div class="sheet cal">${cal}<ol>${cells}</ol></div><p class=mut>Yellow: review with Bob. Red: your exam.</p>`,
    `<h1>My review dates</h1><p style="margin-top:6px;font-size:17px;line-height:24px">${T.set?going?"Bob asks you about each topic again after you taught it. The breaks get longer.":"These dates start when you have taught Bob your notes.":!going?"These dates start when you finish this topic.":wasHard(T.k)?"This one was hard, so "+first:"It went well, so "+first}</p>
 <div class=tp role=group aria-label="Which topic">${L.map((y,i)=>`<button class="q${onOff(y===T)}" data-t=${i}>${esc(y.t)}</button>`).join("")}${ns.length?"":`<button class="btn y" id=addn>+ Add my own notes</button>`}</div>
-<div style="margin-top:10px">${d.map((v,i)=>{const lo=i?d[i-1]:0,hi=i<d.length-1?d[i+1]:21;return `<div class=rv><p class=l>Review ${i+1}<span>${row(v,i)}</span></p>${mv("−","m"+i,"Review "+(i+1)+", one day earlier",i<n0||v-1<=lo)}${mv("+","p"+i,"Review "+(i+1)+", one day later",i<n0||Math.max(v,el)+1>=hi)}</div>`}).join("")}<div class=rv><p class=l>My exam<span>${x===null?"No date yet":x<0?"It is over. Remove it to go on with reviews.":inDays(x)}</span></p>${x===null?`<button class=btn id=addx>Add my exam</button>`:mv("−","xm","Exam one day earlier",x<=1)+mv("+","xp","Exam one day later",x<0||x>=20)+`<button class=btn id=delx style="padding:5px 10px">Remove</button>`}</div></div>`,
+<div style="margin-top:10px">${d.map((v,i)=>{const lo=i?d[i-1]:0,hi=i<d.length-1?d[i+1]:367;return `<div class=rv><p class=l>Review ${i+1}<span>${row(v,i)}</span></p>${mv("−","m"+i,"Review "+(i+1)+", one day earlier",i<n0||v-1<=lo)}${mv("+","p"+i,"Review "+(i+1)+", one day later",i<n0||Math.max(v,el)+1>=hi)}</div>`}).join("")}<div class=rv><p class=l>My exam<span>${x===null?"No date yet":x<0?"It is over. Remove it to go on with reviews.":`${inDays(x)}, ${dm(x)}`}</span></p><button class=btn id=addx${x===null?">Add my exam":` style="padding:5px 10px" aria-label="Change my exam day">Change`}</button>${x===null?"":`<button class=btn id=delx style="padding:5px 10px" aria-label="Remove my exam">Remove</button>`}</div></div>`,
    any?"review what is due":"move any date that doesn’t suit you",cd||pd?`${cd?"Data Wrangling":"Plants"} is due today, and my roof plate slipped.`:nd?"Your notes are due today, and my roof plate slipped.":x!==null&&x>=0?"I won’t ask you anything after your exam.":"Changes are saved at once. Have an exam? Add it, and I’ll stop after that day.",
    any?["Review now and repair","go"]:[S.back==="map"?"Back to the island map":"Back to my journal","go"],{mood:any?"worry":"smile"});
   const put=(i,v)=>{S.dates={...S.dates,[T.k]:d.map((y,j)=>j===i?v:y)};save()},stay=(id,alt)=>{render();const b=$(id);(b&&!b.disabled?b:$(alt))?.focus({preventScroll:true})};
   d.forEach((v,i)=>{on("m"+i,()=>{put(i,v-1);stay("m"+i,"p"+i)});on("p"+i,()=>{put(i,Math.max(v,el)+1);stay("p"+i,"m"+i)})});
-  pick("t",i=>{N.t=i;re(`[data-t="${i}"]`)});on("addn",()=>go("upload"));
-  const exam=(n,id,alt)=>{S.exam=n===null?0:Date.now()+n*DAY;save();stay(id,alt)};on("addx",()=>exam(10,"xm"));on("xm",()=>exam(x-1,"xm","xp"));on("xp",()=>exam(x+1,"xp","xm"));on("delx",()=>exam(null,"addx"));
+  pick("t",i=>{N.t=i;N.mv=N.m=undefined;re(`[data-t="${i}"]`)});on("addn",()=>go("upload"));
+  const move=mv=>{N.mv=mv;re(mv?"#mvx":"#addx")};on("addx",()=>{if(x>0)N.m=Math.min(12,monthOf(dayAt(x)));move({exam:true})});on("mvx",()=>move(null));on("delx",()=>{S.exam=0;N.mv=null;save();re("#addx")});
+  on("mprev",()=>{N.m--;stay("mprev","mnext")});on("mnext",()=>{N.m++;stay("mnext","mprev")});
+  document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{const o=+b.dataset.day,m=marks.find(m=>m.o===o);
+    if(!mv1)return move(x===o?{exam:true}:{from:m.from,i:m.i});
+    if(ex){S.exam=dayAt(o).getTime();save()}else put(mv1.i,o+daysSince(mv1.from));N.mv=null;re(`[data-day="${o}"]`)});
   on("go",()=>cd?go("remember"):pd?go("premember"):nd?openSet(nd):go(S.back||"card"))};
 
 /* ---------- my notes: upload, roadmap, Recall, Put in order, Teach Bob ----------
@@ -2309,7 +2324,7 @@ V.dates = () => {
   const tabs = document.querySelector("#app .tp"), B = [...tabs.querySelectorAll("[data-t]")].filter((b, i) => played() || i < allNotes().length || b.remove()), pics = [...allNotes().map(s => lookOf(s.theme)), "isl-data", "isl-plant-0"];
   if (B.length > (phone() ? 2 : 4)) {   // many notes: one list to pick from, and not three rows of buttons
     tabs.insertAdjacentHTML("beforebegin", `<label class=dsel><img src="art/${pics[N.t]}.webp" alt=""><select id=dpick aria-label="Which topic">${B.map((b, i) => `<option value=${i}${i === N.t ? " selected" : ""}>${esc(b.textContent)}</option>`).join("")}</select></label>`);
-    B.forEach(b => b.remove()); if (!tabs.children.length) tabs.remove(); $("dpick").onchange = e => { N.t = +e.target.value; re("#dpick"); };
+    B.forEach(b => b.remove()); if (!tabs.children.length) tabs.remove(); $("dpick").onchange = e => { N.t = +e.target.value; N.mv = N.m = undefined; re("#dpick"); };
   } else B.forEach((b, i) => { b.classList.add("dtab"); b.innerHTML = `<img src="art/${pics[i]}.webp" alt=""><span>${b.innerHTML}</span>`; });
   document.querySelectorAll("#app .rv .l").forEach((p, i, L) => p.insertAdjacentHTML("afterbegin", `<i class="rvi ${i === L.length - 1 ? "e" : "r"}">${i === L.length - 1 ? EXAM : TURTLE}</i>`));
 };
@@ -2456,8 +2471,9 @@ V.dates = () => {
   if (!played() && !allNotes().length) return emptyBook("Review dates", "Teach me one topic. Then its review days are marked here, before I forget.");
   datesLast(); if (S.step !== "dates") return;
   const cal = document.querySelector("#app .cal"), key = document.querySelector("#app .ckey"), text = [...document.querySelector("#app .paper .in").childNodes], b = $("go"), say = document.querySelector("#app .say .p");
-  const [l, r] = inBook("datb", "Review dates", "<h1 class=jh tabindex=-1>The next three weeks</h1>", "");
-  cal.querySelector(".l")?.remove(); l.append(cal, ...(key ? [key] : [])); r.append(...text.filter(x => x.nodeName !== "H1")); if (say) { say.className = "s"; r.append(say); }
+  const [l, r] = inBook("datb", "Review dates", "<h1 class=jh tabindex=-1>My calendar</h1>", "");
+  cal.querySelector(".l")?.remove(); l.append(cal, ...(key ? [key] : [])); r.append(...text.filter(x => x.nodeName !== "H1")); const e = $("addx").closest(".rv"); e.parentNode.prepend(e);   // the exam first: on a phone it was below the fold
+  if (say) { say.className = "s"; r.append(say); }
   if (b && !/back/i.test(b.textContent)) document.querySelector(".jft").append(b);
 };
 const TABS = [["card", "My journey"], ["stuck", "My mix-ups"], ["dates", "Review dates"]];

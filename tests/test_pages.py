@@ -5,7 +5,7 @@
   add --browser firefox or --browser webkit for another browser (first: python -m playwright install firefox webkit)
 Runs the local file with the internet blocked. Only mind_map() loads the map library from cdn.jsdelivr.net.
 """
-import argparse, pathlib, re, sys
+import argparse, datetime, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser(); ap.add_argument('--size'); ap.add_argument('--only', help='one group, for example cards'); ap.add_argument('--browser', default='chromium', choices=['chromium', 'firefox', 'webkit']); args = ap.parse_args()
@@ -239,9 +239,9 @@ def run(browser, size):
     # review dates and exam
     start(**CASE, step='card', explain=True, apply=True, last='case', doneAt=ev('Date.now()')); pg.click('#tab-dates')
     rows = lambda: pg.eval_on_selector_all('.rv span', 'x=>x.map(y=>y.textContent)')
-    pg.click('#p0'); later = rows()[0]; pg.click('#m0'); pg.click('#m0'); check('move a review date', [later, rows()[0]] == ['In 4 days', 'In 2 days'])
-    pg.click('#addx'); pg.click('#xp'); pg.reload(); check('exam saved, later reviews stop', rows()[2:] == ['None, your exam is over by then', 'In 11 days'])
-    pg.click('#delx'); check('exam removed', rows()[2:] == ['In 14 days', 'No date yet'])
+    pg.click('#p0'); later = rows()[1]; pg.click('#m0'); pg.click('#m0'); check('move a review date', [later.split(',')[0], rows()[1].split(',')[0]] == ['In 4 days', 'In 2 days'])
+    pg.click('#addx'); pg.locator('[data-day="11"]').count() or pg.click('#mnext'); pg.click('[data-day="11"]'); pg.reload(); check('exam saved, later reviews stop', rows()[3] == 'None, your exam is over by then' and rows()[0].startswith('In 11 days, '))
+    pg.click('#delx'); check('exam removed', rows()[3].startswith('In 14 days, ') and rows()[0] == 'No date yet')
     pg.click('#exit'); check('Exit in the journal opens the map', ev('S.step') == 'map')
     # one button at the top left on every page, and it always ends on the map
     lost_ = []
@@ -973,6 +973,29 @@ def demo_order(browser, size):
     ev("go('home')"); pg.click('#switch') if pg.locator('#switch').count() else None; pg.fill('#user', 'Kim'); pg.click('#begin'); check('a nickname keeps its own progress', ev('JSON.stringify(S.notes)') == mine and not ev('!!S.demo'))
     check('no page errors', not errors); errors and print(errors); pg.close()
 
+def calendar(browser, size):
+    """Review dates: a real month, and the student picks the days. The clock stands still on Monday 28 December 2026, 23:30"""
+    w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(10000); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); ev = pg.evaluate
+    def check(name, ok, got=''): print(('PASS ' if ok else 'FAIL ') + f'[{w}] calendar: {name}' + ('' if ok else f' {got!r}')); ok or failed.append(name)
+    at = lambda *t: pg.clock.set_fixed_time(datetime.datetime(*t)); rows = lambda: pg.eval_on_selector_all('.rv span', 'x=>x.map(y=>y.textContent)'); month = lambda: pg.inner_text('.calh b')
+    at(2026, 12, 28, 23, 30); pg.goto(URL); pg.fill('#user', 'Kim'); pg.click('#begin'); pg.click('#skip')
+    ev("()=>{Object.assign(S,{pre:{0:0,1:1},explain:true,apply:true,last:'case'});finish('case',S);save();go('dates')}")
+    check('this month, under the right weekday', month() == 'December 2026' and pg.inner_text('.cal .now b') == '28' and ev("[...document.querySelectorAll('.cal ol li')].findIndex(x=>x.matches('.now'))%7") == 1)
+    check('real dates in the list', rows() == ['No date yet', 'In 3 days, Thu 31 Dec', 'In 7 days, Mon 4 Jan', 'In 14 days, Mon 11 Jan'], rows())
+    check('the exam button is on screen', ev(ON_SCREEN, '#addx')); pg.click('#addx'); check('days in the past can not be picked', pg.locator('[data-day^="-"]').count() == 0 and pg.locator('[data-day="0"]').count() == 1)
+    check('no sideways scroll, the page stays', ev("()=>{const b=document.querySelector('.jp.l .jbd');return b.scrollWidth<=b.clientWidth+1&&document.documentElement.scrollHeight<=innerHeight}"))
+    pg.click('#mvx'); check('Cancel changes nothing', not ev('S.exam') and pg.locator('#mvx').count() == 0)
+    pg.click('#addx'); [pg.click('#mnext') for _ in range(3)]; check('three months later', month() == 'March 2027'); pg.click('[aria-label^="Wednesday 17 March"], [aria-label^="Wednesday, 17 March"]')
+    check('any exam day, far away', rows()[0] == 'In 79 days, Wed 17 Mar' and pg.locator('.cal .e b').inner_text() == '17', rows())
+    pg.reload(); check('the exam is saved, and the calendar opens on this month', rows()[0] == 'In 79 days, Wed 17 Mar' and month() == 'December 2026')
+    pg.click('[data-day="3"]'); free = pg.eval_on_selector_all('[data-day]', 'x=>x.map(y=>+y.dataset.day)'); check('a review stays before the next review', free == [1, 2, 3, 4, 5], free)
+    pg.click('[data-day="5"]'); check('a review moves to the day that was picked', rows()[1] == 'In 5 days, Sat 2 Jan' and ev('S.dates.case.join()') == '5,7,14', rows())
+    pg.click('#mnext'); pg.click('[data-day="14"]'); pg.click('[data-day="20"]'); check('also in the next month', rows()[3] == 'In 20 days, Sun 17 Jan', rows())
+    at(2026, 12, 29, 0, 10); pg.reload(); check('after midnight it is one day less, for all of them', rows()[0] == 'In 78 days, Wed 17 Mar' and rows()[1] == 'In 4 days, Sat 2 Jan', rows())
+    at(2027, 1, 2, 8, 0); pg.reload(); check('the review is due in the morning of its day', ev('isDue()') and rows()[1] == 'Due now', rows())
+    ev("()=>{S.exam=Date.now()+12*DAY;save();go('dates')}"); at(2027, 1, 2, 23, 0); pg.reload(); check('an exam saved by the older version keeps its day', rows()[0] == 'In 12 days, Thu 14 Jan', rows())
+    pg.click('#delx'); check('removed', rows()[0] == 'No date yet'); check('no page errors', not errors, errors); pg.close()
+
 def first_fixes(browser, size):
     """Five bugs from the check of 28 December: what you can pick is on the screen, the red threads join the two tables, the warm-up keeps its tick, true words about the demo"""
     w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(10000); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); ev = pg.evaluate; pg.goto(URL)
@@ -1201,7 +1224,7 @@ with sync_playwright() as p:
     # Memory Palace has had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Its old checks run only by name. The ones that refresh the page or use the old buttons fail until the page is opened again
     if args.only == 'palace': GROUPS = [palace]
-    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order, first_fixes, bug_hunt]
+    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order, calendar, first_fixes, bug_hunt]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue

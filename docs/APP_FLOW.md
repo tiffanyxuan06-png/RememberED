@@ -28,7 +28,7 @@ Own notes are the main feature. Data Wrangling and Plants work without AI. In an
 | `mynotes` | Picks a set of notes, newest first, or a demo. Five islands at a time, with arrows for more | `notes`, or the next real step of the demo |
 | `house` | After a new situation: the roof is fixed. Else Bob's room, with one thing for each topic taught (`GIFTS`) | the next step |
 | `card` (My journal, My journey) | Turns the pages of a book: a list, then one page for each set of notes or demo with stamps, how sure they felt and a button to the next step | next step, `nres` (Look back) |
-| `dates` (Review dates) | Moves review dates, adds an exam date | the other tabs |
+| `dates` (Review dates) | Sees a month calendar. Picks the exam day (up to a year ahead) and moves review dates, by picking a day or with − and + | the other tabs |
 | `stuck` (My mix-ups) | Sees one mark for each of their own wrong answers, practises one | the step that trains it |
 
 ## Demo cases (about 10 minutes each)
