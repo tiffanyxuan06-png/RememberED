@@ -4,6 +4,7 @@ Newest first. Add one line for each commit that changes the app or backend.
 
 | Date | Commit | What changed |
 |---|---|---|
+| 28 Dec | "Clearer message after a failed login" | Only words in `LOGERR` (`index.html`): it also says how to create an account. One check in `tests/test_login.py` |
 | 28 Dec | "Correct the privacy words in My journal" | Only words in `jNotes()`: a logged-in student reads what is saved online, a player with a nickname still reads that it stays in this browser. Test in `tests/test_login.py` |
 | 28 Dec | "Add login" | Accounts with email and password: block “accounts” in `index.html`, `CLOUD` (empty = off), saved field `acct`, key `remembered-v1-auth`, `supabase/accounts.sql`, `tests/test_login.py`. To switch it off again, empty `CLOUD` |
 | 28 Dec | "Fix five problems from the full check" | Put in order shows all its steps. On phones the answer buttons of Teach Bob and New situation can be seen without scrolling. The red threads in Mei join the two tables. A finished warm-up keeps its tick after Back (`warm` is now set when the warm-up ends). True words about the demo in Help and Settings. Tests: `first_fixes()` in `tests/test_pages.py` |

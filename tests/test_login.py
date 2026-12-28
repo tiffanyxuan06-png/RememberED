@@ -84,7 +84,7 @@ def run(browser, w, h):
     a = journal(); shot(pg, 'journal'); check('My journal tells a logged-in student what is saved online', 'saved online' in a and 'this browser only' not in a and 'keeps no copy' not in a); ev("go('map')"); saved(pg)
 
     # a second computer
-    two = computer(fake); login(two, 'kim@example.com', 'wrongpass'); two.wait_for_function("/fit together/.test($('lsay').textContent)"); check('wrong password: a clear message', True)
+    two = computer(fake); login(two, 'kim@example.com', 'wrongpass'); two.wait_for_function("/Wrong email or password.*Create an account/.test($('lsay').textContent)"); check('wrong password: a clear message that fits', two.evaluate(FITS))
     two.fill('#lpass', 'longenough'); two.click('#lgo'); two.wait_for_function("S.step==='map'"); check('another computer finds the same notes', two.evaluate("S.name==='Kim'&&S.notes[0].name==='My notes'"))
     two.evaluate("S.notes[0].name='Changed on two';save()"); saved(two); pg.reload(); pg.wait_for_function("S.notes[0].name==='Changed on two'")
     check('the first computer takes the newer work, and still has its pictures and words', ev("S.notes[0].pages[0].img==='data:PICTURE'&&S.notes[0].pgText[1]==='SECRET WORDS'"))
