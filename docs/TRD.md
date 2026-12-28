@@ -10,7 +10,7 @@ Deadline: 29 Dec 2026, 13:45 Malaysia time. Only the write-up is mandatory.
 | Judging the explanation | Keyword check, also for uploaded notes | AI model with follow-up questions |
 | Review | 3, 7 and 14 days after finishing, or 1, 3, 7 and 14 if it was hard; dates can be moved; a simulate button for demos | Reminders outside the app |
 | Progress | Browser localStorage, one place for each nickname; no password. Large page pictures: IndexedDB `remembered-pages` in the same browser, never sent, removed with the notes. Optional account with email and password: a copy of the progress in Supabase | Password reset |
-| Upload own notes | Built and online, with the key in Vercel; no recorded test with real notes and real Gemini. The demo has labelled sample notes that work without AI | Sharing |
+| Upload own notes | Built and online, with the key in Vercel; tested on 28 Dec with typed PDF notes and the real Gemini, not with a handwritten photo. The demo has labelled sample notes that work without AI | Sharing |
 | My mix-ups | The student's own wrong answers, kept in the browser | Anonymous class totals |
 
 ## 2. Architecture
@@ -44,7 +44,7 @@ Flow: student writes an explanation and picks a rule -> pandas runs the merge ->
 | F15 | Study own notes | One path for each topic: warm-up (Put in order if the topic has steps, else flashcards or typing; can be skipped), Teach Bob, new situation; then the roof. Results and Look back | Built |
 | F20 | My own cards | In the warm-up: add, change, delete; “No answer yet” list; mixed with Bob’s cards by `deckOf()`. No AI | Built |
 | F21 | My Mind Map | Add, edit, delete, undo; Bob’s suggestion from saved cards; hide and check; one-page PDF; kind message if the library can’t load. No AI | Built, open again since 28 Dec (button `#mymap` on the topics page) |
-| F22 | Ask Bob | One question at a time, 5 per topic; quote checked on the page; hint for Bob’s own questions; a failed try does not count. Sample notes use a ready answer and send nothing | Built, tested with fake Gemini replies only |
+| F22 | Ask Bob | One question at a time, 5 per topic; quote checked on the page; hint for Bob’s own questions; a failed try does not count. Sample notes use a ready answer and send nothing | Built, tested with fake Gemini replies, and on 28 Dec with two questions to the real Gemini |
 | F23 | Memory palace | In Bob’s house: a hall with a door for each set of notes and each demo (the wall slides when there are more than 3), a room for each topic, 5 places for cards in each room, a story for each card, and a walk to remember them. A door leads to the next room. No AI, and it never repairs the roof | Built, closed since 27 Dec (no button) |
 | F16 | Several sets of notes | Page My notes: one island for each set, own name and look, five at a time | Built |
 | F17 | Plants case | The same steps as the Mei case; each retry of the new situation changes the place. Weights are made up and labelled | Built |
@@ -83,7 +83,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 ## 6. Non-functional requirements
 - Privacy: with a nickname, progress stays on the device. With an account, the email, nickname, answers, cards, and the questions and quotes from the notes are saved online; the file, its pictures and page words are not. The page says so before the account is made. Ask consent before collecting logs. Uploaded notes go to Google's free plan, where people may read them and Google may use them. The page says so before the upload and asks the student to confirm they are 18 or over. Not offered in the EEA, the UK or Switzerland.
 - Performance: show a waiting message; fall back after 25 s. Real loading time not measured.
-- Compatibility: phones are used sideways. Every page fits the screen from 568 x 320 to 1280 x 800, and the board and the paper scroll by themselves. An upright phone or tablet narrower than 960 px shows "Turn your phone sideways". Tested on a computer in Chromium, Firefox and WebKit without a window; not yet on a real phone.
+- Compatibility: phones are used sideways. Every page fits the screen from 568 x 320 to 1280 x 800, and the board and the paper scroll by themselves. An upright phone or tablet narrower than 960 px shows "Turn your phone sideways". Tested on a computer in Chromium, Firefox and WebKit without a window. On 28 Dec one mystery was played to the end on an iPhone 14 Pro Max (Safari); not yet on an Android phone.
 - Accessibility: labels and `aria-live`; no formal audit.
 - Security: escape user text before display; no secrets in code.
 - Honesty: label simulated dates, sample data and the imitated merge.
@@ -93,7 +93,7 @@ Event names: `precheck0, precheck1, guess, question, diagnosis, confidence, teac
 - [x] Real pandas loads on localhost (full flow passed on 25 Dec; first load 13 s in one try)
 - [x] Real Pyodide and pandas load on the public site (checked again on 28 Dec)
 - [ ] The login on the public site, after yj deploys it
-- [ ] Upload with a real PDF on the public site with the new flow
-- [ ] A phone and a second browser
+- [x] Upload with a real PDF on the public site with the new flow (28 Dec, typed notes)
+- [x] A phone and a second browser (28 Dec: iPhone with Safari, Windows with Chrome, MacBook with Safari; one mystery on each, not every page)
 - [ ] Someone who knows pandas checks the case
 - [ ] About 5 university students: pre-test, play, post-test

@@ -21,7 +21,7 @@ Ticks on 25 Dec come from `tests/test_flow.py` and a browser check at 1280 x 800
 - [x] `node tools/dev.mjs` runs the app and `/api/notes`; full flow passes there with real pandas
 - [ ] `GEMINI_API_KEY` put in `.env` by Tiffany
 - [x] `tests/notes.test.mjs` covers each status in BACKEND_SCHEMA.md
-- [ ] A real typed PDF and a real handwritten photo give usable topics (real Gemini test not done yet)
+- [ ] A real typed PDF and a real handwritten photo give usable topics (28 Dec: the typed PDF worked with the real Gemini; the handwritten photo is not tested)
 - If it does not work by the night of 26 Dec: keep the sample file and say so in the write-up
 
 ## Phase 1b: saved progress (26-27 Dec, only if 1 is done) - prompt 01b
@@ -61,7 +61,7 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [x] Page and local server work together, with a stand-in for Google (`tests/test_live.py`)
 - [x] Tests pass at 1280 x 800, 844 x 390 and 568 x 320
 - [x] How to play for the new flow, and a guided tour of the map
-- [ ] A person played it on a real phone
+- [x] A person played it on a real phone (28 Dec, iPhone 14 Pro Max, one mystery to the end)
 - [ ] A person listened to the songs and sounds
 - [x] The team's tutorial animation is in (third page of Bob's story)
 - [x] Deployed by yj (checked on 28 Dec; the changes below are not deployed yet)
@@ -82,11 +82,11 @@ Note upload (F14 to F16) and hints (F13) were added on 25 Dec, see TRD.md.
 - [ ] Rate limit rule on every path that starts with `/api/notes` (also `/api/notes-ask`), then the key in Vercel
 - [x] Public URL opens for someone who is not signed in
 - [x] Tests pass on the public URL, with real pandas
-- [ ] One upload works there
+- [x] One upload works there (28 Dec, typed PDF, real Gemini)
 - [ ] Teammate opens it on a phone; progress survives a refresh
 
 ## Phase 7: testing and submission (27-28 Dec) - prompt 07
-- [ ] About 5 university students: consent, pre-test, play, post-test (in English)
+- [ ] About 5 university students: consent, pre-test, play, post-test (in English). Not done; on 28 Dec three students and one graduate gave feedback, without a pre-test
 - [ ] Real results recorded
 - [x] English write-up
 - [ ] Demo video

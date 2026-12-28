@@ -40,7 +40,7 @@ There are two demo cases. In **Data Wrangling**, Mei is on the class list but mi
 
 Bob's broken roof is repaired when you have explained the idea and used it somewhere new, and she gets one new thing for her empty room. There are no points and no shop: the only way to get it is to teach. Review dates follow after 3, 7 and 14 days, with an extra review after 1 day if the topic was hard. Hints have three levels. A part of the journal called My mix-ups collects your own wrong answers so you can practise them.
 
-**Your own notes.** Students can also upload a PDF or photos of their notes. The game is built to turn them into topics with page numbers. Each topic has one path: a short warm-up with cards (or putting steps in order, when the notes contain steps), then teaching Bob, then a new situation. The demo has labelled sample notes, so anyone can see these pages without uploading anything. We have no recorded test of this with the real AI service yet.
+**Your own notes.** Students can also upload a PDF or photos of their notes. The game is built to turn them into topics with page numbers. Each topic has one path: a short warm-up with cards (or putting steps in order, when the notes contain steps), then teaching Bob, then a new situation. The demo has labelled sample notes, so anyone can see these pages without uploading anything. On 28 December we tried it with a typed PDF and the real AI service, and the topics and page numbers were right. We have not tested a handwritten photo yet.
 
 ## What is original
 
@@ -67,13 +67,42 @@ One extra page is a mind map: students build one map of all their topics in thei
 
 Bob therefore tells students that she can miss good wording. If the rule is right but she misses the words twice, the student can press "I explained it, continue". The right words alone are not enough either: the student must also give the right rule, find Bob's mistake and solve the new situation.
 
-**Fitting it on a phone.** The board, the task and Bob have to share a small screen. We designed the phone version to be held sideways. We have tested it at phone sizes on a computer, but have no recorded test on a real phone.
+**Fitting it on a phone.** The board, the task and Bob have to share a small screen. We designed the phone version to be held sideways. We tested it at phone sizes on a computer. On 28 December, one team member also played one mystery to the end on an iPhone. We have not tested an Android phone.
 
 ## Evaluation: what we know and what we do not
 
-**No students have tested RememberEd yet.** We do not know if it improves learning.
+**Four people outside our team gave feedback on 28 December: three students and one graduate.** This is too few to show that the game improves learning.
 
-We have run automated tests of both cases, the notes pages and the login, including error messages and small screens. One test sends a PDF from the real page through our real server and back. They pass, but they only show that the software works as we designed it. All tests use fake AI replies, and the login test uses a stand-in for the online database.
+**Students A and B** played the Mei case and answered our questions. AI helped us to write up their answers.
+
+| | Student A | Student B |
+|---|---|---|
+| Studies | Artificial Intelligence, new to pandas | Computer Science, knows some Python |
+| Device | Windows laptop, Chrome | MacBook Air, Safari |
+| Time to finish | 18 minutes | 11 minutes |
+| What was not clear | Why Mei disappeared, and inner and left merge | Which three questions were most useful |
+| Bob understood | After some tries | The first time |
+| Ease | 3 of 5 | 4 of 5 |
+| Afterwards, explained why Mei was missing | Correctly | Correctly |
+| Would like | More simple examples before teaching Bob | A short explanation after each activity |
+
+Both would use it for their own notes, and neither saw anything broken. There was no test before playing, so we do not know what they could already explain.
+
+**Persons C and D** tried the game and wrote freely, so we have no times or scores from them.
+
+- **Person C, a new business graduate with little coding knowledge, on a phone.** Liked the design, teaching Bob and fixing her house. Was confused at first, but the hints and steps helped. Would like larger text and tables on phones, an upright phone mode, business topics, and more flexible understanding of answers in their own words. "It makes studying feel more like playing a game instead of just memorising notes or answering questions."
+- **Person D, a Year 2 AI student.** Liked learning by teaching Bob, the art, and the house as a reward. Would like difficulty levels, better understanding of different explanations, a way to see which part they are still weak at, and a less crowded phone page. "its not just another ai chatbot or quiz website"
+
+**What C and D both said:** Bob should understand more ways to explain the same idea, and the phone pages need work. The first point fits our own check, where Bob misjudged 8 of 20 AI-written sample answers.
+
+**Our own tests, by one team member on 28 December:**
+
+- **iPhone 14 Pro Max, Safari, held sideways:** one mystery played to the end. Real pandas and the mind map worked. We saw two problems: signs in Bob's house covered each other, and clouds sat on top of each other when motion was off. Both are fixed.
+- **Notes upload with the real Gemini, on the live site:** with typed PDF notes, the topics and page numbers were right.
+- **Ask Bob with the real Gemini, two questions:** one answer was right, with the right page and quote. The answer to the other was in a different topic. Bob said she could not find it and did not guess. We then made her words clearer.
+- **Not tested:** a handwritten photo and an Android phone.
+
+**Automated tests** cover both cases, the notes pages and the login, including error messages and small screens. They only show that the software works as we designed it. They use fake AI replies, and the login test uses a stand-in for the online database.
 
 Other limits:
 
@@ -84,7 +113,13 @@ Other limits:
 
 ## Next steps
 
-1. **Test with about five university students.** Our [test kit](https://github.com/tiffanyxuan06-png/RememberED/blob/main/testing/TEST_KIT.md) is ready. We estimate that it takes about 25 minutes, but nobody has timed it yet. Students give consent, answer two questions, play the Mei case, rate themselves, then answer two questions about a new situation. We will record their scores, where they got stuck and any help we gave. A group this small, with no comparison group, can show usability problems and early signs only.
-2. **Fix what they find.** We will use real student answers to improve how Bob judges explanations.
-3. **Compare it with AI chat.** We plan to split 10 to 16 students at random between RememberEd and an ordinary AI chat, with the same topic and study time. We will test them straight away and again three days later. The person marking will not know who was in which group.
-4. **Check the content and the upload.** Experts will review both cases, and we will test real notes: one typed PDF and one handwritten photo.
+These are plans, not things we have already done.
+
+1. **Help Bob understand more wordings.** She should accept more ways to explain the same idea.
+2. **Make the text larger on phones.** The tables too, with less on each page.
+3. **Show what is still weak.** Add a page that shows students which part they still need to work on.
+4. **Explain more along the way.** Add more simple examples before teaching Bob, and a short explanation after each activity.
+5. **Test with about five university students.** Our [test kit](https://github.com/tiffanyxuan06-png/RememberED/blob/main/testing/TEST_KIT.md) is ready. We estimate that it takes about 25 minutes, but nobody has timed it yet. Students give consent, answer two questions, play the Mei case, rate themselves, then answer two questions about a new situation. We will record their scores, where they got stuck and any help we gave. A group this small, with no comparison group, can show usability problems and early signs only.
+6. **Fix what they find.** We will use real student answers to improve how Bob judges explanations.
+7. **Compare it with AI chat.** We plan to split 10 to 16 students at random between RememberEd and an ordinary AI chat, with the same topic and study time. We will test them straight away and again three days later. The person marking will not know who was in which group.
+8. **Check the content and more devices.** Experts will review both cases, and we will test a handwritten photo and an Android phone.

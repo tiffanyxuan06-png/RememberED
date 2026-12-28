@@ -1,6 +1,6 @@
 # Demo video script
 
-Length: 2 minutes 45 seconds. Voice: 337 words. Use the live game: https://remembered-chi.vercel.app
+Length: 2 minutes 45 seconds. Voice: 338 words. Use the live game: https://remembered-chi.vercel.app
 
 Buttons to click are in **bold**. Text to type is in `grey boxes`. Paste the long answer so that nobody waits for typing.
 
@@ -22,7 +22,7 @@ Buttons to click are in **bold**. Text to type is in `grey boxes`. Paste the lon
 | 2:03-2:11 | The two plates fly back, the rain stops, Bob jumps. | **See Bob's roof**. Wait 4 seconds. | We explained it, and we used it. So her roof is whole again. |
 | 2:11-2:20 | My journal: the page of Data Wrangling with two stamps and the rating. | **See my journal**. **Data Wrangling**. | My journal shows evidence, not a score. We said four out of five, but teaching Bob took two tries. |
 | 2:20-2:35 | My notes: the islands. Then the sample notes with their three steps, and one card with its page number. | **Exit**. **My notes**. The **Statistics week 3** island. **Spread**. **Start the warm-up**. **Turn the card over**. | You can also upload your own notes. These are only samples. Each topic has one path: a short warm-up, teach Bob, then a new situation. Bob shows the page each answer came from. |
-| 2:35-2:45 | First page. Add the link as large text. | Cut here, and show the first page again. | Testing with students is our next step. You can play it now at remembered-chi.vercel.app. |
+| 2:35-2:45 | First page. Add the link as large text. | Cut here, and show the first page again. | Testing with more students is our next step. You can play it now at remembered-chi.vercel.app. |
 
 ## Exact answers
 
