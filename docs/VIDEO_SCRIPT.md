@@ -48,7 +48,7 @@ If you choose a wrong answer in the library, the two tables swap places and the 
   await merge("students","submissions","student_id","left")
   ```
 - [ ] Close the F12 panel. **Do not refresh the page after this**, or pandas has to load again.
-- [ ] Check that Mute is off only if you want the button sounds in the video. Music: choose none in **Settings**, so the voice stays clear.
+- [ ] Check that Mute is off only if you want the button sounds in the video. Music, Wind and Library play from the first click: turn all three off in **Settings**, so the voice stays clear.
 - [ ] Copy the Mei answer, so you can paste it.
 - [ ] Practise once with the voice. Before every new take, start clean: the demo is **not** fresh when you go back to it. Close **all** Guest windows, open a new one, and do the F12 step again.
 

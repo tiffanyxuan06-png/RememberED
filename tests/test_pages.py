@@ -996,6 +996,26 @@ def calendar(browser, size):
     ev("()=>{S.exam=Date.now()+12*DAY;save();go('dates')}"); at(2027, 1, 2, 23, 0); pg.reload(); check('an exam saved by the older version keeps its day', rows()[0] == 'In 12 days, Thu 14 Jan', rows())
     pg.click('#delx'); check('removed', rows()[0] == 'No date yet'); check('no page errors', not errors, errors); pg.close()
 
+def first_sounds(browser, size):
+    """Bluebonnet, Wind and Library play from the first click. The student can change that, and the choice stays"""
+    w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(10000); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); ev = pg.evaluate
+    def check(name, ok, got=''): print(('PASS ' if ok else 'FAIL ') + f'[{w}] first sounds: {name}' + ('' if ok else f' {got!r}')); ok or failed.append(name)
+    # every sound file gets its own length, so the test can tell which loops are playing now
+    pg.add_init_script("""(()=>{const N=['bluebonnet','forget-me-not','etirwer','rain','wind','forest','library','fire'],len=f=>.2+(N.indexOf(f)+1)*.1;window._on=new Set();
+        window.fetch=async u=>{const k=Math.round(8000*len(/sound\\/(.+)\\.mp3/.exec(u)[1])),b=new DataView(new ArrayBuffer(44+k)),t=(o,x)=>[...x].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+          t(0,'RIFF');b.setUint32(4,36+k,true);t(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);t(36,'data');b.setUint32(40,k,true);for(let i=0;i<k;i++)b.setUint8(44+i,128);return new Response(b.buffer)};
+        const A=AudioBufferSourceNode.prototype,s=A.start,e=A.stop;A.start=function(...a){if(this.loop)_on.add(this);return s.apply(this,a)};A.stop=function(...a){_on.delete(this);return e.apply(this,a)};
+        window._names=()=>[..._on].map(x=>N.find(n=>Math.abs(len(n)-x.buffer.duration)<.03)).sort().join()})()""")
+    playing = lambda *f: pg.wait_for_function("f=>_names()===f", arg=','.join(sorted(f))) and True
+    on = lambda: pg.eval_on_selector_all('.tile[aria-pressed=true]', 'x=>x.map(b=>b.dataset.f)')
+    pg.goto(URL); check('silent before the first click', ev('_names()') == ''); pg.fill('#user', 'Kim'); pg.click('#begin'); check('the first click starts all three', playing('bluebonnet', 'wind', 'library')); pg.click('#skip')
+    ev('settings(0)'); check('Settings shows the three', on() == ['bluebonnet', 'wind', 'library'], on())
+    pg.click('.tile[data-f=library]'); check('Library off, Wind goes on', playing('bluebonnet', 'wind') and on() == ['bluebonnet', 'wind']); pg.click('.tile[data-f=rain]'); check('Rain can be added', playing('bluebonnet', 'wind', 'rain'))
+    pg.click('.tile[data-f=etirwer]'); check('another song takes the place of the first', playing('etirwer', 'wind', 'rain')); [pg.click(f'.tile[data-f={f}]') for f in ('etirwer', 'wind', 'rain')]; check('everything off', playing() and on() == [])
+    pg.reload(); ev('settings(0)'); check('off stays off after a refresh', on() == [] and ev('S.set.sound.noise+S.set.sound.music') == '')
+    ev("()=>{S.set={sound:{music:'',noise:'fire'}};save()}"); pg.reload(); ev('settings(0)'); check('an older choice is kept', on() == ['fire'], on()); pg.click('.tile[data-f=wind]'); check('and can be mixed', playing('fire', 'wind'))
+    pg.click('#popx'); ev("$('mute').click()"); check('Mute stops all of them', playing()); check('no page errors', not errors, errors); pg.close()
+
 def first_fixes(browser, size):
     """Five bugs from the check of 28 December: what you can pick is on the screen, the red threads join the two tables, the warm-up keeps its tick, true words about the demo"""
     w, h = size; pg = browser.new_page(viewport={'width': w, 'height': h}, reduced_motion='reduce'); pg.set_default_timeout(10000); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); ev = pg.evaluate; pg.goto(URL)
@@ -1234,7 +1254,7 @@ with sync_playwright() as p:
     # Memory Palace has had no button since 27 Dec 2026, and a refresh there opens the map (closed() checks that).
     # Its old checks run only by name. The ones that refresh the page or use the old buttons fail until the page is opened again
     if args.only == 'palace': GROUPS = [palace]
-    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order, calendar, first_fixes, bug_hunt]
+    else: GROUPS += [mind_map, closed, tour, film, all_topics, demo_order, calendar, first_sounds, first_fixes, bug_hunt]
     for size in [tuple(map(int, args.size.split('x')))] if args.size else [(844, 390), (1280, 800)]:
         for f in GROUPS:
             if args.only and f.__name__ != args.only: continue

@@ -1964,7 +1964,8 @@ if (/^(nhall|nroom)$/.test(S.step)) S.step = "map";
 const SONGS = [["bluebonnet", "Bluebonnet", "Bluebonnet is calm. Good for reading."], ["forget-me-not", "Forget Me Not", "Forget Me Not. That is what I need!"], ["etirwer", "Etirwer", "Read that name from the back. It says rewrite!"]],
   NOISES = [["rain", "Rain", "Rain outside is nice. Rain inside is not!"], ["wind", "Wind", "Wind in the pine trees. I can think now."], ["forest", "Forest", "The forest is quiet. That is my home."], ["library", "Library", "Shhh. We are in the library."], ["fire", "Fireplace", "So warm. Don’t let me fall asleep!"]];
 const LOUDER = { library: 1.7, forest: 1.2 };
-const snd = () => ({ music: "", noise: "", fx: true, mute: false, musicVol: 50, noiseVol: 60, ...S.set?.sound });
+// noise: the study sounds that are on, with + between them. The first ones play until the student chooses
+const snd = () => ({ music: "bluebonnet", noise: "wind+library", fx: true, mute: false, musicVol: 50, noiseVol: 60, ...S.set?.sound });
 const setSnd = o => { S.set = { ...S.set, sound: { ...snd(), ...o } }; save(); loops(); muteBtn(); };
 let AC = null, tapped = false, sounded = false; const BUF = {}, LOOP = {};
 const ctx = () => { if (tapped && !AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } return AC; };
@@ -1973,14 +1974,15 @@ const startSnd = (b, vol, loop) => { const s = AC.createBufferSource(), g = AC.c
 async function sfx(f) { sounded = true; const o = snd(); if (!o.fx || o.mute || document.hidden || !ctx()) return; const b = await loadSnd(f); if (b) return startSnd(b, .5, false); }
 // a sound that belongs to a moving picture: it plays only if that picture is still there
 const cue = (f, ms, el) => setTimeout(() => el.isConnected && sfx(f), ms);
-/* one song and one study sound at most. A new choice fades the old one out and frees its memory */
+/* one song, and any study sounds together. What is no longer chosen fades out and its memory is free again */
+const noisesOn = () => snd().noise.split("+").filter(Boolean);
 function loops() {
-  if (!ctx()) return; const o = snd();
-  for (const k of ["music", "noise"]) {
-    const L = LOOP[k], want = o.mute ? "" : o[k], vol = () => (snd()[k + "Vol"] / 100) ** 2 * (LOUDER[want] || 1);
-    if (L && L.f === want) { if (L.on) L.on.g.gain.setTargetAtTime(vol(), AC.currentTime, .05); continue; }
-    if (L) { if (L.on) { L.on.g.gain.setTargetAtTime(0, AC.currentTime, .15); L.on.s.stop(AC.currentTime + .8); } delete BUF[L.f]; delete LOOP[k]; }
-    if (want) { const M = LOOP[k] = { f: want }; loadSnd(want).then(b => { if (LOOP[k] !== M) return; if (!b) return delete LOOP[k]; M.on = startSnd(b, vol(), true); }); }
+  if (!ctx()) return; const o = snd(), N2 = noisesOn(), want = o.mute ? [] : [o.music, ...N2].filter(Boolean);
+  for (const f of Object.keys(LOOP)) if (!want.includes(f)) { const { on } = LOOP[f]; if (on) { on.g.gain.setTargetAtTime(0, AC.currentTime, .15); on.s.stop(AC.currentTime + .8); } delete BUF[f]; delete LOOP[f]; }
+  for (const f of want) {
+    const vol = () => f === snd().music ? (snd().musicVol / 100) ** 2 : (snd().noiseVol / 100) ** 2 * (LOUDER[f] || 1) / Math.sqrt(noisesOn().length || 1), L = LOOP[f];   // two sounds together are not louder than one
+    if (L) { if (L.on) L.on.g.gain.setTargetAtTime(vol(), AC.currentTime, .05); continue; }
+    const M = LOOP[f] = {}; loadSnd(f).then(b => { if (LOOP[f] !== M) return; if (!b) return delete LOOP[f]; M.on = startSnd(b, vol(), true); });
   }
 }
 /* browsers allow sound only after a tap or a key. A button clicks, unless it plays a sound of its own */
@@ -2034,10 +2036,10 @@ settings = function (at = 0, said = "") {
         + (S.demo ? "" : row(`Start again from zero<small>Your notes, cards and settings stay.</small>`, `<button class="btn quiet" id=reset>Reset</button>`)) + (S.acct ? row(`Delete my account<small>Your online save and your email go away. Your progress stays in this browser.</small>`, `<button class="btn quiet" id=delme>Delete</button>`) : ""),
       () => `${row("How to play", `<span class=duo><button class=btn id=stut>Read it</button>${S.step === "home" || S.step === "story" ? "" : `<button class=btn id=stour>Show me around</button>`}</span>`)}<h3 style="margin-top:16px">Credits</h3><dl class=cred>${CREDITS.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><p>Made for ConstructEd 2026.</p>`][t]();
     if (t === 0) {
-      const bob = x => { $("smsg").textContent = x; }, line = () => { const o = snd(), L = [...SONGS, ...NOISES].find(x => x[0] === (o.music || o.noise)); return L ? L[2] : "Pick a song or a sound. I will listen too!"; };
-      const sync = () => { const o = snd(); $("spane").classList.toggle("on", !o.mute && !!(o.music || o.noise)); document.querySelectorAll(".tile").forEach(b => b.setAttribute("aria-pressed", o[b.dataset.k] === b.dataset.f)); };
+      const bob = x => { $("smsg").textContent = x; }, line = () => { const o = snd(), L = [...SONGS, ...NOISES].find(x => x[0] === (o.music || noisesOn()[0])); return L ? L[2] : "Pick a song or a sound. I will listen too!"; };
+      const sync = () => { const o = snd(); $("spane").classList.toggle("on", !o.mute && !!(o.music || o.noise)); document.querySelectorAll(".tile").forEach(b => b.setAttribute("aria-pressed", o[b.dataset.k].split("+").includes(b.dataset.f))); };
       bob(line()); sync();
-      document.querySelectorAll(".tile").forEach(b => b.onclick = () => { const { k, f } = b.dataset, off = snd()[k] === f; sounded = true; setSnd({ [k]: off ? "" : f, mute: false }); sync(); bob(off ? line() : [...SONGS, ...NOISES].find(x => x[0] === f)[2]); });
+      document.querySelectorAll(".tile").forEach(b => b.onclick = () => { const { k, f } = b.dataset, now = k === "noise" ? noisesOn() : [snd().music], off = now.includes(f); sounded = true; setSnd({ [k]: off ? now.filter(x => x !== f).join("+") : k === "noise" ? [...now, f].join("+") : f, mute: false }); sync(); bob(off ? line() : [...SONGS, ...NOISES].find(x => x[0] === f)[2]); });
       for (const k of ["music", "noise"]) $(`snd-${k}Vol`).oninput = e => setSnd({ [k + "Vol"]: +e.target.value });
       for (const [x, v] of [["On", true], ["Off", false]]) {
         on("fx" + x, () => { setSnd({ fx: v, ...(v ? { mute: false } : {}) }); $("fxOn").setAttribute("aria-pressed", v); $("fxOff").setAttribute("aria-pressed", !v); if (v) sfx("right"); bob(v ? "You hear a small sound when you answer." : "No more button sounds."); });
