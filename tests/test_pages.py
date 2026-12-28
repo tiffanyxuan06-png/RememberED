@@ -1042,7 +1042,8 @@ def bug_hunt(browser, size):
     ev("()=>{const s=S.notes[0],m=mapOf(s);for(let i=0;i<12;i++)m.kids[i%3].push({id:'b'+m.next++,x:'Add them up, then divide by how many '+i,c:[]});s.map=m;window.print=()=>{window.printed=1};nav('nmap',{nid:'sample',nt:0})}")
     pg.wait_for_function("()=>document.querySelector('#mm .me-tpc[role=button]')"); pg.click('#pdf'); pg.click('#popyes'); pg.wait_for_function('()=>window.printed')
     PLACES = "()=>{const a=document.querySelector('#pmap').getBoundingClientRect();return[...document.querySelectorAll('#print .me-tpc')].map(e=>{const r=e.getBoundingClientRect();return[r.left-a.left,r.top-a.top,r.width,r.height].map(Math.round)})}"
-    a = ev(PLACES); pg.emulate_media(media='print'); pg.set_viewport_size({'width': 816, 'height': 1056}); b = ev(PLACES); far = max(abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q))
+    ev('()=>{wasPhone=true}'); a = ev(PLACES); pg.emulate_media(media='print')   # a real print sends no resize. Here the window gets smaller, and wasPhone stops the page from being drawn again
+    pg.set_viewport_size({'width': 816, 'height': 1056}); b = ev(PLACES); far = max(abs(x - y) for p, q in zip(a, b) for x, y in zip(p, q))
     check('Save as PDF: no box moves away from its line', len(a) == 16 and far <= 1, [len(a), far]); pg.emulate_media(media='screen')
     # short windows on a computer: the page is never higher than the window
     bad = []
@@ -1050,7 +1051,16 @@ def bug_hunt(browser, size):
         pg.set_viewport_size({'width': W, 'height': H}); pg.wait_for_timeout(60)
         for s in ('home', 'map', 'notes', 'nteach', 'ncard'):
             ev("s=>nav(s,{nid:'sample',nt:0})", s); r = ev("()=>[document.documentElement.scrollHeight-innerHeight,document.documentElement.scrollWidth-innerWidth]"); max(r) > 1 and bad.append([W, H, s, r])
-    check('a short window shows the whole page', not bad, bad)
+    check('a short window shows the whole page', not bad, bad); pg.set_viewport_size({'width': w, 'height': h})
+    # the same file twice, and a very long name
+    NEW = "name=>{const t=S.notes[0].topics;keepNotes(job={name,thumbs:[],topics:t.slice(0,1),pages:[]})}"
+    ev("go('map')"); [ev(NEW, n) for n in ('bio', 'bio', 'Bio', '', '', 'x' * 40, 'x' * 40)]; names = ev('S.notes.slice(1).map(n=>n.name)')
+    check('the same file twice gets another name', names == ['bio', 'bio 2', 'Bio 3', 'My notes', 'My notes 2', 'x' * 40, 'x' * 38 + ' 2'], names)
+    # a refresh while Bob reads: the browser asks first, then the upload page says what happened, once
+    asked = []; pg.on('dialog', lambda x: (asked.append(x.type), x.accept())); READ = "()=>{window.fetch=()=>new Promise(()=>{});nav('upload');readNotes([new File(['x'],'week 9.png',{type:'image/png'})],[{n:1,text:'x',draw:async()=>'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}])}"
+    ev(READ); pg.wait_for_selector('#nm'); pg.click('#nm'); n = ev('S.notes.length'); pg.reload(); t = pg.inner_text('#app'); vis = pg.locator('#ok18').count() == 1 and ev('document.documentElement.scrollHeight<=innerHeight')
+    check('refresh while Bob reads: the page says so', asked == ['beforeunload'] and 'Bob stopped reading' in t and 'week 9.png' in t and 'safe' in t and vis and ev('S.notes.length') == n, [asked, t[:200], vis])
+    pg.reload(); check('and only once', 'Bob stopped reading' not in pg.inner_text('#app') and len(asked) == 1, asked)
     check('no page errors', not errors, errors); pg.close()
 
 def film(browser, size):

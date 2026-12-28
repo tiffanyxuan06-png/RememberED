@@ -1160,6 +1160,7 @@ const OOPS={
  mix:["Choose one PDF, or only photos","Bob reads one PDF at a time, or several photos together.","Which one should I read first?"],
  locked:["This PDF has a password","Bob can’t open it, and she won’t ask for your password. Save a copy without one, or take photos of the pages you need.","It’s locked. Please don’t tell me the password."],
  net:["The upload stopped","Bob could not be reached. Your file is still on your computer, and nothing else changed. Check your internet, then try again.","The line went quiet. Can you send it again?"],
+ cut:["Bob stopped reading","The page was refreshed while Bob was reading. Choose your file again. The notes you already have are safe.","I lost my place. Can you show me the file again?"],
  offline:["You are offline","What you have done so far is saved in this browser. Uploading needs the internet.","No signal here. I still remember where we stopped."],
  empty:["No topic found in these pages","Bob found no notes she can ask about. She won’t make up a topic. Choose pages with words, a worked example or a diagram.","Nice pages. But what do I learn from them?"],
  busy:["Bob’s reader is busy","Too many people are using it now, or today’s free reading is used up. Wait a minute and try again, or look at the demo.","There’s a long queue at the reading desk."],
@@ -1271,6 +1272,12 @@ async function readNotes(files,opened){
   }catch(e){if(j!==job)return;j.err=e.k||"ai";if(j.err==="setup")j.files=null;if(!e.k)console.error(e.name); // never the notes
     log("notes-problem",j.err);if(S.step==="upload")again()}}
 
+/* a refresh stops the reading. The browser asks first, and after it the upload page says what happened. Only the file's name is kept, in this tab */
+const CUT="remembered-reading",reading=()=>job&&!job.err;
+addEventListener("beforeunload",e=>{if(reading()){e.preventDefault();e.returnValue="stay"}});
+addEventListener("pagehide",()=>{try{reading()?sessionStorage.setItem(CUT,job.file):sessionStorage.removeItem(CUT)}catch(e){}});
+const wasCut=()=>{try{const f=sessionStorage.getItem(CUT);sessionStorage.removeItem(CUT);if(f&&S.step==="upload"&&!job)job={err:"cut",file:f}}catch(e){}};
+
 function askPage(){const j=job,b=j.bad,one=b.length===1;
   desk(topRow(`<span class=tagl>${esc(j.file)}</span>`)+pageCards(j.thumbs,[],b),`<h1>${onPages(b)} ${one?"is":"are"} hard to read</h1><p>Bob read ${j.pages.length-b.length} of the ${j.pages.length} pages. She will not make up what ${onPages(b).toLowerCase()} ${one?"says":"say"}.</p>
 ${one?`${BOX18()}<button class=q id=newpage><b>Add a clearer page ${b[0]}</b><small>${may18()?"Take a new photo, JPG or PNG. Bob then reads the file again.":"Tick the box above first."}</small></button>`:""}${j.topics.length?`<button class=q id=skip><b>Go on without ${one?"it":"them"}</b><small>No questions will come from ${one?"this page":"these pages"}.</small></button>`:""}${link("other","Choose another file")}<input type=file id=file accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>`,"decide what to do","I can’t read "+(one?"this one":"these")+", and I won’t guess.",null,{mood:"worry"});
@@ -1285,7 +1292,9 @@ const bigDo=async(mode,f)=>{const d=await new Promise((ok,no)=>{const r=indexedD
 const keepBig=async(id,pages,big={})=>{try{for(const p of pages.slice(0,60)){if(!big[p.n]&&!p.draw)continue;const img=big[p.n]||await p.draw(1600,.8);if(bigGone.has(id))return;await bigDo("readwrite",o=>{o.put(img,[id,p.n])})}}catch(e){console.error(e.name)}};   // no room: the small pictures stay
 const getBig=async(id,ns)=>{try{const R=await bigDo("readonly",o=>ns.map(n=>[n,o.get([id,n])]));return Object.fromEntries(R.filter(([,r])=>r.result).map(([n,r])=>[n,r.result]))}catch(e){return{}}};
 const dropBig=id=>{bigGone.add(id);return bigDo("readwrite",o=>{o.delete(IDBKeyRange.bound([id],[id,[]]))}).catch(e=>console.error(e.name))};
-function keepNotes(j){const s={id:"n"+Date.now(),name:(j.name||"").trim()||"My notes",theme:j.theme||"",pages:j.thumbs,topics:j.topics,prog:{},pgText:wordsOf(j)};
+/* the same file twice: the second set of notes gets a 2 behind its name */
+const newName=t=>{const has=x=>allNotes().some(s=>s.name.toLowerCase()===x.toLowerCase());let x=t;for(let i=2;has(x);i++)x=t.slice(0,39-String(i).length)+" "+i;return x};
+function keepNotes(j){const s={id:"n"+Date.now(),name:newName((j.name||"").trim()||"My notes"),theme:j.theme||"",pages:j.thumbs,topics:j.topics,prog:{},pgText:wordsOf(j)};
   allNotes().push(s);job=null;save();keepBig(s.id,j.pages,j.big);const map=S.step==="map";
   if(!map)mapAt=Math.floor((allNotes().length-1)/perPanel())+1;
   // a student on another page stays there, with the notes and the topic they are studying
@@ -2871,7 +2880,7 @@ for (const k of ["case", "diag", "teach", "apply", "remember", "pcase", "pdiag",
   };
 }
 }
-fit();mark("replace");
+fit();wasCut();mark("replace");
 try{render()}catch(e){console.error(e.name);go("home")}   // damaged saved data that cannot be drawn
 </script>
 </body>
